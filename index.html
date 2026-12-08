@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#141821" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JDG Darts" />
+  <title>JDG Dartgarage • Turnier & Stats</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/jdg-logo.png" />
+  <link rel="apple-touch-icon" href="icons/jdg-logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- LOGIN-SCREEN -->
+    <div id="login-view" class="login-screen" style="display: none;">
+      <div class="login-card">
+        <div class="login-brand">
+          <img src="icons/jdg-logo.png" alt="JDG Logo" class="login-logo" />
+          <h1>JDG Dartgarage</h1>
+          <p>Wähle einmalig deinen Spielernamen und gib deine persönliche PIN ein, um Live-Alarme &amp; Stats zu erhalten.</p>
+        </div>
+
+        <input type="text" id="login-search-input" class="pwa-input" placeholder="Deinen Namen suchen..." autocomplete="off" />
+        <div id="login-player-grid" class="login-player-grid"></div>
+
+        <div id="login-pin-box" class="login-pin-box" style="display: none;">
+          <div class="login-selected-banner">
+            Angemeldet als: <strong id="login-selected-name">—</strong>
+          </div>
+          <label class="pwa-label" for="login-pin-input">Persönliche 4-stellige PIN</label>
+          <div class="login-pin-row">
+            <input type="password" inputmode="numeric" maxlength="10" id="login-pin-input" class="pwa-input" placeholder="PIN eingeben..." autocomplete="off" />
+            <button type="button" id="btn-login-submit" class="btn-pwa-primary">Anmelden</button>
+          </div>
+          <div id="login-error-msg" class="login-error-msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HAUPT-APP -->
+    <div id="main-app" style="display: none;">
+      <!-- Große Kopfzeile mit Pfeil-Navigation -->
+      <header id="pwa-header" class="pwa-header">
+        <div class="header-top-meta">
+          <span class="user-pill" id="header-user-pill" title="Tippen zum Abmelden / Spieler wechseln">👤 <span id="header-user-name">—</span> · Wechseln</span>
+          <span class="live-dot-badge" id="header-live-badge" style="display: none;">● LIVE</span>
+        </div>
+
+        <div class="header-nav-bar">
+          <button type="button" class="nav-arrow-btn" id="btn-nav-prev" aria-label="Vorherige Seite">◀</button>
+          <div class="header-title-center">
+            <h1 id="header-page-title">Statistiken</h1>
+            <div class="header-dots" id="header-dots"></div>
+          </div>
+          <button type="button" class="nav-arrow-btn" id="btn-nav-next" aria-label="Nächste Seite">▶</button>
+        </div>
+
+        <!-- Sticky Live-Status-Streifen wenn ein Turnier läuft -->
+        <div id="sticky-live-banner" class="sticky-live-banner" style="display: none;"></div>
+      </header>
+
+      <!-- Seiten-Inhalt -->
+      <main id="pwa-content" class="pwa-content"></main>
+    </div>
+
+    <!-- LIVE-ALARM POP-UP MODAL -->
+    <div id="live-alarm-modal" class="alarm-overlay" style="display: none;">
+      <div class="alarm-card">
+        <div class="alarm-badge" id="alarm-badge">🎯 DU BIST DRAN!</div>
+        <h2 id="alarm-title">Scheibe 1</h2>
+        <p id="alarm-subtitle">Gegner: —</p>
+        <div class="alarm-meta" id="alarm-meta">Bitte direkt an die Dartscheibe gehen!</div>
+        <button type="button" id="btn-close-alarm" class="btn-pwa-primary alarm-btn">✓ Verstanden</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="stats-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

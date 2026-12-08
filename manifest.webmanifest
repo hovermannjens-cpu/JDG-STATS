@@ -1,0 +1,25 @@
+{
+  "name": "JDG Dartgarage • Turnier & Stats",
+  "short_name": "JDG Darts",
+  "description": "Live-Scheiben-Alarm, Spieler-Statistiken, Best/Worst Stats, Spieltage & Grand Champion — Jens Dartgarage",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#141821",
+  "theme_color": "#141821",
+  "icons": [
+    {
+      "src": "icons/jdg-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/jdg-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

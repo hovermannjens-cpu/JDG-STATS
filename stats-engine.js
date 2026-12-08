@@ -1,0 +1,424 @@
+/**
+ * JDG Dartgarage PWA — Stats, Kilometer, Platzierungen 1–8,
+ * Waschmaschinen-Counter (26er), Leberhaken-Counter (Doppel 1) & PIN-Hash Engine.
+ */
+(function () {
+  'use strict';
+
+  const OCHE_ROUND_TRIP_METERS = 4.74; // 2 * 2.37 m (Hin- und Rückweg Scheibe <-> Oche)
+
+  const sha256Hex = (asciiInput) => {
+    const rightRotate = (val, amount) => (val >>> amount) | (val << (32 - amount));
+    const utf8 = unescape(encodeURIComponent(String(asciiInput || '')));
+    const maxWord = 0x100000000;
+    const words = [];
+    const bitLen = utf8.length * 8;
+    const h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const k = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    for (let i = 0; i < utf8.length; i++) {
+      words[i >> 2] = (words[i >> 2] || 0) | ((utf8.charCodeAt(i) & 0xff) << ((3 - (i % 4)) * 8));
+    }
+    words[utf8.length >> 2] = (words[utf8.length >> 2] || 0) | (0x80 << ((3 - (utf8.length % 4)) * 8));
+    const paddedLen = (((utf8.length + 8) >> 6) + 1) * 16;
+    while (words.length < paddedLen - 2) words.push(0);
+    words[paddedLen - 2] = Math.floor(bitLen / maxWord);
+    words[paddedLen - 1] = bitLen & 0xffffffff;
+
+    for (let j = 0; j < words.length; j += 16) {
+      const w = words.slice(j, j + 16);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rightRotate(w[i - 15], 7) ^ rightRotate(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rightRotate(w[i - 2], 17) ^ rightRotate(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let [a, b, c, d, e, f, g, hh] = h;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
+        const ch = (e & f) ^ ((~e) & g);
+        const temp1 = (hh + S1 + ch + k[i] + (w[i] | 0)) | 0;
+        const S0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) | 0;
+        hh = g; g = f; f = e; e = (d + temp1) | 0; d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+      h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+    }
+    return h.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  };
+
+  const verifyPlayerPin = (player, enteredPin) => {
+    if (!player) return false;
+    if (!player.pinHash) return true;
+    const computed = sha256Hex(`${Number(player.id)}:${String(enteredPin || '').trim()}`);
+    return computed === player.pinHash;
+  };
+
+  const calcWalkedKm = (dartsThrown) => {
+    const darts = Math.max(0, Number(dartsThrown || 0));
+    const visits = Math.ceil(darts / 3);
+    return Math.round(((visits * OCHE_ROUND_TRIP_METERS) / 1000) * 100) / 100;
+  };
+
+  const createEmptyPlayerStats = (player) => ({
+    playerId: Number(player.id),
+    name: player.name,
+    matchesPlayed: 0,
+    wins: 0,
+    losses: 0,
+    winRate: 0,
+    legsWon: 0,
+    legsLost: 0,
+    legDiff: 0,
+    totalDarts: 0,
+    totalScore: 0,
+    first9Weighted: 0,
+    first9Darts: 0,
+    average: 0,
+    first9Average: 0,
+    checkoutsHit: 0,
+    checkoutsAttempts: 0,
+    checkoutPercent: 0,
+    highestFinish: 0,
+    bestLegDarts: null,
+    worstLegDarts: null,
+    count180: 0,
+    count140: 0,
+    count100: 0,
+    count60: 0,
+    count26: 0,        // Waschmaschinen-Counter
+    leberhaken: 0,     // Leberhaken-Counter (max 1 pro Match auf Doppel 1)
+    walkedKm: 0,
+    grandChampionTitles: 0,
+    placements: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 }
+  });
+
+  const deriveGamedayStandings = (gameday, gamedayMatches, bracketEntry, playersById) => {
+    // 1. Exakte Platzierungen aus gespeichertem K.O.-Turnierbaum falls vorhanden
+    if (bracketEntry?.standings && Array.isArray(bracketEntry.standings) && bracketEntry.standings.length > 0) {
+      return bracketEntry.standings.map(s => ({
+        rank: Number(s.rank),
+        playerId: Number(s.playerId || 0) || null,
+        name: s.name || playersById.get(Number(s.playerId))?.name || '?'
+      }));
+    }
+
+    // 2. Fallback für Altdaten ohne gespeicherten Baum: Ranking anhand Siegen, Leg-Diff, Average
+    const temp = new Map();
+    (gamedayMatches || []).forEach((m) => {
+      (m.players || []).forEach((p) => {
+        const pid = Number(p.playerId);
+        if (!pid) return;
+        const row = temp.get(pid) || {
+          playerId: pid,
+          name: p.playerName || playersById.get(pid)?.name || `Spieler ${pid}`,
+          wins: 0,
+          legsWon: 0,
+          legsLost: 0,
+          totalScore: 0,
+          totalDarts: 0
+        };
+        if (Number(m.winnerPlayerId) === pid || Number(p.legsWon) > Number(p.legsLost)) {
+          row.wins += 1;
+        }
+        row.legsWon += Number(p.legsWon || 0);
+        row.legsLost += Number(p.legsLost || 0);
+        row.totalScore += Number(p.score || 0);
+        row.totalDarts += Number(p.dartsThrown || 0);
+        temp.set(pid, row);
+      });
+    });
+
+    const sorted = Array.from(temp.values()).sort((a, b) => {
+      if (b.wins !== a.wins) return b.wins - a.wins;
+      const diffB = b.legsWon - b.legsLost;
+      const diffA = a.legsWon - a.legsLost;
+      if (diffB !== diffA) return diffB - diffA;
+      const avgB = b.totalDarts > 0 ? b.totalScore * 3 / b.totalDarts : 0;
+      const avgA = a.totalDarts > 0 ? a.totalScore * 3 / a.totalDarts : 0;
+      return avgB - avgA;
+    });
+
+    return sorted.map((r, idx) => ({
+      rank: idx + 1,
+      playerId: r.playerId,
+      name: r.name
+    }));
+  };
+
+  const aggregatePlayers = ({
+    players = [],
+    matches = [],
+    gamedays = [],
+    bracketsByGameday = {},
+    filterGamedayId = null
+  }) => {
+    const playersById = new Map();
+    const map = new Map();
+
+    players.forEach((p) => {
+      const pid = Number(p.id);
+      playersById.set(pid, p);
+      map.set(pid, createEmptyPlayerStats(p));
+    });
+
+    const filteredMatches = filterGamedayId
+      ? matches.filter(m => Number(m.gamedayId) === Number(filterGamedayId))
+      : matches;
+
+    filteredMatches.forEach((m) => {
+      (m.players || []).forEach((ps) => {
+        const pid = Number(ps.playerId);
+        if (!pid) return;
+        if (!map.has(pid)) {
+          const fallbackP = { id: pid, name: ps.playerName || `Spieler ${pid}` };
+          playersById.set(pid, fallbackP);
+          map.set(pid, createEmptyPlayerStats(fallbackP));
+        }
+        const agg = map.get(pid);
+        agg.matchesPlayed += 1;
+        const won = Number(m.winnerPlayerId) === pid || Number(ps.legsWon) > Number(ps.legsLost);
+        if (won) agg.wins += 1;
+        else agg.losses += 1;
+
+        agg.legsWon += Number(ps.legsWon || 0);
+        agg.legsLost += Number(ps.legsLost || 0);
+
+        const darts = Number(ps.dartsThrown || 0);
+        const sc = Number(ps.score || 0) || (darts > 0 && ps.average ? Math.round(Number(ps.average) * darts / 3) : 0);
+        agg.totalDarts += darts;
+        agg.totalScore += sc;
+
+        if (ps.first9Average && darts > 0) {
+          agg.first9Weighted += Number(ps.first9Average) * darts;
+          agg.first9Darts += darts;
+        }
+        agg.checkoutsHit += Number(ps.checkoutsHit || 0);
+        agg.checkoutsAttempts += Number(ps.checkoutsAttempts || 0);
+        agg.highestFinish = Math.max(agg.highestFinish, Number(ps.highestFinish || 0));
+
+        if (ps.bestLegDarts && Number(ps.bestLegDarts) > 0) {
+          const bl = Number(ps.bestLegDarts);
+          if (agg.bestLegDarts === null || bl < agg.bestLegDarts) agg.bestLegDarts = bl;
+          if (agg.worstLegDarts === null || bl > agg.worstLegDarts) agg.worstLegDarts = bl;
+        }
+
+        agg.count180 += Number(ps.count180 || 0);
+        agg.count140 += Number(ps.count140 || 0);
+        agg.count100 += Number(ps.count100 || 0);
+        agg.count60 += Number(ps.count60 || 0);
+        agg.count26 += Number(ps.count26 || 0);
+        agg.leberhaken += Math.min(1, Number(ps.leberhaken || 0));
+      });
+    });
+
+    // Platzierungen 1–8 und Grand Champion Titel pro Spieltag auswerten
+    const targetGamedays = filterGamedayId
+      ? gamedays.filter(g => Number(g.id) === Number(filterGamedayId))
+      : gamedays;
+
+    targetGamedays.forEach((gd) => {
+      const gdMatches = matches.filter(m => Number(m.gamedayId) === Number(gd.id));
+      const standings = deriveGamedayStandings(gd, gdMatches, bracketsByGameday[String(gd.id)], playersById);
+      standings.forEach((st) => {
+        if (!st.playerId || !map.has(Number(st.playerId))) return;
+        const agg = map.get(Number(st.playerId));
+        if (st.rank >= 1 && st.rank <= 8) {
+          agg.placements[st.rank] = (agg.placements[st.rank] || 0) + 1;
+        }
+        if (st.rank === 1) {
+          agg.grandChampionTitles += 1;
+        }
+      });
+    });
+
+    const list = Array.from(map.values()).map((agg) => {
+      agg.legDiff = agg.legsWon - agg.legsLost;
+      agg.winRate = agg.matchesPlayed > 0 ? Math.round((agg.wins / agg.matchesPlayed) * 1000) / 10 : 0;
+      agg.average = agg.totalDarts > 0 ? Math.round(((agg.totalScore * 3) / agg.totalDarts) * 100) / 100 : 0;
+      agg.first9Average = agg.first9Darts > 0 ? Math.round((agg.first9Weighted / agg.first9Darts) * 100) / 100 : 0;
+      agg.checkoutPercent = agg.checkoutsAttempts > 0 ? Math.round((agg.checkoutsHit / agg.checkoutsAttempts) * 1000) / 10 : 0;
+      agg.walkedKm = calcWalkedKm(agg.totalDarts);
+      return agg;
+    });
+
+    list.sort((a, b) => {
+      if (b.average !== a.average) return b.average - a.average;
+      return b.wins - a.wins;
+    });
+
+    return list;
+  };
+
+  const computeBestAndWorstRecords = (aggregatedList = [], matches = []) => {
+    const active = aggregatedList.filter(p => p.matchesPlayed > 0);
+    const qualified = aggregatedList.filter(p => p.matchesPlayed >= 3);
+    const seasonPool = qualified.length > 0 ? qualified : active;
+
+    const pickMax = (pool, fn, minVal = 0) => {
+      let best = null;
+      let bestVal = minVal;
+      pool.forEach((item) => {
+        const v = Number(fn(item) || 0);
+        if (v > bestVal) {
+          bestVal = v;
+          best = item;
+        }
+      });
+      return best ? { playerName: best.name, playerId: best.playerId, value: bestVal } : null;
+    };
+
+    const pickMin = (pool, fn) => {
+      let best = null;
+      let bestVal = Infinity;
+      pool.forEach((item) => {
+        const v = fn(item);
+        if (v === null || v === undefined || Number.isNaN(Number(v))) return;
+        const nv = Number(v);
+        if (nv < bestVal) {
+          bestVal = nv;
+          best = item;
+        }
+      });
+      return best ? { playerName: best.name, playerId: best.playerId, value: bestVal } : null;
+    };
+
+    // Einzelmatch-Pannen über alle Matches
+    let worstMatchAvg = null;
+    let bestSingleMatchAvg = null;
+    matches.forEach((m) => {
+      (m.players || []).forEach((ps) => {
+        const avg = Number(ps.average || 0);
+        if (avg > 0 && (!worstMatchAvg || avg < worstMatchAvg.value)) {
+          worstMatchAvg = { playerName: ps.playerName, playerId: Number(ps.playerId), value: avg };
+        }
+        if (avg > 0 && (!bestSingleMatchAvg || avg > bestSingleMatchAvg.value)) {
+          bestSingleMatchAvg = { playerName: ps.playerName, playerId: Number(ps.playerId), value: avg };
+        }
+      });
+    });
+
+    const bestStats = [
+      { label: 'Bester Saison-Average', unit: 'Pkt', rec: pickMax(seasonPool, p => p.average) },
+      { label: 'Höchster Einzelmatch-Average', unit: 'Pkt', rec: bestSingleMatchAvg },
+      { label: 'Bester First-9 Average', unit: 'Pkt', rec: pickMax(seasonPool, p => p.first9Average) },
+      { label: 'Beste Checkout-Quote', unit: '%', rec: pickMax(seasonPool.filter(p => p.checkoutsAttempts >= 5), p => p.checkoutPercent) },
+      { label: 'Höchstes High-Finish', unit: 'Pkt', rec: pickMax(active, p => p.highestFinish) },
+      { label: 'Kürzestes Best Leg', unit: 'Darts', rec: pickMin(active.filter(p => p.bestLegDarts > 0), p => p.bestLegDarts) },
+      { label: 'Meiste 180er', unit: '×', rec: pickMax(active, p => p.count180) },
+      { label: 'Meiste 140+ Aufnahmen', unit: '×', rec: pickMax(active, p => p.count140) },
+      { label: 'Meiste Siege (1v1)', unit: 'Siege', rec: pickMax(active, p => p.wins) },
+      { label: 'Meiste Grand-Champion-Titel', unit: 'Titel', rec: pickMax(active, p => p.grandChampionTitles) },
+      { label: 'Meiste gelaufene Kilometer', unit: 'km', rec: pickMax(active, p => p.walkedKm) }
+    ];
+
+    const coPoolWorst = seasonPool.filter(p => p.checkoutsAttempts >= 5);
+    const worstStats = [
+      { label: 'Waschmaschinen-König (26er)', unit: '× 26', rec: pickMax(active, p => p.count26) },
+      { label: 'Leberhaken-König (Doppel 1)', unit: 'Matches', rec: pickMax(active, p => p.leberhaken) },
+      { label: 'Niedrigster Saison-Avg (ab 3 Matches)', unit: 'Pkt', rec: pickMin(seasonPool.filter(p => p.average > 0), p => p.average) },
+      { label: 'Niedrigster Einzelmatch-Average', unit: 'Pkt', rec: worstMatchAvg },
+      { label: 'Niedrigste Checkout-Quote (ab 3 M.)', unit: '%', rec: pickMin(coPoolWorst.length ? coPoolWorst : active.filter(p => p.checkoutsAttempts > 0), p => p.checkoutPercent) },
+      { label: 'Meiste Niederlagen', unit: 'Nied.', rec: pickMax(active, p => p.losses) },
+      { label: 'Längstes gewonnenes Leg', unit: 'Darts', rec: pickMax(active.filter(p => p.worstLegDarts > 0), p => p.worstLegDarts) }
+    ];
+
+    return { bestStats, worstStats };
+  };
+
+  const computeHeadToHead = (myPlayerId, otherPlayerId, matches = []) => {
+    const id1 = Number(myPlayerId);
+    const id2 = Number(otherPlayerId);
+    let myWins = 0;
+    let otherWins = 0;
+    let myLegs = 0;
+    let otherLegs = 0;
+    const directMatches = [];
+
+    matches.forEach((m) => {
+      const ps = m.players || [];
+      const p1 = ps.find(x => Number(x.playerId) === id1);
+      const p2 = ps.find(x => Number(x.playerId) === id2);
+      if (!p1 || !p2) return;
+
+      const iWon = Number(m.winnerPlayerId) === id1 || Number(p1.legsWon) > Number(p2.legsWon);
+      if (iWon) myWins++;
+      else otherWins++;
+      myLegs += Number(p1.legsWon || 0);
+      otherLegs += Number(p2.legsWon || 0);
+
+      directMatches.push({
+        matchId: m.matchId,
+        createdAt: m.createdAt,
+        won: iWon,
+        scoreText: `${p1.legsWon}:${p2.legsWon}`,
+        myAvg: p1.average,
+        otherAvg: p2.average
+      });
+    });
+
+    directMatches.reverse();
+    return {
+      total: directMatches.length,
+      myWins,
+      otherWins,
+      myLegs,
+      otherLegs,
+      directMatches
+    };
+  };
+
+  const buildGameday12Slots = (season, matches = [], bracketsByGameday = {}, playersById = new Map()) => {
+    const gds = Array.isArray(season?.gamedays) ? season.gamedays : [];
+    const slots = [];
+    for (let i = 0; i < 12; i++) {
+      const gd = gds[i] || null;
+      if (!gd) {
+        slots.push({
+          slotNumber: i + 1,
+          played: false,
+          gameday: null,
+          dateLabel: 'Noch offen',
+          championName: '—',
+          championPlayerId: null
+        });
+        continue;
+      }
+      const gdMatches = matches.filter(m => Number(m.gamedayId) === Number(gd.id));
+      const standings = deriveGamedayStandings(gd, gdMatches, bracketsByGameday[String(gd.id)], playersById);
+      const champId = Number(gd.championPlayerId || standings[0]?.playerId || 0) || null;
+      const champName = gd.championName || standings[0]?.name || (champId ? playersById.get(champId)?.name : null) || 'Ausstehend';
+      slots.push({
+        slotNumber: i + 1,
+        played: true,
+        gameday: gd,
+        dateLabel: gd.date || (gd.createdAt || '').slice(0, 10) || '—',
+        championName: champName,
+        championPlayerId: champId,
+        standings
+      });
+    }
+    return slots;
+  };
+
+  window.JdgStatsEngine = {
+    OCHE_ROUND_TRIP_METERS,
+    sha256Hex,
+    verifyPlayerPin,
+    calcWalkedKm,
+    deriveGamedayStandings,
+    aggregatePlayers,
+    computeBestAndWorstRecords,
+    computeHeadToHead,
+    buildGameday12Slots
+  };
+})();

@@ -1,1513 +1,5 @@
 [
   {
-    "matchId": "01a1746c-dca1-7a14-8b69-4a1f89768a1d",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 9,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 40,
-        "playerName": "Sandra",
-        "autodartsName": "SANDRA",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 32.73,
-        "first9Average": 39.33,
-        "dartsThrown": 45,
-        "score": 491,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 7,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 1,
-        "count60": 1
-      },
-      {
-        "playerId": 9,
-        "playerName": "Jan",
-        "autodartsName": "JAN",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 34.95,
-        "first9Average": 52.0,
-        "dartsThrown": 43,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 1,
-        "checkoutPercent": 100.0,
-        "highestFinish": 24,
-        "bestLegDarts": 43,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      }
-    ]
-  },
-  {
-    "matchId": "01a1746d-fdd7-7ce7-b141-452b5149bd50",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 7,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 7,
-        "playerName": "Jensmann",
-        "autodartsName": "JENSMNN",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 39.55,
-        "first9Average": 57.0,
-        "dartsThrown": 38,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 13,
-        "checkoutPercent": 7.7,
-        "highestFinish": 4,
-        "bestLegDarts": 38,
-        "count180": 0,
-        "count140": 0,
-        "count100": 1,
-        "count60": 2
-      },
-      {
-        "playerId": 34,
-        "playerName": "Marvin",
-        "autodartsName": "MARVIN",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 41.17,
-        "first9Average": 51.33,
-        "dartsThrown": 36,
-        "score": 494,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 6,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 4
-      }
-    ]
-  },
-  {
-    "matchId": "01a1746e-4917-7b6e-ac49-c935555668bd",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 27,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 12,
-        "playerName": "Boris",
-        "autodartsName": "BORIS",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 34.57,
-        "first9Average": 33.67,
-        "dartsThrown": 42,
-        "score": 484,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 0,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 0
-      },
-      {
-        "playerId": 27,
-        "playerName": "Andi F.",
-        "autodartsName": "ANDI",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 34.95,
-        "first9Average": 35.67,
-        "dartsThrown": 43,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 11,
-        "checkoutPercent": 9.1,
-        "highestFinish": 20,
-        "bestLegDarts": 43,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 4
-      }
-    ]
-  },
-  {
-    "matchId": "01a1746e-552b-7056-a78d-69f17944e601",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 29,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 35,
-        "playerName": "Taro",
-        "autodartsName": "TARO",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 33.27,
-        "first9Average": 15.67,
-        "dartsThrown": 45,
-        "score": 499,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 1,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      },
-      {
-        "playerId": 29,
-        "playerName": "Silas",
-        "autodartsName": "SILAS",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 32.67,
-        "first9Average": 55.0,
-        "dartsThrown": 46,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 18,
-        "checkoutPercent": 5.6,
-        "highestFinish": 2,
-        "bestLegDarts": 46,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 3
-      }
-    ]
-  },
-  {
-    "matchId": "01a1746e-ba70-79f9-8237-d9a7618faccd",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 21,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 21,
-        "playerName": "Nino",
-        "autodartsName": "NINO",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 34.16,
-        "first9Average": 27.33,
-        "dartsThrown": 44,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 2,
-        "checkoutPercent": 50.0,
-        "highestFinish": 13,
-        "bestLegDarts": 44,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      },
-      {
-        "playerId": 17,
-        "playerName": "Samira",
-        "autodartsName": "SAMIRA",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 33.5,
-        "first9Average": 29.0,
-        "dartsThrown": 42,
-        "score": 469,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 2,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      }
-    ]
-  },
-  {
-    "matchId": "01a17473-9b67-7d90-9835-e7f7cb7d9aed",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 8,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 8,
-        "playerName": "Lea",
-        "autodartsName": "LEA",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 36.66,
-        "first9Average": 46.0,
-        "dartsThrown": 41,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 2,
-        "checkoutPercent": 50.0,
-        "highestFinish": 20,
-        "bestLegDarts": 41,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      },
-      {
-        "playerId": 39,
-        "playerName": "Frank",
-        "autodartsName": "FRANK",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 37.0,
-        "first9Average": 15.67,
-        "dartsThrown": 39,
-        "score": 481,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 4,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      }
-    ]
-  },
-  {
-    "matchId": "01a17476-ab7d-7247-a9f8-b6ee47f0d139",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 32,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 36,
-        "playerName": "Kian",
-        "autodartsName": "KIAN",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 28.31,
-        "first9Average": 22.67,
-        "dartsThrown": 39,
-        "score": 368,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 0,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 0
-      },
-      {
-        "playerId": 32,
-        "playerName": "Lucas mit Zeh",
-        "autodartsName": "LUCAS",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 35.79,
-        "first9Average": 38.33,
-        "dartsThrown": 42,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 7,
-        "checkoutPercent": 14.3,
-        "highestFinish": 32,
-        "bestLegDarts": 42,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      }
-    ]
-  },
-  {
-    "matchId": "01a17478-08d9-7095-aa7e-1efd2ac9f8e3",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 40,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 40,
-        "playerName": "Sandra",
-        "autodartsName": "SANDRA",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 14.18,
-        "first9Average": 20.33,
-        "dartsThrown": 106,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 56,
-        "checkoutPercent": 1.8,
-        "highestFinish": 2,
-        "bestLegDarts": 106,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      },
-      {
-        "playerId": 35,
-        "playerName": "Taro",
-        "autodartsName": "TARO",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 13.86,
-        "first9Average": 35.33,
-        "dartsThrown": 108,
-        "score": 499,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 55,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      }
-    ]
-  },
-  {
-    "matchId": "01a17478-a70f-7e56-b8a4-12db89a84d79",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 22,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 22,
-        "playerName": "Sebastian",
-        "autodartsName": "TÜBBE",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 71.57,
-        "first9Average": 67.67,
-        "dartsThrown": 21,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 2,
-        "checkoutPercent": 50.0,
-        "highestFinish": 55,
-        "bestLegDarts": 21,
-        "count180": 0,
-        "count140": 0,
-        "count100": 3,
-        "count60": 0
-      },
-      {
-        "playerId": 7,
-        "playerName": "Jensmann",
-        "autodartsName": "JESNMANN",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 65.67,
-        "first9Average": 51.33,
-        "dartsThrown": 18,
-        "score": 394,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 0,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 1,
-        "count60": 2
-      }
-    ]
-  },
-  {
-    "matchId": "01a1747b-6647-71b2-81bb-a43c225db937",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 12,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 12,
-        "playerName": "Boris",
-        "autodartsName": "BORIS",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 19.03,
-        "first9Average": 56.0,
-        "dartsThrown": 79,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 28,
-        "checkoutPercent": 3.6,
-        "highestFinish": 2,
-        "bestLegDarts": 79,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      },
-      {
-        "playerId": 17,
-        "playerName": "Samira",
-        "autodartsName": "SAMIRA",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 18.41,
-        "first9Average": 31.33,
-        "dartsThrown": 81,
-        "score": 497,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 30,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 0
-      }
-    ]
-  },
-  {
-    "matchId": "01a1747c-3b20-796b-8592-c526d427cf6a",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 29,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 9,
-        "playerName": "Jan",
-        "autodartsName": "JAN",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 38.43,
-        "first9Average": 16.67,
-        "dartsThrown": 21,
-        "score": 269,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 0,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 1,
-        "count60": 0
-      },
-      {
-        "playerId": 29,
-        "playerName": "Silas",
-        "autodartsName": "SILAS",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 65.35,
-        "first9Average": 75.33,
-        "dartsThrown": 23,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 1,
-        "checkoutPercent": 100.0,
-        "highestFinish": 58,
-        "bestLegDarts": 23,
-        "count180": 0,
-        "count140": 0,
-        "count100": 1,
-        "count60": 2
-      }
-    ]
-  },
-  {
-    "matchId": "01a1747d-8aa5-7eae-99bd-5ed4aa2fb311",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 21,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 27,
-        "playerName": "Andi F.",
-        "autodartsName": "ANDI",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 36.33,
-        "first9Average": 44.0,
-        "dartsThrown": 36,
-        "score": 436,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 0,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      },
-      {
-        "playerId": 21,
-        "playerName": "Nino",
-        "autodartsName": "NINO",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 39.55,
-        "first9Average": 31.67,
-        "dartsThrown": 38,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 3,
-        "checkoutPercent": 33.3,
-        "highestFinish": 35,
-        "bestLegDarts": 38,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      }
-    ]
-  },
-  {
-    "matchId": "01a17481-cfe2-77ec-8a29-20aba8093ce6",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 32,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 8,
-        "playerName": "Lea",
-        "autodartsName": "LEA",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 28.94,
-        "first9Average": 27.67,
-        "dartsThrown": 51,
-        "score": 492,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 3,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      },
-      {
-        "playerId": 32,
-        "playerName": "Lucas mit Zeh",
-        "autodartsName": "LUCAS",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 28.9,
-        "first9Average": 38.33,
-        "dartsThrown": 52,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 18,
-        "checkoutPercent": 5.6,
-        "highestFinish": 6,
-        "bestLegDarts": 52,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      }
-    ]
-  },
-  {
-    "matchId": "01a17482-7a2b-7776-8e13-62b9484f998b",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 39,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 39,
-        "playerName": "Frank",
-        "autodartsName": "FRANK",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 30.06,
-        "first9Average": 41.33,
-        "dartsThrown": 50,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 6,
-        "checkoutPercent": 16.7,
-        "highestFinish": 2,
-        "bestLegDarts": 50,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      },
-      {
-        "playerId": 36,
-        "playerName": "Kian",
-        "autodartsName": "KIAN",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 30.56,
-        "first9Average": 60.33,
-        "dartsThrown": 48,
-        "score": 489,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 1,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      }
-    ]
-  },
-  {
-    "matchId": "01a17489-fe97-73eb-900e-e5b846234905",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 40,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 40,
-        "playerName": "Sandra",
-        "autodartsName": "SANDRA",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 22.1,
-        "first9Average": 36.0,
-        "dartsThrown": 68,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 28,
-        "checkoutPercent": 3.6,
-        "highestFinish": 2,
-        "bestLegDarts": 68,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      },
-      {
-        "playerId": 27,
-        "playerName": "Andi F.",
-        "autodartsName": "ANDI",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 22.55,
-        "first9Average": 51.67,
-        "dartsThrown": 66,
-        "score": 496,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 5,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 3
-      }
-    ]
-  },
-  {
-    "matchId": "01a1748a-7222-7235-a631-6874fb542e8c",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 22,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 22,
-        "playerName": "Sebastian",
-        "autodartsName": "TUBBE",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 65.35,
-        "first9Average": 48.0,
-        "dartsThrown": 23,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 1,
-        "checkoutPercent": 100.0,
-        "highestFinish": 55,
-        "bestLegDarts": 23,
-        "count180": 0,
-        "count140": 0,
-        "count100": 2,
-        "count60": 2
-      },
-      {
-        "playerId": 29,
-        "playerName": "Silas",
-        "autodartsName": "SILAS",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 37.71,
-        "first9Average": 50.33,
-        "dartsThrown": 21,
-        "score": 264,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 0,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      }
-    ]
-  },
-  {
-    "matchId": "01a1748d-2065-7688-87ef-9771b01d4f47",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 32,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 21,
-        "playerName": "Nino",
-        "autodartsName": "NINO",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 35.1,
-        "first9Average": 38.33,
-        "dartsThrown": 30,
-        "score": 351,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 0,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      },
-      {
-        "playerId": 32,
-        "playerName": "Lucas mit Zeh",
-        "autodartsName": "LUCAS",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 51.83,
-        "first9Average": 64.0,
-        "dartsThrown": 29,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 7,
-        "checkoutPercent": 14.3,
-        "highestFinish": 4,
-        "bestLegDarts": 29,
-        "count180": 0,
-        "count140": 0,
-        "count100": 2,
-        "count60": 1
-      }
-    ]
-  },
-  {
-    "matchId": "01a17492-a6d2-7e7d-9d14-7ed20edf9947",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 39,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 7,
-        "playerName": "Jensmann",
-        "autodartsName": "JESNMANN",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 49.3,
-        "first9Average": 61.33,
-        "dartsThrown": 30,
-        "score": 493,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 9,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 1,
-        "count60": 4
-      },
-      {
-        "playerId": 39,
-        "playerName": "Frank",
-        "autodartsName": "FRANK",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 50.1,
-        "first9Average": 67.33,
-        "dartsThrown": 30,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 1,
-        "checkoutPercent": 100.0,
-        "highestFinish": 51,
-        "bestLegDarts": 30,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 3
-      }
-    ]
-  },
-  {
-    "matchId": "01a17492-b2dc-7d92-a4f7-f8029e579ffd",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 8,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 34,
-        "playerName": "Marvin",
-        "autodartsName": "MARVIN",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 36.85,
-        "first9Average": 41.0,
-        "dartsThrown": 39,
-        "score": 479,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 2,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 0
-      },
-      {
-        "playerId": 8,
-        "playerName": "Lea",
-        "autodartsName": "LEA",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 38.54,
-        "first9Average": 48.33,
-        "dartsThrown": 39,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 3,
-        "checkoutPercent": 33.3,
-        "highestFinish": 24,
-        "bestLegDarts": 39,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      }
-    ]
-  },
-  {
-    "matchId": "01a17495-89e7-79d8-94bb-b2755d6002dc",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 9,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 12,
-        "playerName": "Boris",
-        "autodartsName": "BORIS",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 24.7,
-        "first9Average": 31.67,
-        "dartsThrown": 60,
-        "score": 494,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 7,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 3
-      },
-      {
-        "playerId": 9,
-        "playerName": "Jan",
-        "autodartsName": "JAN",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 25.91,
-        "first9Average": 32.0,
-        "dartsThrown": 58,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 15,
-        "checkoutPercent": 6.7,
-        "highestFinish": 18,
-        "bestLegDarts": 58,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 0
-      }
-    ]
-  },
-  {
-    "matchId": "01a1749e-1f7f-7300-a1a3-743298669bf3",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 8,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 40,
-        "playerName": "Sandra",
-        "autodartsName": "SANDRA",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 30.2,
-        "first9Average": 34.33,
-        "dartsThrown": 45,
-        "score": 453,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 0,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 0
-      },
-      {
-        "playerId": 8,
-        "playerName": "Lea",
-        "autodartsName": "LEA",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 32.67,
-        "first9Average": 61.67,
-        "dartsThrown": 46,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 18,
-        "checkoutPercent": 5.6,
-        "highestFinish": 4,
-        "bestLegDarts": 46,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 4
-      }
-    ]
-  },
-  {
-    "matchId": "01a174a0-a976-7007-b323-718b13c9ffa8",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 36,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 36,
-        "playerName": "Kian",
-        "autodartsName": "KIAN",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 10.81,
-        "first9Average": 32.0,
-        "dartsThrown": 139,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 64,
-        "checkoutPercent": 1.6,
-        "highestFinish": 2,
-        "bestLegDarts": 139,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      },
-      {
-        "playerId": 35,
-        "playerName": "Taro",
-        "autodartsName": "TARO",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 10.62,
-        "first9Average": 23.67,
-        "dartsThrown": 141,
-        "score": 499,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 69,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      }
-    ]
-  },
-  {
-    "matchId": "01a174a2-be0f-7ccd-aae7-b24edc34c068",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 39,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 39,
-        "playerName": "Frank",
-        "autodartsName": "FRANK",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 53.68,
-        "first9Average": 43.67,
-        "dartsThrown": 28,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 4,
-        "checkoutPercent": 25.0,
-        "highestFinish": 32,
-        "bestLegDarts": 28,
-        "count180": 0,
-        "count140": 0,
-        "count100": 2,
-        "count60": 1
-      },
-      {
-        "playerId": 9,
-        "playerName": "Jan",
-        "autodartsName": "JAN",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 41.8,
-        "first9Average": 55.33,
-        "dartsThrown": 30,
-        "score": 418,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 0,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      }
-    ]
-  },
-  {
-    "matchId": "01a174a7-3e01-7131-96ef-1e62142fd35f",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 8,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 8,
-        "playerName": "Lea",
-        "autodartsName": "LEA",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 34.16,
-        "first9Average": 60.0,
-        "dartsThrown": 44,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 6,
-        "checkoutPercent": 16.7,
-        "highestFinish": 16,
-        "bestLegDarts": 44,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      },
-      {
-        "playerId": 29,
-        "playerName": "Silas",
-        "autodartsName": "SILAS",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 35.64,
-        "first9Average": 47.33,
-        "dartsThrown": 42,
-        "score": 499,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 10,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 3
-      }
-    ]
-  },
-  {
-    "matchId": "01a174af-6cbd-7ae9-b9d5-de3afdae9e67",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 32,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 22,
-        "playerName": "Sebastian",
-        "autodartsName": "TÜBBE",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 51.22,
-        "first9Average": 40.67,
-        "dartsThrown": 27,
-        "score": 461,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 2,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 2,
-        "count60": 3
-      },
-      {
-        "playerId": 32,
-        "playerName": "Lucas mit Zeh",
-        "autodartsName": "LUCAS#",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 60.12,
-        "first9Average": 64.0,
-        "dartsThrown": 25,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 4,
-        "checkoutPercent": 25.0,
-        "highestFinish": 14,
-        "bestLegDarts": 25,
-        "count180": 0,
-        "count140": 0,
-        "count100": 1,
-        "count60": 5
-      }
-    ]
-  },
-  {
-    "matchId": "01a174b4-b1af-7396-af4d-a9819cc9c718",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 39,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 39,
-        "playerName": "Frank",
-        "autodartsName": "FRANK",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 36.66,
-        "first9Average": 19.0,
-        "dartsThrown": 41,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 4,
-        "checkoutPercent": 25.0,
-        "highestFinish": 20,
-        "bestLegDarts": 41,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 2
-      },
-      {
-        "playerId": 21,
-        "playerName": "Nino",
-        "autodartsName": "NINO",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 36.69,
-        "first9Average": 24.33,
-        "dartsThrown": 39,
-        "score": 477,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 6,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 3
-      }
-    ]
-  },
-  {
-    "matchId": "01a174c1-9048-73a4-a1a3-16d5633d4644",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 39,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 8,
-        "playerName": "Lea",
-        "autodartsName": "LEA",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 32.0,
-        "first9Average": 31.0,
-        "dartsThrown": 45,
-        "score": 480,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 8,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 1,
-        "count60": 1
-      },
-      {
-        "playerId": 39,
-        "playerName": "Frank",
-        "autodartsName": "FRANK",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 32.67,
-        "first9Average": 53.0,
-        "dartsThrown": 46,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 16,
-        "checkoutPercent": 6.2,
-        "highestFinish": 24,
-        "bestLegDarts": 46,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 3
-      }
-    ]
-  },
-  {
-    "matchId": "01a174c8-9d22-7bef-ba3a-cac06de17c22",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 7,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 35,
-        "playerName": "Taro",
-        "autodartsName": "TARO",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 31.5,
-        "first9Average": 40.33,
-        "dartsThrown": 18,
-        "score": 189,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 0,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 0
-      },
-      {
-        "playerId": 7,
-        "playerName": "Jensmann",
-        "autodartsName": "JENS",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 75.15,
-        "first9Average": 56.67,
-        "dartsThrown": 20,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 1,
-        "checkoutPercent": 100.0,
-        "highestFinish": 92,
-        "bestLegDarts": 20,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 5
-      }
-    ]
-  },
-  {
-    "matchId": "01a174cc-a0a4-7906-b590-f580d0272dbd",
-    "gamedayId": 4,
-    "variant": "X01",
-    "baseScore": 501,
-    "inMode": "Straight",
-    "outMode": "Double",
-    "winnerPlayerId": 22,
-    "createdAt": "2026-10-26 14:10:28",
-    "players": [
-      {
-        "playerId": 39,
-        "playerName": "Frank",
-        "autodartsName": "FRANK",
-        "legsWon": 0,
-        "legsLost": 1,
-        "average": 41.0,
-        "first9Average": 30.67,
-        "dartsThrown": 21,
-        "score": 287,
-        "checkoutsHit": 0,
-        "checkoutsAttempts": 0,
-        "checkoutPercent": 0.0,
-        "highestFinish": 0,
-        "bestLegDarts": null,
-        "count180": 0,
-        "count140": 0,
-        "count100": 0,
-        "count60": 1
-      },
-      {
-        "playerId": 22,
-        "playerName": "Sebastian",
-        "autodartsName": "TÜBBE",
-        "legsWon": 1,
-        "legsLost": 0,
-        "average": 65.35,
-        "first9Average": 73.67,
-        "dartsThrown": 23,
-        "score": 501,
-        "checkoutsHit": 1,
-        "checkoutsAttempts": 5,
-        "checkoutPercent": 20.0,
-        "highestFinish": 12,
-        "bestLegDarts": 23,
-        "count180": 0,
-        "count140": 0,
-        "count100": 1,
-        "count60": 4
-      }
-    ]
-  },
-  {
     "matchId": "01a20490-13a3-7209-8920-9468c6743938",
     "gamedayId": 6,
     "variant": "X01",
@@ -1535,7 +27,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 13,
@@ -1555,7 +49,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 4
+        "count60": 4,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -1587,7 +83,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 21,
@@ -1607,7 +105,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 2
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -1639,7 +139,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 2,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 32,
@@ -1659,7 +161,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -1691,7 +195,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 3,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 42,
@@ -1711,7 +217,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -1743,7 +251,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 2,
-        "count60": 0
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 12,
@@ -1763,7 +273,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 4
+        "count60": 4,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -1795,7 +307,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 34,
@@ -1815,7 +329,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 0
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -1847,7 +363,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 2
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 39,
@@ -1867,7 +385,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 2
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -1899,7 +419,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 2
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 13,
@@ -1919,7 +441,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -1951,7 +475,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 32,
@@ -1971,7 +497,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2003,7 +531,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 19,
@@ -2023,7 +553,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2055,7 +587,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 0
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 19,
@@ -2075,7 +609,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 2
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2107,7 +643,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 2
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 11,
@@ -2127,7 +665,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2159,7 +699,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 34,
@@ -2179,7 +721,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 2,
-        "count60": 2
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2211,7 +755,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 15,
@@ -2231,7 +777,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 7
+        "count60": 7,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2263,7 +811,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 7,
@@ -2283,7 +833,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 2
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2315,7 +867,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 20,
@@ -2335,7 +889,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 4
+        "count60": 4,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2367,7 +923,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 39,
@@ -2387,7 +945,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2419,7 +979,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 0
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 7,
@@ -2439,7 +1001,9 @@
         "count180": 0,
         "count140": 1,
         "count100": 1,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2471,7 +1035,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 4
+        "count60": 4,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 19,
@@ -2491,7 +1057,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2523,7 +1091,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 5
+        "count60": 5,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 21,
@@ -2543,7 +1113,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2575,7 +1147,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 11,
@@ -2595,7 +1169,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 0
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2627,7 +1203,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 7,
@@ -2647,7 +1225,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2679,7 +1259,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 4
+        "count60": 4,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 7,
@@ -2699,7 +1281,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 2,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2731,7 +1315,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 2
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 7,
@@ -2751,7 +1337,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 2,
-        "count60": 1
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   },
@@ -2783,7 +1371,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 0,
-        "count60": 5
+        "count60": 5,
+        "count26": 0,
+        "leberhaken": 0
       },
       {
         "playerId": 7,
@@ -2803,7 +1393,9 @@
         "count180": 0,
         "count140": 0,
         "count100": 1,
-        "count60": 3
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0
       }
     ]
   }
