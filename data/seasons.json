@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "name": "Saison 2026/2027",
+    "isActive": true,
+    "createdAt": "2026-10-26 12:20:16",
+    "gamedays": [
+      {
+        "id": 4,
+        "seasonId": 1,
+        "name": "Test Spieltag 99",
+        "date": "2026-10-26",
+        "createdAt": "2026-10-26 14:04:49"
+      },
+      {
+        "id": 6,
+        "seasonId": 1,
+        "name": "Spieltag November 26",
+        "date": "2026-11-28",
+        "createdAt": "2026-11-28 09:48:39"
+      }
+    ]
+  }
+]
