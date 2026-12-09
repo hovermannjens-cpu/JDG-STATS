@@ -6,32 +6,91 @@
     "createdAt": "2026-10-26 12:20:16",
     "gamedays": [
       {
+        "id": 1,
+        "seasonId": 1,
+        "name": "Spieltag 1",
+        "date": "Excel-Archiv (1–8)",
+        "isExcelArchive": true,
+        "createdAt": "2026-09-01 12:00:00"
+      },
+      {
+        "id": 2,
+        "seasonId": 1,
+        "name": "Spieltag 2",
+        "date": "Excel-Archiv (1–8)",
+        "isExcelArchive": true,
+        "createdAt": "2026-09-02 12:00:00"
+      },
+      {
+        "id": 3,
+        "seasonId": 1,
+        "name": "Spieltag 3",
+        "date": "Excel-Archiv (1–8)",
+        "isExcelArchive": true,
+        "createdAt": "2026-09-03 12:00:00"
+      },
+      {
+        "id": 4,
+        "seasonId": 1,
+        "name": "Spieltag 4",
+        "date": "Excel-Archiv (1–8)",
+        "isExcelArchive": true,
+        "createdAt": "2026-09-04 12:00:00"
+      },
+      {
+        "id": 5,
+        "seasonId": 1,
+        "name": "Spieltag 5",
+        "date": "Excel-Archiv (1–8)",
+        "isExcelArchive": true,
+        "createdAt": "2026-09-05 12:00:00"
+      },
+      {
         "id": 6,
         "seasonId": 1,
-        "name": "Spieltag November 26",
-        "date": "2026-11-28",
-        "createdAt": "2026-11-28 09:48:39"
+        "name": "Spieltag 6",
+        "date": "Excel-Archiv (1–8)",
+        "isExcelArchive": true,
+        "createdAt": "2026-09-06 12:00:00"
       },
       {
         "id": 7,
         "seasonId": 1,
-        "name": "Spieltag 9",
-        "date": "2026-12-09",
-        "createdAt": "2026-12-09T20:05:26.630Z"
+        "name": "Spieltag 7",
+        "date": "Excel-Archiv (1–8)",
+        "isExcelArchive": true,
+        "createdAt": "2026-09-07 12:00:00"
       },
       {
         "id": 8,
         "seasonId": 1,
-        "name": "Spieltag 9",
-        "date": "2026-12-09",
-        "createdAt": "2026-12-09T20:08:33.201Z"
+        "name": "Spieltag 8",
+        "date": "Excel-Archiv (1–8)",
+        "isExcelArchive": true,
+        "createdAt": "2026-09-08 12:00:00"
       },
       {
         "id": 9,
         "seasonId": 1,
         "name": "Spieltag 9",
-        "date": "2026-12-09",
-        "createdAt": "2026-12-09T20:11:31.779Z"
+        "date": "2026-10-25",
+        "createdAt": "2026-10-12 12:00:00"
+      },
+      {
+        "id": 10,
+        "seasonId": 1,
+        "name": "Spieltag 10",
+        "date": "2026-10-26",
+        "championPlayerId": 32,
+        "championName": "Lucas mit Zeh",
+        "createdAt": "2026-10-26 15:23:00"
+      },
+      {
+        "id": 11,
+        "seasonId": 1,
+        "name": "Spieltag November 26",
+        "date": "2026-11-28",
+        "createdAt": "2026-11-28 09:48:39"
       }
     ]
   }
