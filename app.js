@@ -123,67 +123,87 @@
       if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
         ctx.resume().catch(() => {});
       }
+      if (typeof ctx.createBuffer !== 'function' || typeof ctx.createBufferSource !== 'function') {
+        return false;
+      }
+
       const now = ctx.currentTime;
-      const duration = 5.0;
+      const duration = 6.0;
+      const sr = Math.min(48000, Math.max(22050, Number(ctx.sampleRate) || 44100));
+      const totalSamples = Math.floor(sr * duration);
+      const buffer = ctx.createBuffer(1, totalSamples, sr);
+      const ch = buffer.getChannelData(0);
 
-      // Langsame, tiefe Flugabwehr-/Luftschutz-Sirene (Anlauf -> Vollton -> Auslauf, ca. 5 Sek.)
-      const oscMain = ctx.createOscillator();
-      const oscDetune = ctx.createOscillator();
-      const subGain = ctx.createGain();
+      const crowdEnvelope = (t) => {
+        if (t < 0.45) return Math.max(0.05, t / 0.45);
+        if (t <= 4.1) return 1.0;
+        return Math.max(0, 1.0 - (t - 4.1) / 1.9);
+      };
+
+      // Dezentes Publikums-Grundrauschen (Haende-Teppich im Raum)
+      let lp = 0;
+      for (let i = 0; i < totalSamples; i++) {
+        const t = i / sr;
+        const white = Math.random() * 2 - 1;
+        lp = lp * 0.82 + white * 0.18;
+        ch[i] = (white * 0.35 + lp * 0.65) * 0.11 * crowdEnvelope(t);
+      }
+
+      // ~165 einzelne Klatschen mit variabler Handflaechen-Resonanz (6 Sek. langer Applaus)
+      const clapCount = 165;
+      for (let c = 0; c < clapCount; c++) {
+        const baseT = (c / clapCount) * 5.65;
+        const tClap = Math.min(5.85, Math.max(0.01, baseT + (Math.random() - 0.5) * 0.09));
+        const envScale = crowdEnvelope(tClap);
+        if (envScale <= 0.02) continue;
+
+        const startIdx = Math.floor(tClap * sr);
+        const f0 = 750 + Math.random() * 1450;
+        const tau = 0.016 + Math.random() * 0.026;
+        const amp = (0.26 + Math.random() * 0.44) * envScale;
+        const len = Math.min(totalSamples - startIdx, Math.floor(sr * 0.09));
+
+        for (let k = 0; k < len; k++) {
+          const dt = k / sr;
+          const atk = dt < 0.0014 ? dt / 0.0014 : 1.0;
+          const dec = Math.exp(-dt / tau);
+          const slap = Math.sin(2 * Math.PI * f0 * dt) * 0.45 + 0.55;
+          const sample = (Math.random() * 2 - 1) * slap * atk * dec * amp;
+          ch[startIdx + k] += sample;
+        }
+      }
+
+      // Sanfte Begrenzung gegen Uebersteuerung
+      for (let i = 0; i < totalSamples; i++) {
+        ch[i] = Math.tanh(ch[i] * 0.9) * 0.65;
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
       const masterGain = ctx.createGain();
-
-      oscMain.type = 'sawtooth';
-      oscDetune.type = 'sawtooth';
-      subGain.gain.setValueAtTime(0.55, now);
-
-      // Hauptrotor: langsames Hochfahren (175 -> 440 -> 455 Hz) und langsames Auslaufen (-> 160 Hz)
-      oscMain.frequency.setValueAtTime(175, now);
-      oscMain.frequency.exponentialRampToValueAtTime(440, now + 2.1);
-      oscMain.frequency.linearRampToValueAtTime(455, now + 2.95);
-      oscMain.frequency.exponentialRampToValueAtTime(160, now + duration);
-
-      // Zweiter leicht verstimmter Rotor fuer typisches Sirenen-Schweben
-      oscDetune.frequency.setValueAtTime(176.8, now);
-      oscDetune.frequency.exponentialRampToValueAtTime(444.2, now + 2.1);
-      oscDetune.frequency.linearRampToValueAtTime(459.4, now + 2.95);
-      oscDetune.frequency.exponentialRampToValueAtTime(161.6, now + duration);
-
-      // Lautstaerkeverlauf: schwillt beim Hochfahren langsam an und faellt beim Auslaufen ab
       masterGain.gain.setValueAtTime(0.001, now);
-      masterGain.gain.exponentialRampToValueAtTime(0.16, now + 0.75);
-      masterGain.gain.exponentialRampToValueAtTime(0.26, now + 2.1);
-      masterGain.gain.linearRampToValueAtTime(0.24, now + 2.95);
-      masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      masterGain.gain.linearRampToValueAtTime(0.85, now + 0.18);
+      masterGain.gain.setValueAtTime(0.85, now + 4.4);
+      masterGain.gain.linearRampToValueAtTime(0.001, now + duration);
 
       if (typeof ctx.createBiquadFilter === 'function') {
         const filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.Q.setValueAtTime(2.2, now);
-        filter.frequency.setValueAtTime(460, now);
-        filter.frequency.exponentialRampToValueAtTime(1550, now + 2.1);
-        filter.frequency.linearRampToValueAtTime(1650, now + 2.95);
-        filter.frequency.exponentialRampToValueAtTime(360, now + duration);
-
-        oscMain.connect(filter);
-        oscDetune.connect(subGain);
-        subGain.connect(filter);
+        filter.frequency.setValueAtTime(3800, now);
+        src.connect(filter);
         filter.connect(masterGain);
       } else {
-        oscMain.connect(masterGain);
-        oscDetune.connect(subGain);
-        subGain.connect(masterGain);
+        src.connect(masterGain);
       }
 
       masterGain.connect(ctx.destination);
-      oscMain.start(now);
-      oscDetune.start(now);
-      oscMain.stop(now + duration + 0.05);
-      oscDetune.stop(now + duration + 0.05);
+      src.start(now);
+      src.stop(now + duration + 0.05);
       setTimeout(() => {
         try {
           if (typeof ctx.close === 'function') ctx.close().catch(() => {});
         } catch (_) {}
-      }, 5400);
+      }, 6400);
       return true;
     } catch (_) {
       return false;
