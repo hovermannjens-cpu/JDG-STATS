@@ -396,11 +396,11 @@
     const slots = [];
     for (let i = 0; i < 12; i++) {
       const gd = gds[i] || null;
-      if (!gd) {
+      if (!gd || gd.isEmptySlot) {
         slots.push({
           slotNumber: i + 1,
           played: false,
-          gameday: null,
+          gameday: gd,
           dateLabel: 'Noch offen',
           championName: '—',
           championPlayerId: null

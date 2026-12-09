@@ -777,7 +777,7 @@
           <span>📈 Teilnehmer-Averages &amp; Ø Spieltag-Average</span>
           <select id="stats-chart-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
             <option value="all" ${appState.statsChartGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
-            ${allGamedays.filter(g => !g.isExcelArchive).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsChartGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+            ${allGamedays.filter(g => !g.isExcelArchive && !g.isEmptySlot).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsChartGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
           </select>
         </div>
         ${renderAverageBarChartSvg(chartSeries)}
@@ -993,7 +993,7 @@
           <span>🎯 Meine gespielten 1v1-Matches</span>
           <select id="stats-matches-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
             <option value="all" ${appState.statsMatchesGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
-            ${allGamedays.filter(g => !g.isExcelArchive).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsMatchesGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+            ${allGamedays.filter(g => !g.isExcelArchive && !g.isEmptySlot).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsMatchesGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
           </select>
         </div>
         ${visibleMyMatches.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Keine eigenen 1v1-Matches in diesem Spieltag gefunden.</div>` : `
@@ -1163,16 +1163,10 @@
         };
 
         let detailBodyHtml = '';
-        if (gd.isExcelArchive) {
+        if (gdMatches.length === 0) {
           detailBodyHtml = `
             <div style="font-size:0.84rem;color:#cbd5e1;">
-              📊 <strong>Excel-Archiv (Spieltage 1–8):</strong> Die Gesamtauswertung der ersten 8 Spieltage aus deiner Excel-Tabelle ist vollständig in den Spieler-Statistiken (Average, Siege, Darts/km, 60+/100+/140+/180er, Checkout-% &amp; Best Checkout) eingerechnet. Einzelne Match-Paarungen pro Spieltag lagen für diesen Zeitraum nicht vor.
-            </div>
-          `;
-        } else if (gdMatches.length === 0) {
-          detailBodyHtml = `
-            <div style="font-size:0.84rem;color:#cbd5e1;">
-              ${gd.isPendingMatchIdImport ? '📥 Für Spieltag 9 liegen deine 29 Match-IDs in der Chrome-Erweiterung bereit. Klicke dort einmalig auf „📥 Spieltag 9“, um alle Spiele automatisch abzurufen!' : 'Für diesen Spieltag sind noch keine Matches gespeichert.'}
+              Für diesen Spieltag sind noch keine Matches gespeichert.
             </div>
           `;
         } else if (bracketMatches.length === 0) {
