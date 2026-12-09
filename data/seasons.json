@@ -25,6 +25,13 @@
         "name": "Spieltag 9",
         "date": "2026-12-09",
         "createdAt": "2026-12-09T20:08:33.201Z"
+      },
+      {
+        "id": 9,
+        "seasonId": 1,
+        "name": "Spieltag 9",
+        "date": "2026-12-09",
+        "createdAt": "2026-12-09T20:11:31.779Z"
       }
     ]
   }
