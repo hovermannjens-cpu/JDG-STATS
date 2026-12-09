@@ -44,6 +44,7 @@
     statsMatchesGamedayFilter: 'all',
     comparePlayerIndex: 0,
     liveStatsSortBy: 'average', // 'average' | 'checkoutPercent'
+    liveError: '',
     lastAlarmCallKey: localStorage.getItem(ALERT_CALLKEY_STORAGE) || '',
     lastChampionAlarmKey: localStorage.getItem(CHAMP_ALARM_KEY_STORAGE) || ''
   };
@@ -221,8 +222,19 @@
     const liveUrl = `${dbUrl}/jdg_live.json`;
 
     const pollOnce = async () => {
-      const data = await fetchJson(liveUrl, null);
-      if (data !== null) handleIncomingLiveState(data);
+      try {
+        const res = await fetch(liveUrl, { cache: 'no-store' });
+        if (!res.ok) {
+          appState.liveError = `Firebase HTTP ${res.status}`;
+          if (appState.loggedPlayer && PAGES[appState.currentPageIndex]?.id === 'live') renderCurrentPage();
+          return;
+        }
+        const data = await res.json();
+        appState.liveError = '';
+        if (data !== null) handleIncomingLiveState(data);
+      } catch (err) {
+        appState.liveError = 'Keine Verbindung zu Firebase Live-Stream';
+      }
     };
 
     pollOnce();
@@ -458,6 +470,20 @@
   // SEITEN-RENDERER (1 bis 7)
   // ==========================================================================
   const renderLivePage = () => {
+    const dbUrl = String(appState.liveConfig?.databaseUrl || '').trim();
+    if (!dbUrl || appState.liveConfig?.enabled === false) {
+      return `
+        <div class="pwa-card" style="text-align: center; padding: 28px 16px; border-color: rgba(246,173,85,0.45);">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">🔌</div>
+          <h2 style="margin: 0 0 6px 0; color: #f6ad55;">Live-Sync noch nicht verknüpft</h2>
+          <p style="margin: 0; font-size: 0.86rem; color: #cbd5e1;">
+            Die Datei <code>data/live_config.json</code> auf GitHub enthält aktuell noch keine Firebase-URL.<br><br>
+            <strong>So verbindest du es sofort:</strong> Auf dem Turnier-PC in Chrome auf <strong>🔥 Live ✓</strong> klicken → <strong>✓ Testen &amp; Aktivieren</strong> drücken (dann wird die URL automatisch wieder in GitHub gespeichert).
+          </p>
+        </div>
+      `;
+    }
+
     const live = appState.liveState;
     if (!live || !live.tournamentActive) {
       return `
@@ -465,8 +491,9 @@
           <div style="font-size: 2.2rem; margin-bottom: 8px;">🎯</div>
           <h2 style="margin: 0 0 6px 0;">Aktuell kein Live-Turnier aktiv</h2>
           <p style="margin: 0; font-size: 0.86rem; color: #94a3b8;">
-            Sobald das nächste Turnier auf dem Garage-PC gestartet wird, erscheinen hier in Echtzeit deine Scheiben-Aufrufe, alle 5 Boards und die Live-Turnier-Statistiken.
+            Sobald das nächste Turnier auf dem Garage-PC gestartet wird (Teilnehmer einchecken + erste 2v2-Runde oder K.O.-Baum starten), erscheinen hier in Echtzeit deine Scheiben-Aufrufe, alle 5 Boards und die Live-Turnier-Statistiken.
           </p>
+          ${appState.liveError ? `<p style="margin: 10px 0 0 0; font-size: 0.78rem; color: #fc8181;">Hinweis: ${escapeHtml(appState.liveError)}</p>` : ''}
         </div>
       `;
     }
@@ -678,7 +705,10 @@
     const chartSeries = Engine.computeGamedayAverageSeries(myId, appState.players, allMatches, allGamedays, chartGdId);
 
     const { top10Legs, worstMatchEver } = Engine.computeMyTop10LegsAndWorstMatch(myId, allMatches, allGamedays);
-    const dypWinrates = Engine.computeDypPartnerWinrates(myId, allDyp);
+    const dypInsights = Engine.computeDypPartnerAndOpponentInsights(myId, allDyp);
+    const dypWinrates = dypInsights.partners;
+    const modeCompare = Engine.computeMy2v2Vs1v1Comparison(myId, appState.players, allMatches, allDyp);
+    const { best2v2Match, worst2v2Match } = Engine.computeBestAndWorst2v2Matches(myId, allDyp, allGamedays);
     const allMyMatches = Engine.computeMyPlayedMatches(myId, allMatches, allGamedays);
     const matchesFilterGdId = appState.statsMatchesGamedayFilter === 'all' ? null : Number(appState.statsMatchesGamedayFilter);
     const visibleMyMatches = matchesFilterGdId
@@ -747,7 +777,7 @@
           <span>📈 Teilnehmer-Averages &amp; Ø Spieltag-Average</span>
           <select id="stats-chart-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
             <option value="all" ${appState.statsChartGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
-            ${allGamedays.map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsChartGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+            ${allGamedays.filter(g => !g.isExcelArchive).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsChartGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
           </select>
         </div>
         ${renderAverageBarChartSvg(chartSeries)}
@@ -816,25 +846,145 @@
       </div>
 
       <div class="pwa-card">
-        <div class="pwa-card-title"><span>🤝 2v2 Partner-Winrate (Monster-DYP)</span></div>
-        ${dypWinrates.length === 0 ? `
-          <div style="color:#94a3b8;font-size:0.84rem;">Noch keine 2v2-Matches ausgewertet — ab dem nächsten Turnier erscheinen hier deine Siegquoten mit jedem Partner.</div>
-        ` : `
-          <div class="table-scroll">
-            <table class="pwa-table">
-              <thead><tr><th>Partner</th><th>Spiele</th><th>S : N</th><th>Winrate</th></tr></thead>
-              <tbody>
-                ${dypWinrates.map(w => `
-                  <tr>
-                    <td><strong>${escapeHtml(w.partnerName)}</strong></td>
-                    <td>${w.games}</td>
-                    <td>${w.wins} : ${w.losses}</td>
-                    <td style="color:${w.winRate >= 50 ? '#68d391' : '#f6ad55'};font-weight:800;">${w.winRate.toFixed(1)}%</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
+        <div class="pwa-card-title">
+          <span>⚔️ Vergleich: 2v2 vs. 1v1</span>
+          <span style="font-size:0.74rem;color:#94a3b8;">${modeCompare.twoVtwo.matchesPlayed}× 2v2 · ${modeCompare.oneVone.matchesPlayed}× 1v1</span>
+        </div>
+        <div class="mode-compare-grid">
+          <div class="mode-compare-tile">
+            <div class="kpi-label">Match-Average</div>
+            <div class="mode-compare-vals">
+              <div><div style="font-size:0.68rem;color:#38b2ac;font-weight:800;">2v2</div><div style="font-size:1.1rem;font-weight:900;">${modeCompare.twoVtwo.average.toFixed(2)}</div></div>
+              <div style="text-align:right;"><div style="font-size:0.68rem;color:#60a5fa;font-weight:800;">1v1</div><div style="font-size:1.1rem;font-weight:900;">${modeCompare.oneVone.average.toFixed(2)}</div></div>
+            </div>
           </div>
+          <div class="mode-compare-tile">
+            <div class="kpi-label">First-9 Darts</div>
+            <div class="mode-compare-vals">
+              <div><div style="font-size:0.68rem;color:#38b2ac;font-weight:800;">2v2</div><div style="font-size:1.1rem;font-weight:900;">${modeCompare.twoVtwo.first9Average.toFixed(2)}</div></div>
+              <div style="text-align:right;"><div style="font-size:0.68rem;color:#60a5fa;font-weight:800;">1v1</div><div style="font-size:1.1rem;font-weight:900;">${modeCompare.oneVone.first9Average.toFixed(2)}</div></div>
+            </div>
+          </div>
+          <div class="mode-compare-tile">
+            <div class="kpi-label">Checkout-Quote (Doppel)</div>
+            <div class="mode-compare-vals">
+              <div><div style="font-size:0.68rem;color:#38b2ac;font-weight:800;">2v2</div><div style="font-size:1.05rem;font-weight:900;">${modeCompare.twoVtwo.checkoutPercent.toFixed(1)}%</div><div style="font-size:0.68rem;color:#94a3b8;">${modeCompare.twoVtwo.checkoutsHit}/${modeCompare.twoVtwo.checkoutsAttempts}</div></div>
+              <div style="text-align:right;"><div style="font-size:0.68rem;color:#60a5fa;font-weight:800;">1v1</div><div style="font-size:1.05rem;font-weight:900;">${modeCompare.oneVone.checkoutPercent.toFixed(1)}%</div><div style="font-size:0.68rem;color:#94a3b8;">${modeCompare.oneVone.checkoutsHit}/${modeCompare.oneVone.checkoutsAttempts}</div></div>
+            </div>
+          </div>
+          <div class="mode-compare-tile">
+            <div class="kpi-label">Winrate</div>
+            <div class="mode-compare-vals">
+              <div><div style="font-size:0.68rem;color:#38b2ac;font-weight:800;">2v2</div><div style="font-size:1.05rem;font-weight:900;">${modeCompare.twoVtwo.winRate.toFixed(1)}%</div><div style="font-size:0.68rem;color:#94a3b8;">${modeCompare.twoVtwo.wins}:${modeCompare.twoVtwo.losses}</div></div>
+              <div style="text-align:right;"><div style="font-size:0.68rem;color:#60a5fa;font-weight:800;">1v1</div><div style="font-size:1.05rem;font-weight:900;">${modeCompare.oneVone.winRate.toFixed(1)}%</div><div style="font-size:0.68rem;color:#94a3b8;">${modeCompare.oneVone.wins}:${modeCompare.oneVone.losses}</div></div>
+            </div>
+          </div>
+        </div>
+        ${modeCompare.twoVtwo.matchesPlayed > 0 && modeCompare.twoVtwo.avgMatchesCount === 0 ? `
+          <div style="margin-top:8px;font-size:0.74rem;color:#94a3b8;">
+            Hinweis: 2v2 Average, First-9 &amp; Checkout-Quote werden ab dem nächsten Turnier automatisch aus den geworfenen Autodarts-Pfeilen berechnet.
+          </div>
+        ` : ''}
+      </div>
+
+      ${(best2v2Match || worst2v2Match) ? `
+        <div class="pwa-card">
+          <div class="pwa-card-title">
+            <span>🏅 Bestes &amp; Schlechtestes 2v2-Match</span>
+            <span style="font-size:0.72rem;color:#94a3b8;">Antippen für farbige Pfeile</span>
+          </div>
+          ${best2v2Match ? `
+            <div class="best-2v2-box" data-dyp-detail-id="${escapeHtml(best2v2Match.key)}">
+              <div>
+                <div style="font-size:0.74rem;font-weight:800;color:#86efac;text-transform:uppercase;">🏆 Bestes 2v2-Match (${escapeHtml(best2v2Match.scoreText)})</div>
+                <div style="font-weight:800;color:#f0fdf4;margin-top:2px;">
+                  mit ${escapeHtml(best2v2Match.partnerNames.join(', ') || '—')} vs. ${escapeHtml(best2v2Match.oppNames.join(' & ') || '—')}
+                </div>
+                <div style="font-size:0.74rem;color:#bbf7d0;">${escapeHtml(best2v2Match.gamedayName)} · Runde ${best2v2Match.round}</div>
+              </div>
+              <div class="best-green-num">${best2v2Match.myAvg > 0 ? `${best2v2Match.myAvg.toFixed(2)} Avg` : (best2v2Match.won ? 'Sieg' : '—')}</div>
+            </div>
+          ` : ''}
+          ${worst2v2Match ? `
+            <div class="worst-match-box" style="margin-top:0;" data-dyp-detail-id="${escapeHtml(worst2v2Match.key)}">
+              <div>
+                <div style="font-size:0.74rem;font-weight:800;color:#fca5a5;text-transform:uppercase;">💀 Schlechtestes 2v2-Match (${escapeHtml(worst2v2Match.scoreText)})</div>
+                <div style="font-weight:800;color:#fecaca;margin-top:2px;">
+                  mit ${escapeHtml(worst2v2Match.partnerNames.join(', ') || '—')} vs. ${escapeHtml(worst2v2Match.oppNames.join(' & ') || '—')}
+                </div>
+                <div style="font-size:0.74rem;color:#fca5a5;">${escapeHtml(worst2v2Match.gamedayName)} · Runde ${worst2v2Match.round}</div>
+              </div>
+              <div class="worst-red-num">${worst2v2Match.myAvg > 0 ? `${worst2v2Match.myAvg.toFixed(2)} Avg` : (worst2v2Match.won ? 'Sieg' : 'Niederlage')}</div>
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+
+      <div class="pwa-card">
+        <div class="pwa-card-title"><span>🤝 2v2 Mitspieler- &amp; Einzel-Gegner-Bilanz</span></div>
+        ${dypWinrates.length === 0 && dypInsights.opponents.length === 0 ? `
+          <div style="color:#94a3b8;font-size:0.84rem;">Noch keine 2v2-Matches ausgewertet — ab dem nächsten Turnier erscheinen hier deine Siegquoten mit jedem Mitspieler und gegen jeden einzelnen Gegner.</div>
+        ` : `
+          <div class="insight-grid-4">
+            <div class="insight-box" style="border-color:rgba(104,211,145,0.45);">
+              <div style="font-size:0.7rem;font-weight:800;color:#68d391;text-transform:uppercase;">🥇 Bester Mitspieler</div>
+              <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.bestPartner?.name || '—')}</div>
+              <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.bestPartner ? `${dypInsights.bestPartner.winRate.toFixed(1)}% (${dypInsights.bestPartner.wins}:${dypInsights.bestPartner.losses})` : 'Keine Daten'}</div>
+            </div>
+            <div class="insight-box" style="border-color:rgba(246,173,85,0.45);">
+              <div style="font-size:0.7rem;font-weight:800;color:#f6ad55;text-transform:uppercase;">🫣 Schlechtester Mitspieler</div>
+              <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.worstPartner?.name || '—')}</div>
+              <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.worstPartner ? `${dypInsights.worstPartner.winRate.toFixed(1)}% (${dypInsights.worstPartner.wins}:${dypInsights.worstPartner.losses})` : 'Keine Daten'}</div>
+            </div>
+            <div class="insight-box" style="border-color:rgba(252,129,129,0.5);">
+              <div style="font-size:0.7rem;font-weight:800;color:#fc8181;text-transform:uppercase;">🧱 Härtester Gegner</div>
+              <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.toughestOpponent?.name || '—')}</div>
+              <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.toughestOpponent ? `Deine Winrate: ${dypInsights.toughestOpponent.winRate.toFixed(1)}% (${dypInsights.toughestOpponent.wins}:${dypInsights.toughestOpponent.losses})` : 'Keine Daten'}</div>
+            </div>
+            <div class="insight-box" style="border-color:rgba(56,178,172,0.5);">
+              <div style="font-size:0.7rem;font-weight:800;color:#38b2ac;text-transform:uppercase;">🍀 Einfachster Gegner</div>
+              <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.easiestOpponent?.name || '—')}</div>
+              <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.easiestOpponent ? `Deine Winrate: ${dypInsights.easiestOpponent.winRate.toFixed(1)}% (${dypInsights.easiestOpponent.wins}:${dypInsights.easiestOpponent.losses})` : 'Keine Daten'}</div>
+            </div>
+          </div>
+
+          ${dypWinrates.length > 0 ? `
+            <div style="font-size:0.76rem;font-weight:800;color:#94a3b8;margin:4px 0;">MITSPIELER-WINRATE (2v2)</div>
+            <div class="table-scroll" style="margin-bottom:10px;">
+              <table class="pwa-table">
+                <thead><tr><th>Mitspieler</th><th>Spiele</th><th>S : N</th><th>Winrate</th></tr></thead>
+                <tbody>
+                  ${dypWinrates.map(w => `
+                    <tr>
+                      <td><strong>${escapeHtml(w.partnerName)}</strong></td>
+                      <td>${w.games}</td>
+                      <td>${w.wins} : ${w.losses}</td>
+                      <td style="color:${w.winRate >= 50 ? '#68d391' : '#f6ad55'};font-weight:800;">${w.winRate.toFixed(1)}%</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+
+          ${dypInsights.opponents.length > 0 ? `
+            <div style="font-size:0.76rem;font-weight:800;color:#94a3b8;margin:4px 0;">EINZEL-GEGNER-WINRATE (2v2)</div>
+            <div class="table-scroll">
+              <table class="pwa-table">
+                <thead><tr><th>Gegner</th><th>Spiele</th><th>S : N</th><th>Deine Winrate</th></tr></thead>
+                <tbody>
+                  ${dypInsights.opponents.map(o => `
+                    <tr>
+                      <td><strong>${escapeHtml(o.name)}</strong></td>
+                      <td>${o.games}</td>
+                      <td>${o.wins} : ${o.losses}</td>
+                      <td style="color:${o.winRate >= 50 ? '#68d391' : '#fc8181'};font-weight:800;">${o.winRate.toFixed(1)}%</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
         `}
       </div>
 
@@ -843,7 +993,7 @@
           <span>🎯 Meine gespielten 1v1-Matches</span>
           <select id="stats-matches-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
             <option value="all" ${appState.statsMatchesGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
-            ${allGamedays.map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsMatchesGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+            ${allGamedays.filter(g => !g.isExcelArchive).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsMatchesGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
           </select>
         </div>
         ${visibleMyMatches.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Keine eigenen 1v1-Matches in diesem Spieltag gefunden.</div>` : `
@@ -1012,6 +1162,66 @@
           grand_final: bracketMatches.filter(m => m.bracket === 'grand_final')
         };
 
+        let detailBodyHtml = '';
+        if (gd.isExcelArchive) {
+          detailBodyHtml = `
+            <div style="font-size:0.84rem;color:#cbd5e1;">
+              📊 <strong>Excel-Archiv (Spieltage 1–8):</strong> Die Gesamtauswertung der ersten 8 Spieltage aus deiner Excel-Tabelle ist vollständig in den Spieler-Statistiken (Average, Siege, Darts/km, 60+/100+/140+/180er, Checkout-% &amp; Best Checkout) eingerechnet. Einzelne Match-Paarungen pro Spieltag lagen für diesen Zeitraum nicht vor.
+            </div>
+          `;
+        } else if (gdMatches.length === 0) {
+          detailBodyHtml = `
+            <div style="font-size:0.84rem;color:#cbd5e1;">
+              ${gd.isPendingMatchIdImport ? '📥 Für Spieltag 9 liegen deine 29 Match-IDs in der Chrome-Erweiterung bereit. Klicke dort einmalig auf „📥 Spieltag 9“, um alle Spiele automatisch abzurufen!' : 'Für diesen Spieltag sind noch keine Matches gespeichert.'}
+            </div>
+          `;
+        } else if (bracketMatches.length === 0) {
+          detailBodyHtml = `
+            <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:10px;">
+              Für diesen älteren Spieltag aus der Vor-Import-Datenbank liegt noch kein kompletter Baum vor — hier sind alle ${gdMatches.length} Einzelergebnisse:
+            </div>
+            <div class="record-list">
+              ${gdMatches.map(m => {
+                const p1 = m.players?.[0];
+                const p2 = m.players?.[1];
+                return `
+                  <div class="record-row">
+                    <div class="record-label">${escapeHtml(p1?.playerName || '?')} vs. ${escapeHtml(p2?.playerName || '?')}</div>
+                    <div class="record-val">${p1?.legsWon ?? 0} : ${p2?.legsWon ?? 0}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          detailBodyHtml = `
+            <div class="pwa-bracket-rounds">
+              ${[
+                { key: 'winners', label: 'Winners Bracket' },
+                { key: 'losers', label: 'Losers Bracket' },
+                { key: 'grand_final', label: 'Grand Final' }
+              ].map(grp => `
+                <div class="pwa-bracket-col">
+                  <div class="pwa-bracket-col-title">${grp.label}</div>
+                  ${byGroup[grp.key].filter(m => m.status !== 'not_needed').map(m => `
+                    <div class="pwa-bracket-match">
+                      <div style="font-size:0.68rem;color:#718096;margin-bottom:3px;">${escapeHtml(m.roundTitle || m.id)}</div>
+                      <div class="pwa-bracket-slot ${m.winner?.name && m.winner.name === m.player1?.name ? 'is-winner' : ''}">
+                        <span>${escapeHtml(m.player1?.name || 'Freilos')}</span>
+                        <span>${m.score1 ?? 0}</span>
+                      </div>
+                      <div class="pwa-bracket-slot ${m.winner?.name && m.winner.name === m.player2?.name ? 'is-winner' : ''}">
+                        <span>${escapeHtml(m.player2?.name || 'Freilos')}</span>
+                        <span>${m.score2 ?? 0}</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
         return `
           <div class="pwa-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
@@ -1056,49 +1266,8 @@
           </div>
 
           <div class="pwa-card">
-            <div class="pwa-card-title"><span>🏆 Gespielter Turnierbaum (1v1 Doppel-K.O.)</span></div>
-            ${bracketMatches.length === 0 ? `
-              <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:10px;">
-                Für diesen älteren Spieltag aus der Vor-Import-Datenbank liegt noch kein kompletter Baum vor — hier sind alle ${gdMatches.length} Einzelergebnisse:
-              </div>
-              <div class="record-list">
-                ${gdMatches.map(m => {
-                  const p1 = m.players?.[0];
-                  const p2 = m.players?.[1];
-                  return `
-                    <div class="record-row">
-                      <div class="record-label">${escapeHtml(p1?.playerName || '?')} vs. ${escapeHtml(p2?.playerName || '?')}</div>
-                      <div class="record-val">${p1?.legsWon ?? 0} : ${p2?.legsWon ?? 0}</div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            ` : `
-              <div class="pwa-bracket-rounds">
-                ${[
-                  { key: 'winners', label: 'Winners Bracket' },
-                  { key: 'losers', label: 'Losers Bracket' },
-                  { key: 'grand_final', label: 'Grand Final' }
-                ].map(grp => `
-                  <div class="pwa-bracket-col">
-                    <div class="pwa-bracket-col-title">${grp.label}</div>
-                    ${byGroup[grp.key].filter(m => m.status !== 'not_needed').map(m => `
-                      <div class="pwa-bracket-match">
-                        <div style="font-size:0.68rem;color:#718096;margin-bottom:3px;">${escapeHtml(m.roundTitle || m.id)}</div>
-                        <div class="pwa-bracket-slot ${m.winner?.name && m.winner.name === m.player1?.name ? 'is-winner' : ''}">
-                          <span>${escapeHtml(m.player1?.name || 'Freilos')}</span>
-                          <span>${m.score1 ?? 0}</span>
-                        </div>
-                        <div class="pwa-bracket-slot ${m.winner?.name && m.winner.name === m.player2?.name ? 'is-winner' : ''}">
-                          <span>${escapeHtml(m.player2?.name || 'Freilos')}</span>
-                          <span>${m.score2 ?? 0}</span>
-                        </div>
-                      </div>
-                    `).join('')}
-                  </div>
-                `).join('')}
-              </div>
-            `}
+            <div class="pwa-card-title"><span>🏆 Gespielter Turnierbaum / Ergebnisse</span></div>
+            ${detailBodyHtml}
           </div>
         `;
       }
@@ -1301,6 +1470,125 @@
   };
 
   // ==========================================================================
+  // 2v2 MATCH-PFEILE-VERLAUF MODAL (alle 4 Spieler farblich getrennt)
+  // ==========================================================================
+  const openDypMatchThrowsModal = (dypKey) => {
+    const match = getAllDypMatches().find(m => String(m.key || `${m.gamedayId}:${m.matchId}`) === String(dypKey));
+    if (!match) return;
+
+    const myId = Number(appState.loggedPlayer?.id);
+    const inA = (match.teamA || []).some(p => Number(p.playerId || p.statsPlayerId) === myId);
+    const myTeam = inA ? (match.teamA || []) : (match.teamB || []);
+    const oppTeam = inA ? (match.teamB || []) : (match.teamA || []);
+    const sA = typeof match.scoreA === 'number' ? match.scoreA : (match.winner === 'teamA' ? 1 : 0);
+    const sB = typeof match.scoreB === 'number' ? match.scoreB : (match.winner === 'teamB' ? 1 : 0);
+    const scoreText = inA ? `${sA}:${sB}` : `${sB}:${sA}`;
+    const gameday = getAllGamedays().find(g => Number(g.id) === Number(match.gamedayId));
+
+    // 4 klare Kontrastfarben pro Rolle: Du, Mitspieler, Gegner 1, Gegner 2
+    const teamA = match.teamA || [];
+    const teamB = match.teamB || [];
+    const rawSlots = [
+      { role: 'A1', p: teamA[0], isMyTeam: inA },
+      { role: 'A2', p: teamA[1], isMyTeam: inA },
+      { role: 'B1', p: teamB[0], isMyTeam: !inA },
+      { role: 'B2', p: teamB[1], isMyTeam: !inA }
+    ].filter(x => x.p);
+
+    const oppPalette = ['#60a5fa', '#f472b6'];
+    let oppColorIdx = 0;
+    const slotStyleByRole = {};
+    const slotStyleByPid = {};
+
+    rawSlots.forEach((s) => {
+      const pid = Number(s.p.playerId || s.p.statsPlayerId || 0);
+      const isMe = pid && pid === myId;
+      let color = '#94a3b8';
+      let tag = 'Spieler';
+      if (isMe) {
+        color = '#2dd4bf';
+        tag = 'Du';
+      } else if (s.isMyTeam) {
+        color = '#f6ad55';
+        tag = 'Mitspieler';
+      } else {
+        color = oppPalette[oppColorIdx++ % oppPalette.length];
+        tag = `Gegner ${oppColorIdx}`;
+      }
+      const stat = (match.playerStats || []).find(ps => ps.role === s.role || (pid && Number(ps.playerId) === pid)) || null;
+      const entry = { role: s.role, pid, name: s.p.name || '?', color, tag, stat };
+      slotStyleByRole[s.role] = entry;
+      if (pid) slotStyleByPid[String(pid)] = entry;
+    });
+
+    const modal = document.getElementById('match-throws-modal');
+    const titleEl = document.getElementById('throws-modal-title');
+    const subEl = document.getElementById('throws-modal-sub');
+    const bodyEl = document.getElementById('throws-modal-body');
+
+    const myTeamNames = myTeam.map(p => p.name).join(' & ');
+    const oppTeamNames = oppTeam.map(p => p.name).join(' & ');
+    titleEl.textContent = `2v2: ${myTeamNames} vs. ${oppTeamNames} (${scoreText})`;
+    subEl.textContent = `${gameday?.name || `Spieltag ${match.gamedayId || ''}`} · Runde ${match.round || 1}`;
+
+    const legendHtml = `
+      <div class="dyp-throws-legend">
+        ${Object.values(slotStyleByRole).map(sl => `
+          <div class="dyp-player-pill" style="color:${sl.color};background:${sl.color}1a;">
+            ● ${escapeHtml(sl.name)} <span style="opacity:0.75;font-weight:600;">(${sl.tag}${sl.stat ? ` · Avg ${Number(sl.stat.average || 0).toFixed(1)}` : ''})</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    const legs = Array.isArray(match.legs) ? match.legs : [];
+    if (legs.length === 0) {
+      bodyEl.innerHTML = `
+        ${legendHtml}
+        <div class="throws-leg-box">
+          <div style="font-weight:800;color:#e2e8f0;margin-bottom:6px;">Keine einzelnen Wurf-Daten vorhanden</div>
+          <p style="font-size:0.78rem;color:#94a3b8;margin:0;">
+            Für ältere oder manuell eingetragene 2v2-Spiele liegen noch keine einzelnen Autodarts-Pfeile vor. Bei allen über Autodarts gestarteten 2v2-Matches erscheinen hier alle Aufnahmen farblich je Spieler getrennt.
+          </p>
+        </div>
+      `;
+    } else {
+      bodyEl.innerHTML = `
+        ${legendHtml}
+        ${legs.map((legObj, i) => {
+          const turns = Array.isArray(legObj.turns) ? legObj.turns : [];
+          return `
+            <div class="throws-leg-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-weight:800;color:#f6ad55;font-size:0.84rem;">Leg ${legObj.leg || i + 1} (Chronologische Aufnahmen)</span>
+                <span style="font-size:0.74rem;color:#94a3b8;">${turns.length} Aufnahmen</span>
+              </div>
+              ${turns.map((t, idx) => {
+                const sl = slotStyleByRole[t.r] || slotStyleByPid[String(t.pid)] || { name: t.name || '?', color: '#94a3b8', tag: '' };
+                const dartsLabel = Array.isArray(t.darts) && t.darts.length ? t.darts.join(' · ') : `${t.pts} Pkt`;
+                const badge = t.bust
+                  ? '<span style="color:#f87171;">Bust</span>'
+                  : (t.wm ? '<span style="color:#f6ad55;">🧺 26</span>' : (t.rem === 0 ? '<span style="color:#4ade80;">✓ Check</span>' : `${t.pts}`));
+                return `
+                  <div class="dyp-turn-row" style="border-left-color:${sl.color};background:${sl.color}12;">
+                    <div>
+                      <span style="font-weight:800;color:${sl.color};">#${idx + 1} ${escapeHtml(sl.name)}</span>
+                      <span style="color:#e2e8f0;margin-left:6px;"><strong>${escapeHtml(dartsLabel)}</strong></span>
+                    </div>
+                    <div style="white-space:nowrap;">${badge} <span style="color:#64748b;">(R${t.rem})</span></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    modal.style.display = 'flex';
+  };
+
+  // ==========================================================================
   // EVENTS
   // ==========================================================================
   const bindEvents = () => {
@@ -1400,6 +1688,12 @@
       const matchDetailTrigger = e.target.closest('[data-match-detail-id]');
       if (matchDetailTrigger) {
         openMatchThrowsModal(matchDetailTrigger.getAttribute('data-match-detail-id'));
+        return;
+      }
+
+      const dypDetailTrigger = e.target.closest('[data-dyp-detail-id]');
+      if (dypDetailTrigger) {
+        openDypMatchThrowsModal(dypDetailTrigger.getAttribute('data-dyp-detail-id'));
         return;
       }
 

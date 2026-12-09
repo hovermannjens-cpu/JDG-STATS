@@ -1,0 +1,87 @@
+{
+  "10": {
+    "gamedayId": 10,
+    "name": "Spieltag 10",
+    "date": "2026-10-26",
+    "championPlayerId": 32,
+    "championName": "Lucas mit Zeh",
+    "standings": [
+      {
+        "rank": 1,
+        "playerId": 39,
+        "name": "Frank"
+      },
+      {
+        "rank": 2,
+        "playerId": 32,
+        "name": "Lucas mit Zeh"
+      },
+      {
+        "rank": 3,
+        "playerId": 8,
+        "name": "Lea"
+      },
+      {
+        "rank": 4,
+        "playerId": 22,
+        "name": "Sebastian"
+      },
+      {
+        "rank": 5,
+        "playerId": 7,
+        "name": "Jensmann"
+      },
+      {
+        "rank": 6,
+        "playerId": 29,
+        "name": "Silas"
+      },
+      {
+        "rank": 7,
+        "playerId": 21,
+        "name": "Nino"
+      },
+      {
+        "rank": 8,
+        "playerId": 9,
+        "name": "Jan"
+      },
+      {
+        "rank": 9,
+        "playerId": 40,
+        "name": "Sandra"
+      },
+      {
+        "rank": 10,
+        "playerId": 27,
+        "name": "Andi F."
+      },
+      {
+        "rank": 11,
+        "playerId": 12,
+        "name": "Boris"
+      },
+      {
+        "rank": 12,
+        "playerId": 36,
+        "name": "Kian"
+      },
+      {
+        "rank": 13,
+        "playerId": 34,
+        "name": "Marvin"
+      },
+      {
+        "rank": 14,
+        "playerId": 17,
+        "name": "Samira"
+      },
+      {
+        "rank": 15,
+        "playerId": 35,
+        "name": "Taro"
+      }
+    ],
+    "koBracket": null
+  }
+}
