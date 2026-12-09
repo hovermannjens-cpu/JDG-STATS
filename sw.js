@@ -1,14 +1,15 @@
-const CACHE_NAME = 'jdg-pwa-shell-v7';
+const CACHE_NAME = 'jdg-pwa-shell-v8';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './style.css?v=7',
   './stats-engine.js?v=7',
   './app.js?v=7',
-  './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png',
+  './manifest.webmanifest?v=8',
+  './icons/app-icon-192.png?v=8',
+  './icons/app-icon-512.png?v=8',
+  './icons/app-icon-180.png?v=8',
+  './icons/app-icon-maskable-512.png?v=8',
   './icons/jdg-logo.png?v=7'
 ];
 
