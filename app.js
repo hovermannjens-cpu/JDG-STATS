@@ -11,6 +11,8 @@
   const AUTH_STORAGE_KEY = 'jdg_pwa_logged_player_v2';
   const ALERT_CALLKEY_STORAGE = 'jdg_pwa_last_alarm_key_v2';
   const CHAMP_ALARM_KEY_STORAGE = 'jdg_pwa_last_champ_alarm_key_v2';
+  const TOURNEY_START_KEY_STORAGE = 'jdg_pwa_last_tourney_start_v1';
+  const VIEW_STATE_STORAGE_KEY = 'jdg_pwa_view_state_v1';
 
   const PAGES = [
     { id: 'live', title: 'Live-Turnier' },
@@ -46,7 +48,9 @@
     liveStatsSortBy: 'average', // 'average' | 'checkoutPercent'
     liveError: '',
     lastAlarmCallKey: localStorage.getItem(ALERT_CALLKEY_STORAGE) || '',
-    lastChampionAlarmKey: localStorage.getItem(CHAMP_ALARM_KEY_STORAGE) || ''
+    lastChampionAlarmKey: localStorage.getItem(CHAMP_ALARM_KEY_STORAGE) || '',
+    lastTourneyStartKey: localStorage.getItem(TOURNEY_START_KEY_STORAGE) || '',
+    hasNotifiedTourneyStartInMemory: false
   };
 
   let firebaseEventSource = null;
@@ -190,6 +194,71 @@
         if (found) appState.loggedPlayer = found;
       }
     } catch (_) {}
+
+    restoreViewState();
+  };
+
+  const persistViewState = () => {
+    if (!appState.loggedPlayer) return;
+    const page = PAGES[appState.currentPageIndex] || PAGES[1];
+    const payload = {
+      pageId: page.id,
+      selectedSeasonId: appState.selectedSeasonId,
+      selectedGamedayId: appState.selectedGamedayId,
+      comparePlayerIndex: appState.comparePlayerIndex,
+      statsChartGamedayFilter: appState.statsChartGamedayFilter,
+      statsMatchesGamedayFilter: appState.statsMatchesGamedayFilter,
+      liveStatsSortBy: appState.liveStatsSortBy
+    };
+    try {
+      sessionStorage.setItem(VIEW_STATE_STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+    try {
+      const targetHash = `#${page.id}`;
+      if (window.location.hash !== targetHash && typeof history !== 'undefined' && typeof history.replaceState === 'function') {
+        history.replaceState(null, '', targetHash);
+      }
+    } catch (_) {}
+  };
+
+  const restoreViewState = () => {
+    if (!appState.loggedPlayer) return;
+    let saved = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(VIEW_STATE_STORAGE_KEY) || 'null');
+    } catch (_) {}
+
+    const hashId = String(window.location.hash || '').replace(/^#/, '').trim();
+    const validHashIdx = hashId ? PAGES.findIndex(p => p.id === hashId) : -1;
+    const validSavedIdx = saved?.pageId ? PAGES.findIndex(p => p.id === saved.pageId) : -1;
+    const targetIdx = validHashIdx >= 0 ? validHashIdx : validSavedIdx;
+
+    if (targetIdx >= 0) {
+      appState.currentPageIndex = targetIdx;
+      // Verhindert, dass ein aktives Turnier beim Seiten-Refresh zurück auf Live-Turnier springt
+      appState.hasAppliedInitialLiveRoute = true;
+    }
+
+    if (saved && typeof saved === 'object') {
+      if (saved.selectedSeasonId != null && appState.seasons.some(s => Number(s.id) === Number(saved.selectedSeasonId))) {
+        appState.selectedSeasonId = Number(saved.selectedSeasonId);
+      }
+      if (saved.selectedGamedayId != null) {
+        appState.selectedGamedayId = Number(saved.selectedGamedayId);
+      }
+      if (typeof saved.comparePlayerIndex === 'number' && Number.isFinite(saved.comparePlayerIndex)) {
+        appState.comparePlayerIndex = saved.comparePlayerIndex;
+      }
+      if (typeof saved.statsChartGamedayFilter === 'string' && saved.statsChartGamedayFilter) {
+        appState.statsChartGamedayFilter = saved.statsChartGamedayFilter;
+      }
+      if (typeof saved.statsMatchesGamedayFilter === 'string' && saved.statsMatchesGamedayFilter) {
+        appState.statsMatchesGamedayFilter = saved.statsMatchesGamedayFilter;
+      }
+      if (saved.liveStatsSortBy === 'average' || saved.liveStatsSortBy === 'checkoutPercent') {
+        appState.liveStatsSortBy = saved.liveStatsSortBy;
+      }
+    }
   };
 
   // ==========================================================================
@@ -207,6 +276,7 @@
 
     checkPersonalLiveAlarm();
     checkChampionVictoryAlarm();
+    checkTournamentStartAlarm();
     if (appState.loggedPlayer) {
       renderHeaderAndBanner();
       if (PAGES[appState.currentPageIndex]?.id === 'live') {
@@ -261,6 +331,81 @@
     firebasePollTimer = setInterval(pollOnce, 15000);
   };
 
+    const showSystemNotification = (title, body, tag) => {
+      try {
+        if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+        const opts = {
+          body: String(body || ''),
+          icon: 'icons/app-icon-192.png?v=8',
+          badge: 'icons/app-icon-192.png?v=8',
+          tag: String(tag || 'jdg-notice'),
+          renotify: true,
+          vibrate: [250, 100, 250]
+        };
+        if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistration === 'function') {
+          navigator.serviceWorker.getRegistration().then((reg) => {
+            if (reg && typeof reg.showNotification === 'function') {
+              return reg.showNotification(title, opts);
+            }
+            new Notification(title, opts);
+          }).catch(() => {
+            try { new Notification(title, opts); } catch (_) {}
+          });
+        } else {
+          new Notification(title, opts);
+        }
+      } catch (_) {}
+    };
+
+    const updateNotifButtonState = () => {
+      const btn = document.getElementById('btn-notif-permission');
+      if (!btn) return;
+      btn.classList.remove('is-granted', 'is-denied');
+      if (typeof Notification === 'undefined') {
+        btn.textContent = '🔕 Info';
+        btn.classList.add('is-denied');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        btn.textContent = '🔔 Aktiv';
+        btn.classList.add('is-granted');
+      } else if (Notification.permission === 'denied') {
+        btn.textContent = '🔕 Blockiert';
+        btn.classList.add('is-denied');
+      } else {
+        btn.textContent = '🔔 Mitteilungen';
+      }
+    };
+
+    const showAlarmModal = ({ badgeText, titleText, subtitleHtml, subtitleText, bullOffText, metaText, vibratePattern }) => {
+      const overlay = document.getElementById('live-alarm-modal');
+      const badge = document.getElementById('alarm-badge');
+      const title = document.getElementById('alarm-title');
+      const bullOffEl = document.getElementById('alarm-bulloff');
+      const sub = document.getElementById('alarm-subtitle');
+      const meta = document.getElementById('alarm-meta');
+      if (!overlay) return;
+
+      badge.textContent = badgeText;
+      title.textContent = titleText;
+      if (bullOffEl && bullOffText) {
+        bullOffEl.style.display = 'inline-block';
+        bullOffEl.textContent = `🎯 ${bullOffText}`;
+      } else if (bullOffEl) {
+        bullOffEl.style.display = 'none';
+      }
+      if (subtitleHtml != null) sub.innerHTML = subtitleHtml;
+      else sub.textContent = subtitleText || '';
+      meta.textContent = metaText || '';
+      overlay.style.display = 'flex';
+
+      try {
+        if (vibratePattern && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(vibratePattern);
+        }
+      } catch (_) {}
+    };
+
   const checkPersonalLiveAlarm = () => {
     if (!appState.loggedPlayer || !appState.liveState?.tournamentActive) return;
     const myPs = appState.liveState?.playerStates?.[String(Number(appState.loggedPlayer.id))];
@@ -271,13 +416,6 @@
     appState.lastAlarmCallKey = myPs.callKey;
     try { localStorage.setItem(ALERT_CALLKEY_STORAGE, myPs.callKey); } catch (_) {}
 
-    const overlay = document.getElementById('live-alarm-modal');
-    const badge = document.getElementById('alarm-badge');
-    const title = document.getElementById('alarm-title');
-    const bullOffEl = document.getElementById('alarm-bulloff');
-    const sub = document.getElementById('alarm-subtitle');
-    const meta = document.getElementById('alarm-meta');
-
     const buildDuelHtml = (ps) => {
       const oppText = escapeHtml((ps.opponentNames || []).join(' & ') || '—');
       if (ps.partnerNames?.length) {
@@ -286,42 +424,88 @@
       return `⚔️ Gegner: ${oppText}`;
     };
 
-    const showBullOff = (ps) => {
-      if (bullOffEl && ps.bullOffText) {
-        bullOffEl.style.display = 'inline-block';
-        bullOffEl.textContent = `🎯 ${ps.bullOffText}`;
-      } else if (bullOffEl) {
-        bullOffEl.style.display = 'none';
-      }
-    };
-
     if (myPs.status === 'playing_now') {
-      badge.textContent = '🎯 DU BIST DRAN!';
-      title.textContent = `Scheibe ${myPs.boardNumber || 1}`;
-      showBullOff(myPs);
-      sub.innerHTML = buildDuelHtml(myPs);
-      meta.textContent = 'Bitte direkt an die Dartscheibe treten!';
+      showAlarmModal({
+        badgeText: '🎯 DU BIST DRAN!',
+        titleText: `Scheibe ${myPs.boardNumber || 1}`,
+        subtitleHtml: buildDuelHtml(myPs),
+        bullOffText: myPs.bullOffText,
+        metaText: 'Bitte direkt an die Dartscheibe treten!',
+        vibratePattern: [250, 100, 250, 100, 350]
+      });
+      showSystemNotification(
+        `🎯 Du bist dran! Scheibe ${myPs.boardNumber || 1}`,
+        myPs.label || 'Bitte direkt an die Dartscheibe treten!',
+        'jdg-match-call'
+      );
     } else if (myPs.status === 'freilos') {
-      badge.textContent = '🎉 FREILOS!';
-      title.textContent = 'Runde weiter';
-      if (bullOffEl) bullOffEl.style.display = 'none';
-      sub.textContent = myPs.label || 'Du hast in dieser Runde ein Freilos.';
-      meta.textContent = 'Du musst aktuell an keine Scheibe.';
+      showAlarmModal({
+        badgeText: '🎉 FREILOS!',
+        titleText: 'Runde weiter',
+        subtitleText: myPs.label || 'Du hast in dieser Runde ein Freilos.',
+        metaText: 'Du musst aktuell an keine Scheibe.',
+        vibratePattern: [250, 100, 250, 100, 350]
+      });
+      showSystemNotification(
+        '🎉 Freilos in dieser Runde!',
+        myPs.label || 'Du bist eine Runde weiter.',
+        'jdg-match-call'
+      );
     } else {
-      badge.textContent = '⏳ GLEICH DRAN';
-      title.textContent = myPs.boardNumber ? `Scheibe ${myPs.boardNumber}` : 'Nächstes Match';
-      showBullOff(myPs);
-      sub.innerHTML = buildDuelHtml(myPs);
-      meta.textContent = 'Mach dich bereit — dein Spiel startet in Kürze.';
+      showAlarmModal({
+        badgeText: '⏳ GLEICH DRAN',
+        titleText: myPs.boardNumber ? `Scheibe ${myPs.boardNumber}` : 'Nächstes Match',
+        subtitleHtml: buildDuelHtml(myPs),
+        bullOffText: myPs.bullOffText,
+        metaText: 'Mach dich bereit — dein Spiel startet in Kürze.',
+        vibratePattern: [250, 100, 250, 100, 350]
+      });
+      showSystemNotification(
+        '⏳ Du bist gleich dran!',
+        myPs.label || 'Mach dich bereit — dein Spiel startet in Kürze.',
+        'jdg-match-call'
+      );
     }
+  };
 
-    overlay.style.display = 'flex';
-    // Q3 = b: Vibration ohne Ton für normale Match-Aufrufe
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate([250, 100, 250, 100, 350]);
-      }
-    } catch (_) {}
+  const checkTournamentStartAlarm = () => {
+    const live = appState.liveState;
+    if (!live || !live.tournamentActive) {
+      appState.lastTourneyStartKey = 'inactive';
+      appState.hasNotifiedTourneyStartInMemory = false;
+      try { localStorage.setItem(TOURNEY_START_KEY_STORAGE, 'inactive'); } catch (_) {}
+      return;
+    }
+    if (!appState.loggedPlayer || live.phase === 'finished') return;
+
+    const dayStr = String(live.updatedAt || new Date().toISOString()).slice(0, 10);
+    const activeKey = `active:${dayStr}`;
+    const alreadyActiveSameRun =
+      appState.lastTourneyStartKey === activeKey ||
+      (appState.hasNotifiedTourneyStartInMemory && String(appState.lastTourneyStartKey).startsWith('active:'));
+    if (alreadyActiveSameRun) return;
+
+    appState.lastTourneyStartKey = activeKey;
+    appState.hasNotifiedTourneyStartInMemory = true;
+    try { localStorage.setItem(TOURNEY_START_KEY_STORAGE, activeKey); } catch (_) {}
+
+    showSystemNotification(
+      '🎯 Neues JDG-Turnier gestartet!',
+      'Das Turnier in Jensmanns DartGarage läuft jetzt.',
+      'jdg-tourney-start'
+    );
+
+    const matchModal = document.getElementById('live-alarm-modal');
+    const champModal = document.getElementById('champion-alarm-modal');
+    if (matchModal?.style.display !== 'flex' && champModal?.style.display !== 'flex') {
+      showAlarmModal({
+        badgeText: '🎯 TURNIER GESTARTET!',
+        titleText: 'Neues JDG-Turnier',
+        subtitleText: 'Das Turnier in Jensmanns DartGarage hat begonnen!',
+        metaText: 'Schau in der Live-Ansicht, wann und an welcher Scheibe du spielst.',
+        vibratePattern: [200, 100, 200]
+      });
+    }
   };
 
   const checkChampionVictoryAlarm = () => {
@@ -355,6 +539,11 @@
 
     overlay.style.display = 'flex';
     playSirenSound();
+    showSystemNotification(
+      '👑 Neuer JDG Grand Champion!',
+      `${champName} hat das Turnier gewonnen!`,
+      'jdg-grand-champion'
+    );
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         navigator.vibrate([300, 120, 300, 120, 600]);
@@ -422,6 +611,7 @@
     renderCurrentPage();
     checkPersonalLiveAlarm();
     checkChampionVictoryAlarm();
+    checkTournamentStartAlarm();
   };
 
   // ==========================================================================
@@ -446,6 +636,7 @@
 
     const isLiveActive = Boolean(appState.liveState?.tournamentActive);
     document.getElementById('header-live-badge').style.display = isLiveActive ? 'inline-block' : 'none';
+    updateNotifButtonState();
 
     const banner = document.getElementById('sticky-live-banner');
     if (isLiveActive && !isChampPage && page.id !== 'live') {
@@ -1359,6 +1550,8 @@
       document.getElementById('champion-photo-img'),
       document.getElementById('champion-photo-fallback')
     );
+
+    persistViewState();
   };
 
   // ==========================================================================
@@ -1612,8 +1805,63 @@
     document.getElementById('header-user-pill').addEventListener('click', () => {
       appState.loggedPlayer = null;
       appState.loginCandidate = null;
+      appState.currentPageIndex = 1;
+      appState.selectedGamedayId = null;
+      appState.hasAppliedInitialLiveRoute = false;
       try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (_) {}
+      try { sessionStorage.removeItem(VIEW_STATE_STORAGE_KEY); } catch (_) {}
+      try {
+        if (window.location.hash && typeof history !== 'undefined' && typeof history.replaceState === 'function') {
+          history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+        }
+      } catch (_) {}
       renderLoginScreen();
+    });
+
+    const btnNotif = document.getElementById('btn-notif-permission');
+    if (btnNotif) {
+      btnNotif.addEventListener('click', async () => {
+        if (typeof Notification === 'undefined') {
+          alert('Auf dem iPhone müssen Mitteilungen über „Teilen → Zum Home-Bildschirm“ installiert sein (ab iOS 16.4), damit System-Pop-ups erlaubt sind.');
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          showSystemNotification(
+            '🔔 JDG Test-Mitteilung',
+            'System-Pop-ups für Turnierstart, Scheiben-Aufruf & Grand Champion sind aktiv!',
+            'jdg-notif-test'
+          );
+          return;
+        }
+        if (Notification.permission === 'denied') {
+          alert('Mitteilungen wurden im Browser blockiert. Bitte in den Browser-/Website-Einstellungen für diese Seite wieder erlauben.');
+          updateNotifButtonState();
+          return;
+        }
+        try {
+          const perm = await Notification.requestPermission();
+          updateNotifButtonState();
+          if (perm === 'granted') {
+            showSystemNotification(
+              '🎯 JDG Mitteilungen aktiviert!',
+              'Du wirst bei neuem Turnier, Scheiben-Aufruf & Grand Champion benachrichtigt.',
+              'jdg-notif-enabled'
+            );
+          }
+        } catch (_) {}
+      });
+    }
+
+    window.addEventListener('hashchange', () => {
+      if (!appState.loggedPlayer) return;
+      const hashId = String(window.location.hash || '').replace(/^#/, '').trim();
+      const idx = PAGES.findIndex(p => p.id === hashId);
+      if (idx >= 0 && idx !== appState.currentPageIndex) {
+        appState.currentPageIndex = idx;
+        appState.selectedGamedayId = null;
+        renderHeaderAndBanner();
+        renderCurrentPage();
+      }
     });
 
     const navigateBy = (delta) => {
