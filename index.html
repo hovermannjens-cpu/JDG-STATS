@@ -11,13 +11,13 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
-  <!-- LADEBILDSCHIRM / SPLASH-SCREEN VOR SCHWARZEM HINTERGRUND -->
-  <div id="pwa-splash-screen" class="pwa-splash-screen" aria-label="App wird geladen">
-    <img src="icons/splash-logo.jpg" alt="JensmannsDartGarage" class="splash-logo-img" />
-    <div class="splash-loading-text">Lade Turnier &amp; Statistiken…</div>
+  <!-- LADEBILDSCHIRM / SPLASH-SCREEN VOR SCHWARZEM HINTERGRUND (nur beim App-Start) -->
+  <div id="pwa-splash-screen" class="pwa-splash-screen" aria-label="App wird geladen" style="position:fixed;inset:0;z-index:9999;background:#000000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;">
+    <img src="icons/jdg-logo.png?v=7" alt="JensmannsDartGarage" class="splash-logo-img" style="width:min(82vw,340px);max-width:340px;height:auto;object-fit:contain;" />
+    <div class="splash-loading-text" style="color:#94a3b8;font-size:0.84rem;font-weight:700;">Lade Turnier &amp; Statistiken…</div>
   </div>
 
   <div id="app-shell">
@@ -25,7 +25,6 @@
     <div id="login-view" class="login-screen" style="display: none;">
       <div class="login-card">
         <div class="login-brand">
-          <img src="icons/jdg-logo.png" alt="JDG Logo" class="login-logo" />
           <h1>JDG Dartgarage</h1>
           <p>Wähle einmalig deinen Spielernamen und gib deine persönliche PIN ein, um Live-Alarme &amp; Stats zu erhalten.</p>
         </div>
@@ -53,7 +52,6 @@
       <header id="pwa-header" class="pwa-header">
         <div class="header-top-meta">
           <span class="user-pill" id="header-user-pill" title="Tippen zum Abmelden / Spieler wechseln">👤 <span id="header-user-name">—</span> · Wechseln</span>
-          <img src="icons/jdg-logo.png" alt="JDG Logo" class="header-brand-logo" />
           <span class="live-dot-badge" id="header-live-badge" style="display: none;">● LIVE</span>
         </div>
 
@@ -114,7 +112,7 @@
     </div>
   </div>
 
-  <script src="stats-engine.js"></script>
-  <script src="app.js"></script>
+  <script src="stats-engine.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
