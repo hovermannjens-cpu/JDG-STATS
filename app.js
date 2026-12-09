@@ -124,9 +124,9 @@
         ctx.resume().catch(() => {});
       }
       const now = ctx.currentTime;
-      const duration = 3.0;
+      const duration = 5.0;
 
-      // Langsame, tiefe Flugabwehr-/Luftschutz-Sirene (Anlauf -> Vollton -> Auslauf, ca. 3 Sek.)
+      // Langsame, tiefe Flugabwehr-/Luftschutz-Sirene (Anlauf -> Vollton -> Auslauf, ca. 5 Sek.)
       const oscMain = ctx.createOscillator();
       const oscDetune = ctx.createOscillator();
       const subGain = ctx.createGain();
@@ -136,33 +136,33 @@
       oscDetune.type = 'sawtooth';
       subGain.gain.setValueAtTime(0.55, now);
 
-      // Hauptrotor: langsames Hochfahren (180 -> 440 -> 455 Hz) und Auslaufen (-> 165 Hz)
-      oscMain.frequency.setValueAtTime(180, now);
-      oscMain.frequency.exponentialRampToValueAtTime(440, now + 1.25);
-      oscMain.frequency.linearRampToValueAtTime(455, now + 1.75);
-      oscMain.frequency.exponentialRampToValueAtTime(165, now + duration);
+      // Hauptrotor: langsames Hochfahren (175 -> 440 -> 455 Hz) und langsames Auslaufen (-> 160 Hz)
+      oscMain.frequency.setValueAtTime(175, now);
+      oscMain.frequency.exponentialRampToValueAtTime(440, now + 2.1);
+      oscMain.frequency.linearRampToValueAtTime(455, now + 2.95);
+      oscMain.frequency.exponentialRampToValueAtTime(160, now + duration);
 
       // Zweiter leicht verstimmter Rotor fuer typisches Sirenen-Schweben
-      oscDetune.frequency.setValueAtTime(181.8, now);
-      oscDetune.frequency.exponentialRampToValueAtTime(444.2, now + 1.25);
-      oscDetune.frequency.linearRampToValueAtTime(459.4, now + 1.75);
-      oscDetune.frequency.exponentialRampToValueAtTime(166.6, now + duration);
+      oscDetune.frequency.setValueAtTime(176.8, now);
+      oscDetune.frequency.exponentialRampToValueAtTime(444.2, now + 2.1);
+      oscDetune.frequency.linearRampToValueAtTime(459.4, now + 2.95);
+      oscDetune.frequency.exponentialRampToValueAtTime(161.6, now + duration);
 
       // Lautstaerkeverlauf: schwillt beim Hochfahren langsam an und faellt beim Auslaufen ab
       masterGain.gain.setValueAtTime(0.001, now);
-      masterGain.gain.exponentialRampToValueAtTime(0.16, now + 0.45);
-      masterGain.gain.exponentialRampToValueAtTime(0.26, now + 1.25);
-      masterGain.gain.linearRampToValueAtTime(0.24, now + 1.75);
+      masterGain.gain.exponentialRampToValueAtTime(0.16, now + 0.75);
+      masterGain.gain.exponentialRampToValueAtTime(0.26, now + 2.1);
+      masterGain.gain.linearRampToValueAtTime(0.24, now + 2.95);
       masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
       if (typeof ctx.createBiquadFilter === 'function') {
         const filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
         filter.Q.setValueAtTime(2.2, now);
-        filter.frequency.setValueAtTime(480, now);
-        filter.frequency.exponentialRampToValueAtTime(1550, now + 1.25);
-        filter.frequency.linearRampToValueAtTime(1650, now + 1.75);
-        filter.frequency.exponentialRampToValueAtTime(380, now + duration);
+        filter.frequency.setValueAtTime(460, now);
+        filter.frequency.exponentialRampToValueAtTime(1550, now + 2.1);
+        filter.frequency.linearRampToValueAtTime(1650, now + 2.95);
+        filter.frequency.exponentialRampToValueAtTime(360, now + duration);
 
         oscMain.connect(filter);
         oscDetune.connect(subGain);
@@ -183,7 +183,7 @@
         try {
           if (typeof ctx.close === 'function') ctx.close().catch(() => {});
         } catch (_) {}
-      }, 3300);
+      }, 5400);
       return true;
     } catch (_) {
       return false;
@@ -1297,13 +1297,19 @@
             </div>
           `;
         } else {
-          detailBodyHtml = `
-            <div class="pwa-bracket-rounds">
-              ${[
+          const isSingleKo = bracketEntry?.koBracket?.system === 'single' || (byGroup.losers.length === 0 && byGroup.grand_final.length === 0);
+          const groupsToShow = (isSingleKo
+            ? [{ key: 'winners', label: 'K.O.-Turnierbaum (Einfach-K.O.)' }]
+            : [
                 { key: 'winners', label: 'Winners Bracket' },
                 { key: 'losers', label: 'Losers Bracket' },
                 { key: 'grand_final', label: 'Grand Final' }
-              ].map(grp => `
+              ]
+          ).filter(grp => byGroup[grp.key].some(m => m.status !== 'not_needed'));
+
+          detailBodyHtml = `
+            <div class="pwa-bracket-rounds">
+              ${groupsToShow.map(grp => `
                 <div class="pwa-bracket-col">
                   <div class="pwa-bracket-col-title">${grp.label}</div>
                   ${byGroup[grp.key].filter(m => m.status !== 'not_needed').map(m => `
