@@ -410,6 +410,177 @@
     return slots;
   };
 
+  const computeDypPartnerWinrates = (myPlayerId, dypMatches = []) => {
+    const myId = Number(myPlayerId);
+    const map = new Map();
+
+    (dypMatches || []).forEach((m) => {
+      if (!m || (m.winner !== 'teamA' && m.winner !== 'teamB')) return;
+      const inA = (m.teamA || []).some(p => Number(p.playerId || p.statsPlayerId) === myId);
+      const inB = (m.teamB || []).some(p => Number(p.playerId || p.statsPlayerId) === myId);
+      if (!inA && !inB) return;
+
+      const myTeam = inA ? (m.teamA || []) : (m.teamB || []);
+      const won = (inA && m.winner === 'teamA') || (inB && m.winner === 'teamB');
+
+      myTeam.forEach((tp) => {
+        const pid = Number(tp.playerId || tp.statsPlayerId || 0);
+        if (pid === myId || !tp.name) return;
+        const key = pid ? `id:${pid}` : `name:${String(tp.name).toLowerCase()}`;
+        const cur = map.get(key) || { partnerId: pid || null, partnerName: tp.name, games: 0, wins: 0, losses: 0 };
+        cur.games += 1;
+        if (won) cur.wins += 1;
+        else cur.losses += 1;
+        map.set(key, cur);
+      });
+    });
+
+    return Array.from(map.values())
+      .map(r => ({
+        ...r,
+        winRate: r.games > 0 ? Math.round((r.wins / r.games) * 1000) / 10 : 0
+      }))
+      .sort((a, b) => {
+        if (b.winRate !== a.winRate) return b.winRate - a.winRate;
+        return b.games - a.games;
+      });
+  };
+
+  const computeMyPlayedMatches = (myPlayerId, matches = [], gamedays = []) => {
+    const myId = Number(myPlayerId);
+    const gdMap = new Map(gamedays.map(g => [Number(g.id), g]));
+    const out = [];
+
+    (matches || []).forEach((m) => {
+      const ps = m.players || [];
+      const me = ps.find(p => Number(p.playerId) === myId);
+      if (!me) return;
+      const opp = ps.find(p => Number(p.playerId) !== myId) || {};
+      const gd = gdMap.get(Number(m.gamedayId));
+      const won = Number(m.winnerPlayerId) === myId || Number(me.legsWon) > Number(me.legsLost);
+      out.push({
+        matchId: m.matchId,
+        gamedayId: Number(m.gamedayId),
+        gamedayName: gd?.name || `Spieltag ${m.gamedayId || '?'}`,
+        gamedayDate: gd?.date || (m.createdAt || '').slice(0, 10),
+        createdAt: m.createdAt || '',
+        opponentId: Number(opp.playerId || 0) || null,
+        opponentName: opp.playerName || opp.autodartsName || '?',
+        won,
+        scoreText: `${me.legsWon ?? 0}:${me.legsLost ?? 0}`,
+        myAvg: Number(me.average || 0),
+        oppAvg: Number(opp.average || 0),
+        myCo: Number(me.checkoutPercent || 0),
+        bestLegDarts: me.bestLegDarts ? Number(me.bestLegDarts) : null,
+        hasThrows: Boolean(Array.isArray(m.legs) && m.legs.length > 0),
+        match: m
+      });
+    });
+
+    out.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return out;
+  };
+
+  const computeMyTop10LegsAndWorstMatch = (myPlayerId, matches = [], gamedays = []) => {
+    const myId = Number(myPlayerId);
+    const played = computeMyPlayedMatches(myId, matches, gamedays);
+
+    const legsPool = [];
+    played.forEach((entry) => {
+      const m = entry.match;
+      const ps = m.players || [];
+      const myIdx = ps.findIndex(p => Number(p.playerId) === myId);
+      const opp = ps.find((_, i) => i !== myIdx) || {};
+      const me = ps[myIdx] || {};
+
+      if (Array.isArray(m.legs) && m.legs.length > 0) {
+        let addedFromLegs = false;
+        m.legs.forEach((legObj) => {
+          const myTurns = (legObj.turns || []).filter(t => t.p === myIdx);
+          const myWonThisLeg = legObj.winnerIndex === myIdx || (myTurns.length > 0 && myTurns[myTurns.length - 1]?.rem === 0);
+          if (myWonThisLeg && myTurns.length > 0) {
+            const dartsInLeg = myTurns.reduce((sum, t) => sum + ((Array.isArray(t.darts) && t.darts.length > 0) ? t.darts.length : 3), 0);
+            if (dartsInLeg > 0) {
+              addedFromLegs = true;
+              legsPool.push({
+                matchId: m.matchId,
+                gamedayName: entry.gamedayName,
+                date: entry.gamedayDate,
+                legNumber: legObj.leg || 1,
+                darts: dartsInLeg,
+                average: entry.myAvg,
+                scoreText: entry.scoreText,
+                opponentName: entry.opponentName,
+                match: m
+              });
+            }
+          }
+        });
+        if (!addedFromLegs && me.bestLegDarts && Number(me.bestLegDarts) > 0) {
+          legsPool.push({
+            matchId: m.matchId,
+            gamedayName: entry.gamedayName,
+            date: entry.gamedayDate,
+            legNumber: null,
+            darts: Number(me.bestLegDarts),
+            average: entry.myAvg,
+            scoreText: entry.scoreText,
+            opponentName: opp.playerName || entry.opponentName,
+            match: m
+          });
+        }
+      } else if (me.bestLegDarts && Number(me.bestLegDarts) > 0) {
+        legsPool.push({
+          matchId: m.matchId,
+          gamedayName: entry.gamedayName,
+          date: entry.gamedayDate,
+          legNumber: null,
+          darts: Number(me.bestLegDarts),
+          average: entry.myAvg,
+          scoreText: entry.scoreText,
+          opponentName: opp.playerName || entry.opponentName,
+          match: m
+        });
+      }
+    });
+
+    legsPool.sort((a, b) => {
+      if (a.darts !== b.darts) return a.darts - b.darts;
+      return b.average - a.average;
+    });
+    const top10Legs = legsPool.slice(0, 10).map((item, idx) => ({ ...item, rank: idx + 1 }));
+
+    let worstMatchEver = null;
+    played.forEach((entry) => {
+      if (entry.myAvg > 0 && (!worstMatchEver || entry.myAvg < worstMatchEver.myAvg)) {
+        worstMatchEver = entry;
+      }
+    });
+
+    return { top10Legs, worstMatchEver };
+  };
+
+  const computeGamedayAverageSeries = (myPlayerId, players = [], matches = [], gamedays = [], filterGamedayId = null) => {
+    const agg = aggregatePlayers({ players, matches, gamedays, bracketsByGameday: {}, filterGamedayId });
+    const active = agg.filter(p => p.matchesPlayed > 0 && p.average > 0);
+    let totalScore = 0;
+    let totalDarts = 0;
+    active.forEach((p) => {
+      totalScore += Number(p.totalScore || 0);
+      totalDarts += Number(p.totalDarts || 0);
+    });
+    const overallAverage = totalDarts > 0 ? Math.round(((totalScore * 3) / totalDarts) * 100) / 100 : 0;
+    return {
+      bars: active.map(p => ({
+        playerId: p.playerId,
+        name: p.name,
+        average: p.average,
+        isMe: Number(p.playerId) === Number(myPlayerId)
+      })),
+      overallAverage
+    };
+  };
+
   window.JdgStatsEngine = {
     OCHE_ROUND_TRIP_METERS,
     sha256Hex,
@@ -419,6 +590,10 @@
     aggregatePlayers,
     computeBestAndWorstRecords,
     computeHeadToHead,
-    buildGameday12Slots
+    buildGameday12Slots,
+    computeDypPartnerWinrates,
+    computeMyPlayedMatches,
+    computeMyTop10LegsAndWorstMatch,
+    computeGamedayAverageSeries
   };
 })();

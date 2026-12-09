@@ -10,6 +10,7 @@
   const Engine = window.JdgStatsEngine;
   const AUTH_STORAGE_KEY = 'jdg_pwa_logged_player_v2';
   const ALERT_CALLKEY_STORAGE = 'jdg_pwa_last_alarm_key_v2';
+  const CHAMP_ALARM_KEY_STORAGE = 'jdg_pwa_last_champ_alarm_key_v2';
 
   const PAGES = [
     { id: 'live', title: 'Live-Turnier' },
@@ -27,6 +28,7 @@
     seasons: [],
     matchesBySeason: {},
     bracketsBySeason: {},
+    dypBySeason: {},
     liveConfig: { enabled: false, databaseUrl: '' },
     liveState: null,
 
@@ -38,9 +40,12 @@
     hasAppliedInitialLiveRoute: false,
     selectedSeasonId: null,
     selectedGamedayId: null,
+    statsChartGamedayFilter: 'all',
+    statsMatchesGamedayFilter: 'all',
     comparePlayerIndex: 0,
     liveStatsSortBy: 'average', // 'average' | 'checkoutPercent'
-    lastAlarmCallKey: localStorage.getItem(ALERT_CALLKEY_STORAGE) || ''
+    lastAlarmCallKey: localStorage.getItem(ALERT_CALLKEY_STORAGE) || '',
+    lastChampionAlarmKey: localStorage.getItem(CHAMP_ALARM_KEY_STORAGE) || ''
   };
 
   let firebaseEventSource = null;
@@ -87,8 +92,58 @@
   const getSeasonBrackets = (seasonId) => appState.bracketsBySeason[String(seasonId)] || {};
 
   const getAllMatches = () => Object.values(appState.matchesBySeason).flat();
+  const getAllDypMatches = () => Object.values(appState.dypBySeason).flat();
   const getAllGamedays = () => appState.seasons.flatMap(s => s.gamedays || []);
   const getAllBrackets = () => Object.assign({}, ...Object.values(appState.bracketsBySeason));
+
+  const attachPhotoFallbackChain = (imgEl, fallbackEl) => {
+    if (!imgEl) return;
+    imgEl.onerror = () => {
+      try {
+        const list = JSON.parse(imgEl.getAttribute('data-candidates') || '[]');
+        const nextIdx = Number(imgEl.getAttribute('data-cidx') || 0) + 1;
+        if (nextIdx < list.length) {
+          imgEl.setAttribute('data-cidx', String(nextIdx));
+          imgEl.src = list[nextIdx];
+        } else {
+          imgEl.style.display = 'none';
+          if (fallbackEl) fallbackEl.style.display = 'block';
+        }
+      } catch (_) {}
+    };
+  };
+
+  const playSirenSound = () => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return false;
+      const ctx = new AudioCtx();
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        ctx.resume().catch(() => {});
+      }
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.08);
+      // 3 auf- und abschwellende Sirenen-Zyklen (~2,4 Sek.)
+      for (let i = 0; i < 3; i++) {
+        const t = now + i * 0.8;
+        osc.frequency.setValueAtTime(520, t);
+        osc.frequency.exponentialRampToValueAtTime(1080, t + 0.4);
+        osc.frequency.exponentialRampToValueAtTime(520, t + 0.8);
+      }
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 2.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 2.5);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
 
   const initData = async () => {
     const [players, seasons, liveConfig] = await Promise.all([
@@ -115,12 +170,14 @@
 
     await Promise.all(
       appState.seasons.map(async (s) => {
-        const [mList, bMap] = await Promise.all([
+        const [mList, bMap, dList] = await Promise.all([
           fetchJson(`data/matches_season_${s.id}.json`, []),
-          fetchJson(`data/brackets_season_${s.id}.json`, {})
+          fetchJson(`data/brackets_season_${s.id}.json`, {}),
+          fetchJson(`data/dyp_season_${s.id}.json`, [])
         ]);
         appState.matchesBySeason[String(s.id)] = Array.isArray(mList) ? mList : [];
         appState.bracketsBySeason[String(s.id)] = (bMap && typeof bMap === 'object') ? bMap : {};
+        appState.dypBySeason[String(s.id)] = Array.isArray(dList) ? dList : [];
       })
     );
 
@@ -148,6 +205,7 @@
     }
 
     checkPersonalLiveAlarm();
+    checkChampionVictoryAlarm();
     if (appState.loggedPlayer) {
       renderHeaderAndBanner();
       if (PAGES[appState.currentPageIndex]?.id === 'live') {
@@ -204,33 +262,90 @@
     const overlay = document.getElementById('live-alarm-modal');
     const badge = document.getElementById('alarm-badge');
     const title = document.getElementById('alarm-title');
+    const bullOffEl = document.getElementById('alarm-bulloff');
     const sub = document.getElementById('alarm-subtitle');
     const meta = document.getElementById('alarm-meta');
+
+    const buildDuelHtml = (ps) => {
+      const oppText = escapeHtml((ps.opponentNames || []).join(' & ') || '—');
+      if (ps.partnerNames?.length) {
+        return `<div style="color:#81e6d9;font-size:1.12rem;margin-bottom:6px;">🤝 Du spielst mit: <strong>${escapeHtml(ps.partnerNames.join(', '))}</strong></div><div>⚔️ Gegner: ${oppText}</div>`;
+      }
+      return `⚔️ Gegner: ${oppText}`;
+    };
+
+    const showBullOff = (ps) => {
+      if (bullOffEl && ps.bullOffText) {
+        bullOffEl.style.display = 'inline-block';
+        bullOffEl.textContent = `🎯 ${ps.bullOffText}`;
+      } else if (bullOffEl) {
+        bullOffEl.style.display = 'none';
+      }
+    };
 
     if (myPs.status === 'playing_now') {
       badge.textContent = '🎯 DU BIST DRAN!';
       title.textContent = `Scheibe ${myPs.boardNumber || 1}`;
-      sub.textContent = `Gegner: ${(myPs.opponentNames || []).join(' & ') || '—'}`;
-      meta.textContent = myPs.partnerNames?.length
-        ? `Dein Partner: ${myPs.partnerNames.join(', ')} • Bitte ans Oche treten!`
-        : 'Bitte direkt an die Dartscheibe treten!';
+      showBullOff(myPs);
+      sub.innerHTML = buildDuelHtml(myPs);
+      meta.textContent = 'Bitte direkt an die Dartscheibe treten!';
     } else if (myPs.status === 'freilos') {
       badge.textContent = '🎉 FREILOS!';
       title.textContent = 'Runde weiter';
+      if (bullOffEl) bullOffEl.style.display = 'none';
       sub.textContent = myPs.label || 'Du hast in dieser Runde ein Freilos.';
       meta.textContent = 'Du musst aktuell an keine Scheibe.';
     } else {
       badge.textContent = '⏳ GLEICH DRAN';
       title.textContent = myPs.boardNumber ? `Scheibe ${myPs.boardNumber}` : 'Nächstes Match';
-      sub.textContent = `Gegner: ${(myPs.opponentNames || []).join(' & ') || '—'}`;
+      showBullOff(myPs);
+      sub.innerHTML = buildDuelHtml(myPs);
       meta.textContent = 'Mach dich bereit — dein Spiel startet in Kürze.';
     }
 
     overlay.style.display = 'flex';
-    // Q3 = b: Vibration ohne Ton
+    // Q3 = b: Vibration ohne Ton für normale Match-Aufrufe
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         navigator.vibrate([250, 100, 250, 100, 350]);
+      }
+    } catch (_) {}
+  };
+
+  const checkChampionVictoryAlarm = () => {
+    const live = appState.liveState;
+    if (!appState.loggedPlayer || !live?.tournamentActive || live.phase !== 'finished' || !live.champion?.name) return;
+    const callKey = live.champion.callKey || `ko-champion:${live.champion.name}`;
+    if (callKey === appState.lastChampionAlarmKey) return;
+
+    appState.lastChampionAlarmKey = callKey;
+    try { localStorage.setItem(CHAMP_ALARM_KEY_STORAGE, callKey); } catch (_) {}
+
+    const overlay = document.getElementById('champion-alarm-modal');
+    const nameEl = document.getElementById('champion-alarm-name');
+    const photoWrap = document.getElementById('champion-victory-photo-wrap');
+    if (!overlay || !nameEl || !photoWrap) return;
+
+    const champName = live.champion.name;
+    const champId = live.champion.playerId || null;
+    const candidates = getPhotoCandidates(champId, champName);
+
+    nameEl.textContent = `🏆 ${champName}`;
+    photoWrap.innerHTML = candidates.length > 0 ? `
+      <img id="champion-victory-img" class="champion-victory-photo" src="${escapeHtml(candidates[0])}" data-candidates='${escapeHtml(JSON.stringify(candidates))}' data-cidx="0" alt="${escapeHtml(champName)}" />
+      <div id="champion-victory-fb" style="display:none;font-size:3.5rem;padding:24px;">👑</div>
+    ` : `<div style="font-size:3.5rem;padding:24px;">👑</div>`;
+
+    attachPhotoFallbackChain(
+      document.getElementById('champion-victory-img'),
+      document.getElementById('champion-victory-fb')
+    );
+
+    overlay.style.display = 'flex';
+    playSirenSound();
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate([300, 120, 300, 120, 600]);
       }
     } catch (_) {}
   };
@@ -294,6 +409,7 @@
     renderHeaderAndBanner();
     renderCurrentPage();
     checkPersonalLiveAlarm();
+    checkChampionVictoryAlarm();
   };
 
   // ==========================================================================
@@ -463,6 +579,7 @@
         <div style="font-size: 1.25rem; font-weight: 900; margin-top: 4px;">
           ${escapeHtml(myPs?.label || 'Im aktuellen Turnier nicht eingecheckt')}
         </div>
+        ${myPs?.bullOffText ? `<div class="bulloff-pill" style="margin-top:8px;margin-bottom:0;">🎯 ${escapeHtml(myPs.bullOffText)}</div>` : ''}
       </div>
 
       <div class="pwa-card">
@@ -475,6 +592,7 @@
                 <span>${b.status === 'in_game' ? '🟢 LIVE' : (b.status === 'online' ? '⚪ Frei' : '⚫ Offline')}</span>
               </div>
               <div style="font-weight:800;margin-top:4px;font-size:0.9rem;">${escapeHtml(b.matchLabel || 'Frei')}</div>
+              ${b.bullOffText ? `<div style="font-size:0.74rem;color:#feebc8;margin-top:4px;font-weight:700;">🎯 ${escapeHtml(b.bullOffText)}</div>` : ''}
             </div>
           `).join('')}
         </div>
@@ -484,14 +602,69 @@
     `;
   };
 
+  const renderAverageBarChartSvg = (series) => {
+    const bars = series?.bars || [];
+    const overallAvg = Number(series?.overallAverage || 0);
+    if (bars.length === 0) {
+      return `<div style="color:#94a3b8;font-size:0.84rem;">Für diese Auswahl liegen noch keine Average-Daten vor.</div>`;
+    }
+
+    const maxVal = Math.max(80, overallAvg * 1.15, ...bars.map(b => b.average * 1.12));
+    const barW = 36;
+    const gap = 14;
+    const padL = 36;
+    const padR = 16;
+    const padT = 22;
+    const padB = 56;
+    const chartH = 170;
+    const svgW = Math.max(320, padL + padR + bars.length * (barW + gap));
+    const svgH = padT + chartH + padB;
+    const yFor = (val) => padT + chartH - (Math.min(maxVal, Math.max(0, val)) / maxVal) * chartH;
+    const avgLineY = yFor(overallAvg);
+
+    return `
+      <div class="avg-chart-scroll">
+        <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="display:block;max-width:none;" role="img" aria-label="Average Vergleichsdiagramm">
+          <line x1="${padL}" y1="${padT + chartH}" x2="${svgW - padR}" y2="${padT + chartH}" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+          ${[0, 25, 50, 75].map(v => v <= maxVal ? `
+            <line x1="${padL}" y1="${yFor(v)}" x2="${svgW - padR}" y2="${yFor(v)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <text x="${padL - 6}" y="${yFor(v) + 4}" fill="#94a3b8" font-size="10" text-anchor="end">${v}</text>
+          ` : '').join('')}
+          ${bars.map((b, i) => {
+            const x = padL + i * (barW + gap);
+            const y = yFor(b.average);
+            const h = Math.max(4, (padT + chartH) - y);
+            const fill = b.isMe ? '#38b2ac' : '#4299e1';
+            const shortName = b.name.length > 9 ? `${b.name.slice(0, 8)}…` : b.name;
+            return `
+              <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${fill}" opacity="${b.isMe ? '1' : '0.82'}" />
+              <text x="${x + barW / 2}" y="${y - 5}" fill="${b.isMe ? '#81e6d9' : '#e2e8f0'}" font-size="10" font-weight="700" text-anchor="middle">${b.average.toFixed(1)}</text>
+              <text x="${x + barW / 2}" y="${padT + chartH + 16}" fill="${b.isMe ? '#81e6d9' : '#cbd5e1'}" font-size="10" font-weight="${b.isMe ? '800' : '600'}" text-anchor="middle">${escapeHtml(shortName)}</text>
+            `;
+          }).join('')}
+          ${overallAvg > 0 ? `
+            <line x1="${padL}" y1="${avgLineY}" x2="${svgW - padR}" y2="${avgLineY}" stroke="#f6ad55" stroke-width="2" stroke-dasharray="6,4" />
+            <rect x="${svgW - padR - 134}" y="${Math.max(2, avgLineY - 20)}" width="132" height="17" rx="4" fill="rgba(20,24,33,0.9)" stroke="#f6ad55" stroke-width="1" />
+            <text x="${svgW - padR - 68}" y="${Math.max(14, avgLineY - 8)}" fill="#feebc8" font-size="10" font-weight="800" text-anchor="middle">Ø Spieltag: ${overallAvg.toFixed(2)}</text>
+          ` : ''}
+        </svg>
+      </div>
+    `;
+  };
+
   const renderMyStatsPage = () => {
+    const allMatches = getAllMatches();
+    const allGamedays = getAllGamedays();
+    const allDyp = getAllDypMatches();
+    const myId = Number(appState.loggedPlayer?.id);
+
     const agg = Engine.aggregatePlayers({
       players: appState.players,
-      matches: getAllMatches(),
-      gamedays: getAllGamedays(),
+      matches: allMatches,
+      gamedays: allGamedays,
       bracketsByGameday: getAllBrackets()
     });
-    const me = agg.find(p => Number(p.playerId) === Number(appState.loggedPlayer?.id)) || {
+    const me = agg.find(p => Number(p.playerId) === myId) || {
       name: appState.loggedPlayer?.name || '—',
       matchesPlayed: 0, wins: 0, losses: 0, winRate: 0, legsWon: 0, legsLost: 0, legDiff: 0,
       average: 0, first9Average: 0, checkoutPercent: 0, checkoutsHit: 0, checkoutsAttempts: 0,
@@ -501,6 +674,22 @@
     };
 
     const visitsCount = Math.ceil((me.totalDarts || 0) / 3);
+    const chartGdId = appState.statsChartGamedayFilter === 'all' ? null : Number(appState.statsChartGamedayFilter);
+    const chartSeries = Engine.computeGamedayAverageSeries(myId, appState.players, allMatches, allGamedays, chartGdId);
+
+    const { top10Legs, worstMatchEver } = Engine.computeMyTop10LegsAndWorstMatch(myId, allMatches, allGamedays);
+    const dypWinrates = Engine.computeDypPartnerWinrates(myId, allDyp);
+    const allMyMatches = Engine.computeMyPlayedMatches(myId, allMatches, allGamedays);
+    const matchesFilterGdId = appState.statsMatchesGamedayFilter === 'all' ? null : Number(appState.statsMatchesGamedayFilter);
+    const visibleMyMatches = matchesFilterGdId
+      ? allMyMatches.filter(m => Number(m.gamedayId) === matchesFilterGdId)
+      : allMyMatches;
+
+    // Abnehmend Grün zu Grau für Platz 1 bis 10
+    const top10Colors = [
+      '#22c55e', '#2dd470', '#3dd180', '#4fc48e', '#61b598',
+      '#71a69e', '#7e999e', '#848f9e', '#868a98', '#64748b'
+    ];
 
     return `
       <div class="pwa-card">
@@ -543,7 +732,7 @@
           <div class="kpi-tile warn">
             <div class="kpi-label">🧺 Waschmaschinen-Counter</div>
             <div class="kpi-value">${me.count26}×</div>
-            <div class="kpi-sub">26er-Aufnahmen</div>
+            <div class="kpi-sub">Nur S1 + S5 + S20</div>
           </div>
           <div class="kpi-tile warn">
             <div class="kpi-label">🥊 Leberhaken-Counter</div>
@@ -551,6 +740,17 @@
             <div class="kpi-sub">Matches auf Doppel 1</div>
           </div>
         </div>
+      </div>
+
+      <div class="pwa-card">
+        <div class="pwa-card-title">
+          <span>📈 Teilnehmer-Averages &amp; Ø Spieltag-Average</span>
+          <select id="stats-chart-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
+            <option value="all" ${appState.statsChartGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
+            ${allGamedays.map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsChartGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+          </select>
+        </div>
+        ${renderAverageBarChartSvg(chartSeries)}
       </div>
 
       <div class="pwa-card">
@@ -578,6 +778,90 @@
             </div>
           `).join('')}
         </div>
+      </div>
+
+      <div class="pwa-card">
+        <div class="pwa-card-title">
+          <span>⚡ All-Time Top 10 Beste Legs (1v1)</span>
+          <span style="font-size:0.72rem;color:#94a3b8;">Antippen für Pfeile</span>
+        </div>
+        ${top10Legs.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Noch keine gewonnenen 1v1-Legs gespeichert.</div>` : `
+          <div class="record-list">
+            ${top10Legs.map((item, idx) => {
+              const col = top10Colors[idx] || '#64748b';
+              return `
+                <div class="top10-row ${item.rank === 1 ? 'rank-1-hero' : ''}" data-match-detail-id="${escapeHtml(item.matchId)}" style="${item.rank > 1 ? `border-color:${col}55;` : ''}">
+                  <div>
+                    <div style="font-weight:800;color:${col};font-size:${item.rank === 1 ? '1rem' : '0.86rem'};">
+                      #${item.rank} ${item.rank === 1 ? '🏆 BESTES LEG' : ''} · vs. ${escapeHtml(item.opponentName)} (${escapeHtml(item.scoreText)})
+                    </div>
+                    <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(item.gamedayName)} · ${escapeHtml(item.date)} · Avg ${item.average.toFixed(2)}</div>
+                  </div>
+                  <div class="top10-darts" style="font-weight:900;color:${col};white-space:nowrap;">${item.darts} Darts</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+        ${worstMatchEver ? `
+          <div class="worst-match-box" data-match-detail-id="${escapeHtml(worstMatchEver.matchId)}">
+            <div>
+              <div style="font-size:0.74rem;font-weight:800;color:#fca5a5;text-transform:uppercase;">💀 Worst Match Ever (Antippen für Pfeile)</div>
+              <div style="font-weight:800;color:#fecaca;margin-top:2px;">vs. ${escapeHtml(worstMatchEver.opponentName)} (${escapeHtml(worstMatchEver.scoreText)})</div>
+              <div style="font-size:0.74rem;color:#fca5a5;">${escapeHtml(worstMatchEver.gamedayName)} · ${escapeHtml(worstMatchEver.gamedayDate)}</div>
+            </div>
+            <div class="worst-red-num">${worstMatchEver.myAvg.toFixed(2)} Avg</div>
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="pwa-card">
+        <div class="pwa-card-title"><span>🤝 2v2 Partner-Winrate (Monster-DYP)</span></div>
+        ${dypWinrates.length === 0 ? `
+          <div style="color:#94a3b8;font-size:0.84rem;">Noch keine 2v2-Matches ausgewertet — ab dem nächsten Turnier erscheinen hier deine Siegquoten mit jedem Partner.</div>
+        ` : `
+          <div class="table-scroll">
+            <table class="pwa-table">
+              <thead><tr><th>Partner</th><th>Spiele</th><th>S : N</th><th>Winrate</th></tr></thead>
+              <tbody>
+                ${dypWinrates.map(w => `
+                  <tr>
+                    <td><strong>${escapeHtml(w.partnerName)}</strong></td>
+                    <td>${w.games}</td>
+                    <td>${w.wins} : ${w.losses}</td>
+                    <td style="color:${w.winRate >= 50 ? '#68d391' : '#f6ad55'};font-weight:800;">${w.winRate.toFixed(1)}%</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
+      </div>
+
+      <div class="pwa-card">
+        <div class="pwa-card-title">
+          <span>🎯 Meine gespielten 1v1-Matches</span>
+          <select id="stats-matches-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
+            <option value="all" ${appState.statsMatchesGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
+            ${allGamedays.map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsMatchesGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+          </select>
+        </div>
+        ${visibleMyMatches.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Keine eigenen 1v1-Matches in diesem Spieltag gefunden.</div>` : `
+          <div class="record-list">
+            ${visibleMyMatches.map(m => `
+              <div class="record-row" data-match-detail-id="${escapeHtml(m.matchId)}" style="cursor:pointer;border-left:3px solid ${m.won ? '#38b2ac' : '#fc8181'};">
+                <div>
+                  <div class="record-label">${m.won ? '✅ Sieg' : '❌ Niederlage'} vs. ${escapeHtml(m.opponentName)} (${escapeHtml(m.scoreText)})</div>
+                  <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(m.gamedayName)} · ${escapeHtml(m.gamedayDate)} · Tippen für Pfeile</div>
+                </div>
+                <div class="record-val" style="font-size:0.95rem;">
+                  <div>${m.myAvg.toFixed(2)} Avg</div>
+                  <div style="font-size:0.72rem;color:#94a3b8;">CO ${m.myCo.toFixed(1)}%</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
       </div>
     `;
   };
@@ -908,23 +1192,112 @@
     else if (page.id === 'champion') content.innerHTML = renderChampionFullscreenPage();
 
     // Foto-Fallback-Kette für Aktueller Grand Champion Vollbild
-    const champImg = document.getElementById('champion-photo-img');
-    if (champImg) {
-      champImg.onerror = () => {
-        try {
-          const list = JSON.parse(champImg.getAttribute('data-candidates') || '[]');
-          const nextIdx = Number(champImg.getAttribute('data-cidx') || 0) + 1;
-          if (nextIdx < list.length) {
-            champImg.setAttribute('data-cidx', String(nextIdx));
-            champImg.src = list[nextIdx];
-          } else {
-            champImg.style.display = 'none';
-            const fb = document.getElementById('champion-photo-fallback');
-            if (fb) fb.style.display = 'block';
-          }
-        } catch (_) {}
+    attachPhotoFallbackChain(
+      document.getElementById('champion-photo-img'),
+      document.getElementById('champion-photo-fallback')
+    );
+  };
+
+  // ==========================================================================
+  // MATCH-PFEILE-VERLAUF MODAL (Selbst vs. Gegner)
+  // ==========================================================================
+  const openMatchThrowsModal = (matchId) => {
+    const match = getAllMatches().find(m => String(m.matchId || m.id) === String(matchId));
+    if (!match || !Array.isArray(match.players) || match.players.length < 2) return;
+
+    const myId = Number(appState.loggedPlayer?.id);
+    let myIdx = match.players.findIndex(p => Number(p.playerId) === myId);
+    if (myIdx < 0) myIdx = 0;
+    const oppIdx = myIdx === 0 ? 1 : 0;
+
+    const me = match.players[myIdx];
+    const opp = match.players[oppIdx];
+    const gameday = getAllGamedays().find(g => Number(g.id) === Number(match.gamedayId));
+
+    const modal = document.getElementById('match-throws-modal');
+    const titleEl = document.getElementById('throws-modal-title');
+    const subEl = document.getElementById('throws-modal-sub');
+    const bodyEl = document.getElementById('throws-modal-body');
+
+    titleEl.textContent = `${me.playerName || 'Du'} vs. ${opp.playerName || opp.autodartsName || 'Gegner'} (${me.legsWon || 0}:${opp.legsWon || 0})`;
+    subEl.textContent = `${gameday?.name || `Spieltag ${match.gamedayId || ''}`} · ${gameday?.date || ''} · Dein Avg ${Number(me.average || 0).toFixed(2)} vs. ${Number(opp.average || 0).toFixed(2)}`;
+
+    const legs = Array.isArray(match.legs) ? match.legs : [];
+    if (legs.length === 0) {
+      bodyEl.innerHTML = `
+        <div class="throws-leg-box">
+          <div style="font-weight:800;color:#e2e8f0;margin-bottom:8px;">Match-Zusammenfassung</div>
+          <div class="throws-columns">
+            <div>
+              <div style="font-size:0.74rem;font-weight:800;color:#81e6d9;margin-bottom:4px;">Meine Stats (${escapeHtml(me.playerName || 'Du')})</div>
+              <div class="throw-turn-line"><span>Average</span><span>${Number(me.average || 0).toFixed(2)}</span></div>
+              <div class="throw-turn-line"><span>First-9</span><span>${Number(me.first9Average || 0).toFixed(2)}</span></div>
+              <div class="throw-turn-line"><span>CO-Quote</span><span>${Number(me.checkoutPercent || 0).toFixed(1)}%</span></div>
+              <div class="throw-turn-line"><span>Bestes Leg</span><span>${me.bestLegDarts ? `${me.bestLegDarts} Darts` : '—'}</span></div>
+              <div class="throw-turn-line"><span>High Finishes</span><span>${me.highestFinish || 0}</span></div>
+            </div>
+            <div>
+              <div style="font-size:0.74rem;font-weight:800;color:#93c5fd;margin-bottom:4px;">Gegner (${escapeHtml(opp.playerName || opp.autodartsName || 'Gegner')})</div>
+              <div class="throw-turn-line"><span>Average</span><span>${Number(opp.average || 0).toFixed(2)}</span></div>
+              <div class="throw-turn-line"><span>First-9</span><span>${Number(opp.first9Average || 0).toFixed(2)}</span></div>
+              <div class="throw-turn-line"><span>CO-Quote</span><span>${Number(opp.checkoutPercent || 0).toFixed(1)}%</span></div>
+              <div class="throw-turn-line"><span>Bestes Leg</span><span>${opp.bestLegDarts ? `${opp.bestLegDarts} Darts` : '—'}</span></div>
+              <div class="throw-turn-line"><span>High Finishes</span><span>${opp.highestFinish || 0}</span></div>
+            </div>
+          </div>
+          <p style="font-size:0.76rem;color:#94a3b8;margin:10px 0 0 0;">
+            Für ältere Archiv-Spiele liegen keine einzelnen Wurf-Protokolle vor. Bei allen neuen Matches ab jetzt siehst du hier jeden einzelnen geworfenen Dart.
+          </p>
+        </div>
+      `;
+    } else {
+      const renderTurns = (turns) => {
+        if (!turns.length) return '<div style="font-size:0.74rem;color:#64748b;">Keine Aufnahmen</div>';
+        return turns.map((t, idx) => {
+          const dartsLabel = Array.isArray(t.darts) && t.darts.length
+            ? t.darts.join(' · ')
+            : `${t.pts} Pkt`;
+          const badge = t.bust
+            ? '<span style="color:#f87171;">Bust</span>'
+            : (t.wm ? '<span style="color:#f6ad55;">🧺 26</span>' : (t.rem === 0 ? '<span style="color:#4ade80;">✓ Check</span>' : `${t.pts}`));
+          return `
+            <div class="throw-turn-line">
+              <span style="color:#cbd5e1;">#${idx + 1}: <strong>${escapeHtml(dartsLabel)}</strong></span>
+              <span>${badge} <span style="color:#64748b;">(R${t.rem})</span></span>
+            </div>
+          `;
+        }).join('');
       };
+
+      bodyEl.innerHTML = legs.map((legObj, i) => {
+        const turns = Array.isArray(legObj.turns) ? legObj.turns : [];
+        const myTurns = turns.filter(t => Number(t.p) === myIdx);
+        const oppTurns = turns.filter(t => Number(t.p) === oppIdx);
+        const legWinnerText = legObj.winnerIndex === myIdx
+          ? `✅ Leg an ${me.playerName || 'dich'}`
+          : (legObj.winnerIndex === oppIdx ? `❌ Leg an ${opp.playerName || 'Gegner'}` : '');
+        return `
+          <div class="throws-leg-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-weight:800;color:#f6ad55;font-size:0.84rem;">Leg ${legObj.leg || i + 1}</span>
+              <span style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(legWinnerText)}</span>
+            </div>
+            <div class="throws-columns">
+              <div>
+                <div style="font-size:0.72rem;font-weight:800;color:#81e6d9;margin-bottom:4px;">Meine Pfeile</div>
+                ${renderTurns(myTurns)}
+              </div>
+              <div>
+                <div style="font-size:0.72rem;font-weight:800;color:#93c5fd;margin-bottom:4px;">${escapeHtml(opp.playerName || opp.autodartsName || 'Gegner')}</div>
+                ${renderTurns(oppTurns)}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
+
+    modal.style.display = 'flex';
   };
 
   // ==========================================================================
@@ -992,12 +1365,41 @@
       document.getElementById('live-alarm-modal').style.display = 'none';
     });
 
+    const btnCloseChamp = document.getElementById('btn-close-champion-alarm');
+    if (btnCloseChamp) {
+      btnCloseChamp.addEventListener('click', () => {
+        document.getElementById('champion-alarm-modal').style.display = 'none';
+      });
+    }
+
+    const btnPlaySiren = document.getElementById('btn-play-champion-siren');
+    if (btnPlaySiren) {
+      btnPlaySiren.addEventListener('click', () => playSirenSound());
+    }
+
+    const throwsModal = document.getElementById('match-throws-modal');
+    const btnCloseThrows = document.getElementById('btn-close-throws-modal');
+    if (btnCloseThrows && throwsModal) {
+      btnCloseThrows.addEventListener('click', () => {
+        throwsModal.style.display = 'none';
+      });
+      throwsModal.addEventListener('click', (e) => {
+        if (e.target === throwsModal) throwsModal.style.display = 'none';
+      });
+    }
+
     const content = document.getElementById('pwa-content');
     content.addEventListener('click', (e) => {
       const sortBtn = e.target.closest('[data-live-sort]');
       if (sortBtn) {
         appState.liveStatsSortBy = sortBtn.getAttribute('data-live-sort') || 'average';
         renderCurrentPage();
+        return;
+      }
+
+      const matchDetailTrigger = e.target.closest('[data-match-detail-id]');
+      if (matchDetailTrigger) {
+        openMatchThrowsModal(matchDetailTrigger.getAttribute('data-match-detail-id'));
         return;
       }
 
@@ -1034,6 +1436,12 @@
         appState.selectedSeasonId = Number(e.target.value);
         appState.selectedGamedayId = null;
         renderCurrentPage();
+      } else if (e.target.id === 'stats-chart-gameday-select') {
+        appState.statsChartGamedayFilter = e.target.value;
+        renderCurrentPage();
+      } else if (e.target.id === 'stats-matches-gameday-select') {
+        appState.statsMatchesGamedayFilter = e.target.value;
+        renderCurrentPage();
       }
     });
   };
@@ -1041,7 +1449,18 @@
   // ==========================================================================
   // STARTUP
   // ==========================================================================
+  const hideSplashScreen = () => {
+    const splash = document.getElementById('pwa-splash-screen');
+    if (splash) {
+      splash.classList.add('is-hidden');
+      setTimeout(() => {
+        if (splash.parentNode) splash.style.display = 'none';
+      }, 380);
+    }
+  };
+
   const boot = async () => {
+    const splashStart = Date.now();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
@@ -1054,6 +1473,11 @@
       renderCurrentPage();
     }
     connectFirebaseLive();
+
+    const elapsed = Date.now() - splashStart;
+    const minSplashMs = 550;
+    const waitMs = Math.max(0, minSplashMs - elapsed);
+    setTimeout(hideSplashScreen, waitMs);
   };
 
   if (document.readyState === 'loading') {

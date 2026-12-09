@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jdg-pwa-shell-v2';
+const CACHE_NAME = 'jdg-pwa-shell-v5';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,11 @@ const SHELL_ASSETS = [
   './stats-engine.js',
   './app.js',
   './manifest.webmanifest',
-  './icons/jdg-logo.png'
+  './icons/jdg-logo.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
+  './icons/splash-logo.jpg'
 ];
 
 self.addEventListener('install', (event) => {

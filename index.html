@@ -9,11 +9,17 @@
   <meta name="apple-mobile-web-app-title" content="JDG Darts" />
   <title>JDG Dartgarage • Turnier & Stats</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="icons/jdg-logo.png" />
-  <link rel="apple-touch-icon" href="icons/jdg-logo.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- LADEBILDSCHIRM / SPLASH-SCREEN VOR SCHWARZEM HINTERGRUND -->
+  <div id="pwa-splash-screen" class="pwa-splash-screen" aria-label="App wird geladen">
+    <img src="icons/splash-logo.jpg" alt="JensmannsDartGarage" class="splash-logo-img" />
+    <div class="splash-loading-text">Lade Turnier &amp; Statistiken…</div>
+  </div>
+
   <div id="app-shell">
     <!-- LOGIN-SCREEN -->
     <div id="login-view" class="login-screen" style="display: none;">
@@ -47,6 +53,7 @@
       <header id="pwa-header" class="pwa-header">
         <div class="header-top-meta">
           <span class="user-pill" id="header-user-pill" title="Tippen zum Abmelden / Spieler wechseln">👤 <span id="header-user-name">—</span> · Wechseln</span>
+          <img src="icons/jdg-logo.png" alt="JDG Logo" class="header-brand-logo" />
           <span class="live-dot-badge" id="header-live-badge" style="display: none;">● LIVE</span>
         </div>
 
@@ -72,9 +79,37 @@
       <div class="alarm-card">
         <div class="alarm-badge" id="alarm-badge">🎯 DU BIST DRAN!</div>
         <h2 id="alarm-title">Scheibe 1</h2>
+        <div id="alarm-bulloff" class="bulloff-pill" style="display: none;"></div>
         <p id="alarm-subtitle">Gegner: —</p>
         <div class="alarm-meta" id="alarm-meta">Bitte direkt an die Dartscheibe gehen!</div>
         <button type="button" id="btn-close-alarm" class="btn-pwa-primary alarm-btn">✓ Verstanden</button>
+      </div>
+    </div>
+
+    <!-- GRAND CHAMPION SIEGES-POPUP (Turnierende + animiertes Foto + Sirene) -->
+    <div id="champion-alarm-modal" class="alarm-overlay" style="display: none;">
+      <div class="alarm-card champion-victory-card">
+        <div class="alarm-badge" style="background:rgba(246,173,85,0.28);color:#feebc8;">👑 TURNIER BEENDET • GRAND CHAMPION</div>
+        <h2 id="champion-alarm-name" style="color:#f6ad55;">—</h2>
+        <div class="champion-victory-photo-wrap" id="champion-victory-photo-wrap"></div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button type="button" id="btn-play-champion-siren" class="btn-pwa-outline" style="flex:1;">🔊 Sirene</button>
+          <button type="button" id="btn-close-champion-alarm" class="btn-pwa-primary" style="flex:2;">🏆 Weiter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PFEILE-DETAIL MODAL (eigene vs. Gegner-Pfeile pro Leg) -->
+    <div id="match-throws-modal" class="alarm-overlay" style="display: none;">
+      <div class="throws-modal-card">
+        <div class="throws-modal-header">
+          <div>
+            <h3 id="throws-modal-title" style="margin:0;font-size:1.05rem;">Match-Pfeile</h3>
+            <div id="throws-modal-sub" style="font-size:0.78rem;color:#94a3b8;margin-top:2px;"></div>
+          </div>
+          <button type="button" id="btn-close-throws-modal" class="btn-pwa-outline">✕</button>
+        </div>
+        <div id="throws-modal-body" class="throws-modal-body"></div>
       </div>
     </div>
   </div>
