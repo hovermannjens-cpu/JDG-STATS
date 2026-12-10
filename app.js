@@ -20,7 +20,6 @@
     { id: 'worst', title: 'Worst Stats' },
     { id: 'compare', title: 'Spielvergleich' },
     { id: 'gamedays', title: 'Spieltage' },
-    { id: 'champion', title: 'Aktueller Grand Champion' },
     { id: 'members', title: 'Mitglieder' }
   ];
 
@@ -43,6 +42,7 @@
     selectedSeasonId: null,
     selectedGamedayId: null,
     selectedMemberId: null,
+    membersFeedScrollTop: 0,
     statsChartGamedayFilter: 'all',
     statsMatchesGamedayFilter: 'all',
     comparePlayerIndex: 0,
@@ -268,6 +268,7 @@
       selectedSeasonId: appState.selectedSeasonId,
       selectedGamedayId: appState.selectedGamedayId,
       selectedMemberId: appState.selectedMemberId,
+      membersFeedScrollTop: appState.membersFeedScrollTop,
       comparePlayerIndex: appState.comparePlayerIndex,
       statsChartGamedayFilter: appState.statsChartGamedayFilter,
       statsMatchesGamedayFilter: appState.statsMatchesGamedayFilter,
@@ -311,6 +312,9 @@
       }
       if (saved.selectedMemberId != null) {
         appState.selectedMemberId = Number(saved.selectedMemberId);
+      }
+      if (typeof saved.membersFeedScrollTop === 'number' && Number.isFinite(saved.membersFeedScrollTop) && saved.membersFeedScrollTop >= 0) {
+        appState.membersFeedScrollTop = saved.membersFeedScrollTop;
       }
       if (typeof saved.comparePlayerIndex === 'number' && Number.isFinite(saved.comparePlayerIndex)) {
         appState.comparePlayerIndex = saved.comparePlayerIndex;
@@ -566,9 +570,7 @@
     const page = PAGES[appState.currentPageIndex] || PAGES[1];
     const header = document.getElementById('pwa-header');
     const content = document.getElementById('pwa-content');
-    const isChampPage = page.id === 'champion';
-    const isMembersCardsMode = page.id === 'members' && !appState.selectedMemberId;
-    const isFullscreenMode = isChampPage || isMembersCardsMode;
+    const isFullscreenMode = page.id === 'members' && !appState.selectedMemberId;
 
     header.classList.toggle('is-champion-overlay', isFullscreenMode);
     content.classList.toggle('is-fullscreen-champion', isFullscreenMode);
@@ -1454,52 +1456,25 @@
     `;
   };
 
-  const renderChampionFullscreenPage = () => {
+  const getCurrentGrandChampionInfo = () => {
     const allGds = getAllGamedays();
-    const latestGd = allGds.length > 0 ? allGds[allGds.length - 1] : null;
+    const playedGds = allGds.filter(g => !g.isEmptySlot);
+    const latestGd = playedGds.length > 0 ? playedGds[playedGds.length - 1] : (allGds[allGds.length - 1] || null);
+    if (!latestGd) {
+      return { champId: null, champName: '', gamedayLabel: '' };
+    }
     const allBrackets = getAllBrackets();
     const allMatches = getAllMatches();
-
-    let champName = 'Noch kein Champion';
-    let champId = null;
-    let dateText = '—';
-
-    if (latestGd) {
-      const gdMatches = allMatches.filter(m => Number(m.gamedayId) === Number(latestGd.id));
-      const standings = Engine.deriveGamedayStandings(latestGd, gdMatches, allBrackets[String(latestGd.id)], appState.playersById);
-      champId = Number(latestGd.championPlayerId || standings[0]?.playerId || 0) || null;
-      champName = latestGd.championName || standings[0]?.name || (champId ? appState.playersById.get(champId)?.name : null) || 'Unbekannt';
-      dateText = `${latestGd.name} • ${latestGd.date || ''}`;
+    const gdMatches = allMatches.filter(m => Number(m.gamedayId) === Number(latestGd.id));
+    const standings = Engine.deriveGamedayStandings(latestGd, gdMatches, allBrackets[String(latestGd.id)], appState.playersById);
+    let champId = Number(latestGd.championPlayerId || standings[0]?.playerId || 0) || null;
+    const champName = latestGd.championName || standings[0]?.name || (champId ? appState.playersById.get(champId)?.name : '') || '';
+    if (!champId && champName) {
+      const matched = appState.players.find(p => String(p.name || '').toLowerCase() === champName.toLowerCase());
+      if (matched) champId = Number(matched.id);
     }
-
-    const candidates = getPhotoCandidates(champId, champName);
-    const initialSrc = candidates[0] || '';
-
-    return `
-      <div class="champion-fullscreen">
-        ${initialSrc ? `
-          <img id="champion-photo-img"
-               class="champion-fullscreen-img"
-               src="${escapeHtml(initialSrc)}"
-               data-candidates='${escapeHtml(JSON.stringify(candidates))}'
-               data-cidx="0"
-               alt="Grand Champion ${escapeHtml(champName)}" />
-        ` : ''}
-        <div id="champion-photo-fallback" class="champion-fullscreen-fallback" style="display: ${initialSrc ? 'none' : 'block'};">
-          <div style="font-size: 4.5rem; margin-bottom: 10px;">👑</div>
-          <div style="font-size: 1.6rem; font-weight: 900; color: #feebc8;">${escapeHtml(champName)}</div>
-          <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 8px;">
-            Foto noch nicht hochgeladen. Lege <code>photos/${champId || 'name'}.jpg</code> ins GitHub-Repo, dann erscheint es hier automatisch im Vollbild!
-          </p>
-        </div>
-
-        <div class="champion-fullscreen-caption">
-          <div style="font-size:0.74rem;text-transform:uppercase;color:#f6ad55;font-weight:800;">Aktueller JDG-Grand Champion</div>
-          <div class="champion-fullscreen-name">${escapeHtml(champName)}</div>
-          <div class="champion-fullscreen-sub">${escapeHtml(dateText)}</div>
-        </div>
-      </div>
-    `;
+    const gamedayLabel = [latestGd.name, latestGd.date].filter(Boolean).join(' • ');
+    return { champId, champName, gamedayLabel };
   };
 
   const renderMembersPage = () => {
@@ -1582,9 +1557,14 @@
       appState.selectedMemberId = null;
     }
 
-    const sortedPlayers = [...appState.players].sort((a, b) =>
-      String(a.name || '').localeCompare(String(b.name || ''), 'de', { sensitivity: 'base' })
-    );
+    const champInfo = getCurrentGrandChampionInfo();
+    const sortedPlayers = [...appState.players].sort((a, b) => {
+      const aChamp = champInfo.champId != null && Number(a.id) === Number(champInfo.champId);
+      const bChamp = champInfo.champId != null && Number(b.id) === Number(champInfo.champId);
+      if (aChamp && !bChamp) return -1;
+      if (!aChamp && bChamp) return 1;
+      return String(a.name || '').localeCompare(String(b.name || ''), 'de', { sensitivity: 'base' });
+    });
 
     if (sortedPlayers.length === 0) {
       return `
@@ -1600,10 +1580,14 @@
     return `
       <div class="members-fullscreen-feed" id="members-fullscreen-feed">
         ${sortedPlayers.map((p, idx) => {
+          const isCurrentChamp = champInfo.champId != null && Number(p.id) === Number(champInfo.champId);
           const candidates = getPhotoCandidates(p.id, p.name);
           const initialSrc = candidates[0] || '';
           return `
-            <button type="button" class="member-card-slide" data-member-id="${p.id}" aria-label="Spielerkarte ${escapeHtml(p.name)} öffnen">
+            <button type="button" class="member-card-slide ${isCurrentChamp ? 'is-current-champion' : ''}" data-member-id="${p.id}" aria-label="Spielerkarte ${escapeHtml(p.name)} öffnen">
+              ${isCurrentChamp ? `
+                <div class="member-champ-badge">👑 AKTUELLER GRAND CHAMPION${champInfo.gamedayLabel ? ` · ${escapeHtml(champInfo.gamedayLabel)}` : ''}</div>
+              ` : ''}
               ${initialSrc ? `
                 <img class="member-card-img"
                      src="${escapeHtml(initialSrc)}"
@@ -1614,12 +1598,12 @@
                      alt="Spielerkarte ${escapeHtml(p.name)}" />
               ` : ''}
               <div id="member-card-fb-${p.id}" class="member-card-fallback" style="display: ${initialSrc ? 'none' : 'flex'};">
-                <div style="font-size: 4rem; margin-bottom: 12px;">🎯</div>
+                <div style="font-size: 4rem; margin-bottom: 12px;">${isCurrentChamp ? '👑' : '🎯'}</div>
                 <div style="font-size: 1.8rem; font-weight: 900; color: #feebc8;">${escapeHtml(p.name)}</div>
                 <div style="font-size: 0.88rem; color: #94a3b8; margin-top: 8px;">Noch keine Spielerkarte hinterlegt</div>
               </div>
               <div class="member-card-hint">
-                <span>${idx + 1} / ${sortedPlayers.length} · <strong>${escapeHtml(p.name)}</strong></span>
+                <span>${idx + 1} / ${sortedPlayers.length} · <strong>${isCurrentChamp ? '👑 ' : ''}${escapeHtml(p.name)}</strong></span>
                 <span style="color:#81e6d9;">📊 Antippen für Stats ${idx < sortedPlayers.length - 1 ? '· ⬇ Weiter' : ''}</span>
               </div>
             </button>
@@ -1639,15 +1623,36 @@
     else if (page.id === 'worst') content.innerHTML = renderRecordsPage('worst');
     else if (page.id === 'compare') content.innerHTML = renderComparePage();
     else if (page.id === 'gamedays') content.innerHTML = renderGamedaysPage();
-    else if (page.id === 'champion') content.innerHTML = renderChampionFullscreenPage();
     else if (page.id === 'members') content.innerHTML = renderMembersPage();
 
-    // Foto-Fallback-Kette für alle Spielerkarten & Vollbild-Fotos
+    // Foto-Fallback-Kette für alle Spielerkarten & Thumbnails
     content.querySelectorAll('img[data-candidates]').forEach((imgEl) => {
       const fbId = imgEl.getAttribute('data-fallback-id');
-      const fbEl = fbId ? document.getElementById(fbId) : (imgEl.id === 'champion-photo-img' ? document.getElementById('champion-photo-fallback') : imgEl.nextElementSibling);
+      const fbEl = fbId ? document.getElementById(fbId) : imgEl.nextElementSibling;
       attachPhotoFallbackChain(imgEl, fbEl);
     });
+
+    // Gespeicherte Scroll-Position im Mitglieder-Kartenfeed wiederherstellen & live mittracken
+    if (page.id === 'members' && !appState.selectedMemberId) {
+      const feed = document.getElementById('members-fullscreen-feed');
+      if (feed) {
+        const savedTop = Number(appState.membersFeedScrollTop) || 0;
+        let isRestoringScroll = savedTop > 0;
+        if (savedTop > 0) {
+          feed.style.scrollSnapType = 'none';
+          feed.scrollTop = savedTop;
+          requestAnimationFrame(() => {
+            feed.scrollTop = savedTop;
+            feed.style.scrollSnapType = '';
+            isRestoringScroll = false;
+          });
+        }
+        feed.addEventListener('scroll', () => {
+          if (isRestoringScroll || !feed.isConnected || appState.selectedMemberId != null) return;
+          appState.membersFeedScrollTop = feed.scrollTop;
+        }, { passive: true });
+      }
+    }
 
     persistViewState();
   };
@@ -1906,6 +1911,7 @@
       appState.currentPageIndex = 1;
       appState.selectedGamedayId = null;
       appState.selectedMemberId = null;
+      appState.membersFeedScrollTop = 0;
       appState.hasAppliedInitialLiveRoute = false;
       try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (_) {}
       try { sessionStorage.removeItem(VIEW_STATE_STORAGE_KEY); } catch (_) {}
@@ -1925,6 +1931,7 @@
         appState.currentPageIndex = idx;
         appState.selectedGamedayId = null;
         appState.selectedMemberId = null;
+        appState.membersFeedScrollTop = 0;
         renderHeaderAndBanner();
         renderCurrentPage();
       }
@@ -1933,6 +1940,7 @@
     const navigateBy = (delta) => {
       appState.selectedGamedayId = null;
       appState.selectedMemberId = null;
+      appState.membersFeedScrollTop = 0;
       appState.currentPageIndex = (appState.currentPageIndex + delta + PAGES.length) % PAGES.length;
       renderHeaderAndBanner();
       renderCurrentPage();
@@ -1947,6 +1955,7 @@
       if (!dot) return;
       appState.selectedGamedayId = null;
       appState.selectedMemberId = null;
+      appState.membersFeedScrollTop = 0;
       appState.currentPageIndex = Number(dot.getAttribute('data-pidx')) || 0;
       renderHeaderAndBanner();
       renderCurrentPage();
@@ -1955,6 +1964,7 @@
     document.getElementById('sticky-live-banner').addEventListener('click', () => {
       appState.selectedGamedayId = null;
       appState.selectedMemberId = null;
+      appState.membersFeedScrollTop = 0;
       appState.currentPageIndex = 0;
       renderHeaderAndBanner();
       renderCurrentPage();
@@ -2035,6 +2045,10 @@
 
       const memberSlide = e.target.closest('[data-member-id]');
       if (memberSlide) {
+        const feed = document.getElementById('members-fullscreen-feed');
+        if (feed) {
+          appState.membersFeedScrollTop = feed.scrollTop;
+        }
         appState.selectedMemberId = Number(memberSlide.getAttribute('data-member-id'));
         renderHeaderAndBanner();
         renderCurrentPage();
@@ -2046,7 +2060,6 @@
         appState.selectedMemberId = null;
         renderHeaderAndBanner();
         renderCurrentPage();
-        window.scrollTo({ top: 0, behavior: 'instant' });
       }
     });
 
