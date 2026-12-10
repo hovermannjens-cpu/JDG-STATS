@@ -996,3 +996,98 @@ html, body {
   font-size: 0.76rem;
   border-left: 3px solid transparent;
 }
+
+/* Vollbild Mitglieder-Karten Feed (vertikales Scroll-Snap) */
+.members-fullscreen-feed {
+  width: 100vw;
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  background: #0b0e14;
+}
+
+.member-card-slide {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 12px 58px 12px;
+  margin: 0;
+  border: none;
+  background: radial-gradient(circle at center, #182030 0%, #0b0e14 82%);
+  color: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.member-card-img {
+  width: 100%;
+  height: 100%;
+  max-width: 540px;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  border-radius: 14px;
+  filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.7));
+}
+
+.member-card-fallback {
+  width: min(88vw, 380px);
+  height: min(68dvh, 520px);
+  border-radius: 18px;
+  border: 2px solid rgba(246, 173, 85, 0.45);
+  background: linear-gradient(160deg, #1a2232 0%, #0e131c 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.member-card-hint {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(16, 20, 28, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.78rem;
+  color: #e2e8f0;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.member-thumb-img {
+  width: 60px;
+  height: 82px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(246, 173, 85, 0.45);
+  flex-shrink: 0;
+}
+
+.member-thumb-fallback {
+  width: 60px;
+  height: 82px;
+  border-radius: 8px;
+  border: 1px solid rgba(246, 173, 85, 0.35);
+  background: #1a2232;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
