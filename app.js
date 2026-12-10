@@ -260,27 +260,55 @@
     restoreViewState();
   };
 
-  const persistViewState = () => {
-    if (!appState.loggedPlayer) return;
+  const buildViewSnapshot = (extra = {}) => {
     const page = PAGES[appState.currentPageIndex] || PAGES[1];
-    const payload = {
+    const currentFeed = document.getElementById('members-fullscreen-feed');
+    const liveFeedTop = (page.id === 'members' && !appState.selectedMemberId && currentFeed)
+      ? currentFeed.scrollTop
+      : appState.membersFeedScrollTop;
+    return {
       pageId: page.id,
       selectedSeasonId: appState.selectedSeasonId,
       selectedGamedayId: appState.selectedGamedayId,
       selectedMemberId: appState.selectedMemberId,
-      membersFeedScrollTop: appState.membersFeedScrollTop,
+      membersFeedScrollTop: Number(liveFeedTop) || 0,
       comparePlayerIndex: appState.comparePlayerIndex,
       statsChartGamedayFilter: appState.statsChartGamedayFilter,
       statsMatchesGamedayFilter: appState.statsMatchesGamedayFilter,
-      liveStatsSortBy: appState.liveStatsSortBy
+      liveStatsSortBy: appState.liveStatsSortBy,
+      windowScrollY: (typeof extra.windowScrollY === 'number')
+        ? extra.windowScrollY
+        : (typeof window !== 'undefined' ? (window.scrollY || 0) : 0)
     };
+  };
+
+  const syncCurrentHistoryScroll = () => {
+    if (!appState.loggedPlayer) return;
+    try {
+      if (typeof history === 'undefined' || typeof history.replaceState !== 'function') return;
+      const snap = buildViewSnapshot();
+      const targetHash = `#${snap.pageId}`;
+      const prevMeta = (history.state && typeof history.state === 'object') ? history.state : {};
+      history.replaceState({ ...prevMeta, jdgState: snap }, '', window.location.hash || targetHash);
+    } catch (_) {}
+  };
+
+  const persistViewState = (historyMode = 'replace', historyMeta = null) => {
+    if (!appState.loggedPlayer) return;
+    const payload = buildViewSnapshot();
     try {
       sessionStorage.setItem(VIEW_STATE_STORAGE_KEY, JSON.stringify(payload));
     } catch (_) {}
+    if (historyMode === 'none') return;
     try {
-      const targetHash = `#${page.id}`;
-      if (window.location.hash !== targetHash && typeof history !== 'undefined' && typeof history.replaceState === 'function') {
-        history.replaceState(null, '', targetHash);
+      if (typeof history === 'undefined') return;
+      const targetHash = `#${payload.pageId}`;
+      const existingMeta = (historyMode === 'replace' && history.state && typeof history.state === 'object') ? history.state : {};
+      const stateObj = { ...existingMeta, ...(historyMeta || {}), jdgState: payload };
+      if (historyMode === 'push' && typeof history.pushState === 'function') {
+        history.pushState(stateObj, '', targetHash);
+      } else if (typeof history.replaceState === 'function') {
+        history.replaceState(stateObj, '', targetHash);
       }
     } catch (_) {}
   };
@@ -1583,29 +1611,37 @@
           const isCurrentChamp = champInfo.champId != null && Number(p.id) === Number(champInfo.champId);
           const candidates = getPhotoCandidates(p.id, p.name);
           const initialSrc = candidates[0] || '';
+          const mediaHtml = `
+            ${initialSrc ? `
+              <img class="member-card-img"
+                   src="${escapeHtml(initialSrc)}"
+                   data-candidates='${escapeHtml(JSON.stringify(candidates))}'
+                   data-cidx="0"
+                   data-fallback-id="member-card-fb-${p.id}"
+                   loading="lazy"
+                   alt="Spielerkarte ${escapeHtml(p.name)}" />
+            ` : ''}
+            <div id="member-card-fb-${p.id}" class="member-card-fallback" style="display: ${initialSrc ? 'none' : 'flex'};">
+              <div style="font-size: 4rem; margin-bottom: 12px;">${isCurrentChamp ? '👑' : '🎯'}</div>
+              <div style="font-size: 1.8rem; font-weight: 900; color: #feebc8;">${escapeHtml(p.name)}</div>
+              <div style="font-size: 0.88rem; color: #94a3b8; margin-top: 8px;">Noch keine Spielerkarte hinterlegt</div>
+            </div>
+          `;
           return `
             <button type="button" class="member-card-slide ${isCurrentChamp ? 'is-current-champion' : ''}" data-member-id="${p.id}" aria-label="Spielerkarte ${escapeHtml(p.name)} öffnen">
+              ${isCurrentChamp ? `<div class="champ-shimmer-frame">${mediaHtml}</div>` : mediaHtml}
               ${isCurrentChamp ? `
-                <div class="member-champ-badge">👑 AKTUELLER GRAND CHAMPION${champInfo.gamedayLabel ? ` · ${escapeHtml(champInfo.gamedayLabel)}` : ''}</div>
-              ` : ''}
-              ${initialSrc ? `
-                <img class="member-card-img"
-                     src="${escapeHtml(initialSrc)}"
-                     data-candidates='${escapeHtml(JSON.stringify(candidates))}'
-                     data-cidx="0"
-                     data-fallback-id="member-card-fb-${p.id}"
-                     loading="lazy"
-                     alt="Spielerkarte ${escapeHtml(p.name)}" />
-              ` : ''}
-              <div id="member-card-fb-${p.id}" class="member-card-fallback" style="display: ${initialSrc ? 'none' : 'flex'};">
-                <div style="font-size: 4rem; margin-bottom: 12px;">${isCurrentChamp ? '👑' : '🎯'}</div>
-                <div style="font-size: 1.8rem; font-weight: 900; color: #feebc8;">${escapeHtml(p.name)}</div>
-                <div style="font-size: 0.88rem; color: #94a3b8; margin-top: 8px;">Noch keine Spielerkarte hinterlegt</div>
-              </div>
-              <div class="member-card-hint">
-                <span>${idx + 1} / ${sortedPlayers.length} · <strong>${isCurrentChamp ? '👑 ' : ''}${escapeHtml(p.name)}</strong></span>
-                <span style="color:#81e6d9;">📊 Antippen für Stats ${idx < sortedPlayers.length - 1 ? '· ⬇ Weiter' : ''}</span>
-              </div>
+                <div class="member-champ-bottom-banner">
+                  <div class="member-champ-banner-title">👑 AKTUELLER GRAND CHAMPION</div>
+                  <div class="member-champ-banner-sub"><strong>${escapeHtml(p.name)}</strong>${champInfo.gamedayLabel ? ` · ${escapeHtml(champInfo.gamedayLabel)}` : ''}</div>
+                  <div class="member-champ-banner-hint">1 / ${sortedPlayers.length} · 📊 Antippen für Stats ${idx < sortedPlayers.length - 1 ? '· ⬇ Weiter wischen' : ''}</div>
+                </div>
+              ` : `
+                <div class="member-card-hint">
+                  <span>${idx + 1} / ${sortedPlayers.length} · <strong>${escapeHtml(p.name)}</strong></span>
+                  <span style="color:#81e6d9;">📊 Antippen für Stats ${idx < sortedPlayers.length - 1 ? '· ⬇ Weiter' : ''}</span>
+                </div>
+              `}
             </button>
           `;
         }).join('')}
@@ -1613,7 +1649,7 @@
     `;
   };
 
-  const renderCurrentPage = () => {
+  const renderCurrentPage = (opts = {}) => {
     const content = document.getElementById('pwa-content');
     const page = PAGES[appState.currentPageIndex] || PAGES[1];
 
@@ -1654,7 +1690,17 @@
       }
     }
 
-    persistViewState();
+    persistViewState(opts.historyMode || 'replace', opts.historyMeta || null);
+  };
+
+  const pushThrowsModalHistory = () => {
+    try {
+      if (typeof history === 'undefined' || typeof history.pushState !== 'function') return;
+      if (history.state && history.state.jdgModal === 'throws') return;
+      syncCurrentHistoryScroll();
+      const snap = buildViewSnapshot();
+      history.pushState({ jdgState: snap, jdgModal: 'throws' }, '', window.location.hash || `#${snap.pageId}`);
+    } catch (_) {}
   };
 
   // ==========================================================================
@@ -1756,6 +1802,7 @@
       }).join('');
     }
 
+    pushThrowsModalHistory();
     modal.style.display = 'flex';
   };
 
@@ -1875,6 +1922,7 @@
       `;
     }
 
+    pushThrowsModalHistory();
     modal.style.display = 'flex';
   };
 
@@ -1923,8 +1971,68 @@
       renderLoginScreen();
     });
 
+    const applyHistorySnapshot = (st) => {
+      if (!st || typeof st !== 'object') return false;
+      const idx = PAGES.findIndex(p => p.id === st.pageId);
+      if (idx >= 0) appState.currentPageIndex = idx;
+      if (st.selectedSeasonId != null && appState.seasons.some(s => Number(s.id) === Number(st.selectedSeasonId))) {
+        appState.selectedSeasonId = Number(st.selectedSeasonId);
+      }
+      appState.selectedGamedayId = st.selectedGamedayId != null ? Number(st.selectedGamedayId) : null;
+      appState.selectedMemberId = st.selectedMemberId != null ? Number(st.selectedMemberId) : null;
+      appState.membersFeedScrollTop = Number(st.membersFeedScrollTop) || 0;
+      if (typeof st.comparePlayerIndex === 'number' && Number.isFinite(st.comparePlayerIndex)) {
+        appState.comparePlayerIndex = st.comparePlayerIndex;
+      }
+      if (typeof st.statsChartGamedayFilter === 'string' && st.statsChartGamedayFilter) {
+        appState.statsChartGamedayFilter = st.statsChartGamedayFilter;
+      }
+      if (typeof st.statsMatchesGamedayFilter === 'string' && st.statsMatchesGamedayFilter) {
+        appState.statsMatchesGamedayFilter = st.statsMatchesGamedayFilter;
+      }
+      if (st.liveStatsSortBy === 'average' || st.liveStatsSortBy === 'checkoutPercent') {
+        appState.liveStatsSortBy = st.liveStatsSortBy;
+      }
+
+      renderHeaderAndBanner();
+      renderCurrentPage({ historyMode: 'none' });
+
+      const activePage = PAGES[appState.currentPageIndex] || PAGES[1];
+      const isMembersFeed = activePage.id === 'members' && appState.selectedMemberId == null;
+      if (!isMembersFeed && typeof st.windowScrollY === 'number') {
+        const targetY = Math.max(0, Number(st.windowScrollY) || 0);
+        window.scrollTo({ top: targetY, behavior: 'instant' });
+        requestAnimationFrame(() => window.scrollTo({ top: targetY, behavior: 'instant' }));
+      }
+      return true;
+    };
+
+    window.addEventListener('popstate', (e) => {
+      ['live-alarm-modal', 'champion-alarm-modal', 'match-throws-modal'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      if (!appState.loggedPlayer) return;
+
+      if (e.state && e.state.jdgState) {
+        applyHistorySnapshot(e.state.jdgState);
+        return;
+      }
+
+      const hashId = String(window.location.hash || '').replace(/^#/, '').trim();
+      const idx = PAGES.findIndex(p => p.id === hashId);
+      if (idx >= 0) {
+        appState.currentPageIndex = idx;
+        appState.selectedGamedayId = null;
+        appState.selectedMemberId = null;
+        renderHeaderAndBanner();
+        renderCurrentPage({ historyMode: 'none' });
+      }
+    });
+
     window.addEventListener('hashchange', () => {
       if (!appState.loggedPlayer) return;
+      if (typeof history !== 'undefined' && history.state && history.state.jdgState) return;
       const hashId = String(window.location.hash || '').replace(/^#/, '').trim();
       const idx = PAGES.findIndex(p => p.id === hashId);
       if (idx >= 0 && idx !== appState.currentPageIndex) {
@@ -1933,41 +2041,107 @@
         appState.selectedMemberId = null;
         appState.membersFeedScrollTop = 0;
         renderHeaderAndBanner();
-        renderCurrentPage();
+        renderCurrentPage({ historyMode: 'none' });
       }
     });
 
-    const navigateBy = (delta) => {
-      appState.selectedGamedayId = null;
-      appState.selectedMemberId = null;
-      appState.membersFeedScrollTop = 0;
-      appState.currentPageIndex = (appState.currentPageIndex + delta + PAGES.length) % PAGES.length;
+    const navigateToWithHistory = (mutateFn, historyMeta = null) => {
+      syncCurrentHistoryScroll();
+      mutateFn();
       renderHeaderAndBanner();
-      renderCurrentPage();
+      renderCurrentPage({ historyMode: 'push', historyMeta });
       window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+
+    const navigateBy = (delta) => {
+      navigateToWithHistory(() => {
+        appState.selectedGamedayId = null;
+        appState.selectedMemberId = null;
+        appState.membersFeedScrollTop = 0;
+        appState.currentPageIndex = (appState.currentPageIndex + delta + PAGES.length) % PAGES.length;
+      });
     };
 
     document.getElementById('btn-nav-prev').addEventListener('click', () => navigateBy(-1));
     document.getElementById('btn-nav-next').addEventListener('click', () => navigateBy(1));
 
+    // Horizontales Wischen (Links/Rechts-Swipe) zum Blättern durch die Hauptseiten
+    let swipeStart = null;
+    const mainAppEl = document.getElementById('main-app');
+    if (mainAppEl) {
+      mainAppEl.addEventListener('touchstart', (e) => {
+        if (!appState.loggedPlayer || !e.touches || e.touches.length !== 1) {
+          swipeStart = null;
+          return;
+        }
+        const hasOpenModal = ['live-alarm-modal', 'champion-alarm-modal', 'match-throws-modal'].some((id) => {
+          const el = document.getElementById(id);
+          return el && el.style.display !== 'none';
+        });
+        if (hasOpenModal) {
+          swipeStart = null;
+          return;
+        }
+        if (e.target.closest('select, input, textarea')) {
+          swipeStart = null;
+          return;
+        }
+        const hScrollEl = e.target.closest('.table-scroll, .avg-chart-scroll, .pwa-bracket-rounds');
+        if (hScrollEl && hScrollEl.scrollWidth > hScrollEl.clientWidth + 4) {
+          swipeStart = null;
+          return;
+        }
+        const t = e.touches[0];
+        swipeStart = { x: t.clientX, y: t.clientY, time: Date.now() };
+      }, { passive: true });
+
+      mainAppEl.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 1) swipeStart = null;
+      }, { passive: true });
+
+      mainAppEl.addEventListener('touchcancel', () => {
+        swipeStart = null;
+      }, { passive: true });
+
+      mainAppEl.addEventListener('touchend', (e) => {
+        if (!swipeStart || !appState.loggedPlayer || !e.changedTouches || e.changedTouches.length !== 1) {
+          swipeStart = null;
+          return;
+        }
+        const t = e.changedTouches[0];
+        const dx = t.clientX - swipeStart.x;
+        const dy = t.clientY - swipeStart.y;
+        const dt = Date.now() - swipeStart.time;
+        swipeStart = null;
+
+        if (dt <= 750 && Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          navigateBy(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+
     document.getElementById('header-dots').addEventListener('click', (e) => {
       const dot = e.target.closest('[data-pidx]');
       if (!dot) return;
-      appState.selectedGamedayId = null;
-      appState.selectedMemberId = null;
-      appState.membersFeedScrollTop = 0;
-      appState.currentPageIndex = Number(dot.getAttribute('data-pidx')) || 0;
-      renderHeaderAndBanner();
-      renderCurrentPage();
+      const targetIdx = Number(dot.getAttribute('data-pidx')) || 0;
+      if (targetIdx === appState.currentPageIndex && appState.selectedGamedayId == null && appState.selectedMemberId == null) {
+        return;
+      }
+      navigateToWithHistory(() => {
+        appState.selectedGamedayId = null;
+        appState.selectedMemberId = null;
+        appState.membersFeedScrollTop = 0;
+        appState.currentPageIndex = targetIdx;
+      });
     });
 
     document.getElementById('sticky-live-banner').addEventListener('click', () => {
-      appState.selectedGamedayId = null;
-      appState.selectedMemberId = null;
-      appState.membersFeedScrollTop = 0;
-      appState.currentPageIndex = 0;
-      renderHeaderAndBanner();
-      renderCurrentPage();
+      navigateToWithHistory(() => {
+        appState.selectedGamedayId = null;
+        appState.selectedMemberId = null;
+        appState.membersFeedScrollTop = 0;
+        appState.currentPageIndex = 0;
+      });
     });
 
     document.getElementById('btn-close-alarm').addEventListener('click', () => {
@@ -1988,12 +2162,17 @@
 
     const throwsModal = document.getElementById('match-throws-modal');
     const btnCloseThrows = document.getElementById('btn-close-throws-modal');
+    const closeThrowsModalClean = () => {
+      if (typeof history !== 'undefined' && history.state && history.state.jdgModal === 'throws') {
+        history.back();
+        return;
+      }
+      if (throwsModal) throwsModal.style.display = 'none';
+    };
     if (btnCloseThrows && throwsModal) {
-      btnCloseThrows.addEventListener('click', () => {
-        throwsModal.style.display = 'none';
-      });
+      btnCloseThrows.addEventListener('click', closeThrowsModalClean);
       throwsModal.addEventListener('click', (e) => {
-        if (e.target === throwsModal) throwsModal.style.display = 'none';
+        if (e.target === throwsModal) closeThrowsModalClean();
       });
     }
 
@@ -2031,35 +2210,41 @@
 
       const gdTile = e.target.closest('[data-gameday-id]');
       if (gdTile) {
-        appState.selectedGamedayId = Number(gdTile.getAttribute('data-gameday-id'));
-        renderCurrentPage();
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        const gdId = Number(gdTile.getAttribute('data-gameday-id'));
+        navigateToWithHistory(() => {
+          appState.selectedGamedayId = gdId;
+        }, { jdgBackTarget: 'gamedays_grid' });
         return;
       }
 
       if (e.target.closest('#btn-back-to-gamedays')) {
-        appState.selectedGamedayId = null;
-        renderCurrentPage();
+        if (typeof history !== 'undefined' && history.state?.jdgBackTarget === 'gamedays_grid') {
+          history.back();
+          return;
+        }
+        navigateToWithHistory(() => {
+          appState.selectedGamedayId = null;
+        });
         return;
       }
 
       const memberSlide = e.target.closest('[data-member-id]');
       if (memberSlide) {
-        const feed = document.getElementById('members-fullscreen-feed');
-        if (feed) {
-          appState.membersFeedScrollTop = feed.scrollTop;
-        }
-        appState.selectedMemberId = Number(memberSlide.getAttribute('data-member-id'));
-        renderHeaderAndBanner();
-        renderCurrentPage();
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        const memberId = Number(memberSlide.getAttribute('data-member-id'));
+        navigateToWithHistory(() => {
+          appState.selectedMemberId = memberId;
+        }, { jdgBackTarget: 'members_feed' });
         return;
       }
 
       if (e.target.closest('#btn-back-to-members')) {
-        appState.selectedMemberId = null;
-        renderHeaderAndBanner();
-        renderCurrentPage();
+        if (typeof history !== 'undefined' && history.state?.jdgBackTarget === 'members_feed') {
+          history.back();
+          return;
+        }
+        navigateToWithHistory(() => {
+          appState.selectedMemberId = null;
+        });
       }
     });
 

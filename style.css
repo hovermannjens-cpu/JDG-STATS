@@ -1027,33 +1027,101 @@ html, body {
 }
 
 .member-card-slide.is-current-champion {
-  padding-top: 126px;
-  background: radial-gradient(circle at center, #2b2113 0%, #0b0e14 84%);
+  padding: 88px 12px 94px 12px;
+  background: radial-gradient(circle at center, #33240f 0%, #0b0e14 82%);
 }
 
-.member-card-slide.is-current-champion .member-card-img {
-  border: 2px solid rgba(246, 173, 85, 0.72);
-  filter: drop-shadow(0 12px 34px rgba(246, 173, 85, 0.32));
+@keyframes champGoldBorder {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
-.member-champ-badge {
+@keyframes champGoldGlow {
+  0% { box-shadow: 0 0 18px rgba(246, 173, 85, 0.45), 0 0 38px rgba(250, 204, 21, 0.25); }
+  100% { box-shadow: 0 0 28px rgba(253, 224, 71, 0.85), 0 0 60px rgba(245, 158, 11, 0.48); }
+}
+
+@keyframes champLightSweep {
+  0% { transform: translateX(-160%) rotate(22deg); opacity: 0; }
+  20% { opacity: 0.72; }
+  50% { transform: translateX(160%) rotate(22deg); opacity: 0.72; }
+  55%, 100% { transform: translateX(160%) rotate(22deg); opacity: 0; }
+}
+
+.champ-shimmer-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border-radius: 19px;
+  background: linear-gradient(125deg, #854d0e, #fde047, #ffffff, #f59e0b, #fef08a, #92400e);
+  background-size: 300% 300%;
+  animation: champGoldBorder 3.2s linear infinite, champGoldGlow 2.1s ease-in-out infinite alternate;
+  overflow: hidden;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.champ-shimmer-frame::after {
+  content: '';
   position: absolute;
-  top: 90px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 5;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: rgba(246, 173, 85, 0.24);
-  border: 1px solid rgba(246, 173, 85, 0.72);
-  color: #feebc8;
+  top: -35%;
+  left: 0;
+  width: 45%;
+  height: 170%;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,252,220,0.65) 50%, rgba(255,255,255,0) 100%);
+  pointer-events: none;
+  animation: champLightSweep 3.4s ease-in-out infinite;
+}
+
+.champ-shimmer-frame .member-card-img {
+  width: auto;
+  height: auto;
+  max-width: min(calc(100vw - 38px), 460px);
+  max-height: calc(100dvh - 196px);
+  object-fit: contain;
+  border-radius: 14px;
+  filter: none;
+}
+
+.member-champ-bottom-banner {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 6;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(44, 30, 12, 0.94) 0%, rgba(20, 24, 33, 0.94) 100%);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(253, 224, 71, 0.78);
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.28);
+  text-align: center;
+}
+
+.member-champ-banner-title {
   font-size: 0.72rem;
   font-weight: 900;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  max-width: calc(100vw - 24px);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  letter-spacing: 0.06em;
+  color: #fde047;
+  text-transform: uppercase;
+}
+
+.member-champ-banner-sub {
+  font-size: 0.88rem;
+  color: #fef3c7;
+  margin-top: 2px;
+}
+
+.member-champ-banner-hint {
+  font-size: 0.7rem;
+  color: #81e6d9;
+  margin-top: 3px;
+  font-weight: 700;
 }
 
 .member-card-img {
