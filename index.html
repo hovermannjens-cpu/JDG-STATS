@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=8" />
   <link rel="icon" type="image/png" href="icons/app-icon-192.png?v=8" />
   <link rel="apple-touch-icon" href="icons/app-icon-180.png?v=8" />
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
   <!-- LADEBILDSCHIRM / SPLASH-SCREEN VOR SCHWARZEM HINTERGRUND (nur beim App-Start) -->
@@ -97,6 +97,23 @@
       </div>
     </div>
 
+    <!-- MITGLIEDER-SUCHE MODAL (alphabetische Liste zum direkten Anspringen einer Spielerkarte) -->
+    <div id="members-search-modal" class="alarm-overlay" style="display: none;">
+      <div class="throws-modal-card">
+        <div class="throws-modal-header">
+          <div>
+            <h3 style="margin:0;font-size:1.05rem;">🔍 Mitglied suchen</h3>
+            <div style="font-size:0.78rem;color:#94a3b8;margin-top:2px;">Alphabetische Liste — antippen zum direkten Sprung auf die Karte</div>
+          </div>
+          <button type="button" id="btn-close-members-search" class="btn-pwa-outline">✕</button>
+        </div>
+        <div style="padding:10px 14px 4px 14px;">
+          <input type="search" id="members-search-input" class="pwa-input" placeholder="Spielername eingeben..." autocomplete="off" />
+        </div>
+        <div id="members-search-list" class="members-search-list"></div>
+      </div>
+    </div>
+
     <!-- PFEILE-DETAIL MODAL (eigene vs. Gegner-Pfeile pro Leg) -->
     <div id="match-throws-modal" class="alarm-overlay" style="display: none;">
       <div class="throws-modal-card">
@@ -113,6 +130,6 @@
   </div>
 
   <script src="stats-engine.js?v=12"></script>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

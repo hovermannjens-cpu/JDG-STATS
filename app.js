@@ -1606,47 +1606,85 @@
     }
 
     return `
-      <div class="members-fullscreen-feed" id="members-fullscreen-feed">
-        ${sortedPlayers.map((p, idx) => {
-          const isCurrentChamp = champInfo.champId != null && Number(p.id) === Number(champInfo.champId);
-          const candidates = getPhotoCandidates(p.id, p.name);
-          const initialSrc = candidates[0] || '';
-          const mediaHtml = `
-            ${initialSrc ? `
-              <img class="member-card-img"
-                   src="${escapeHtml(initialSrc)}"
-                   data-candidates='${escapeHtml(JSON.stringify(candidates))}'
-                   data-cidx="0"
-                   data-fallback-id="member-card-fb-${p.id}"
-                   loading="lazy"
-                   alt="Spielerkarte ${escapeHtml(p.name)}" />
-            ` : ''}
-            <div id="member-card-fb-${p.id}" class="member-card-fallback" style="display: ${initialSrc ? 'none' : 'flex'};">
-              <div style="font-size: 4rem; margin-bottom: 12px;">${isCurrentChamp ? '👑' : '🎯'}</div>
-              <div style="font-size: 1.8rem; font-weight: 900; color: #feebc8;">${escapeHtml(p.name)}</div>
-              <div style="font-size: 0.88rem; color: #94a3b8; margin-top: 8px;">Noch keine Spielerkarte hinterlegt</div>
-            </div>
-          `;
-          return `
-            <button type="button" class="member-card-slide ${isCurrentChamp ? 'is-current-champion' : ''}" data-member-id="${p.id}" aria-label="Spielerkarte ${escapeHtml(p.name)} öffnen">
-              ${isCurrentChamp ? `<div class="champ-shimmer-frame">${mediaHtml}</div>` : mediaHtml}
-              ${isCurrentChamp ? `
-                <div class="member-champ-bottom-banner">
-                  <div class="member-champ-banner-title">👑 AKTUELLER GRAND CHAMPION</div>
-                  <div class="member-champ-banner-sub"><strong>${escapeHtml(p.name)}</strong>${champInfo.gamedayLabel ? ` · ${escapeHtml(champInfo.gamedayLabel)}` : ''}</div>
-                  <div class="member-champ-banner-hint">1 / ${sortedPlayers.length} · 📊 Antippen für Stats ${idx < sortedPlayers.length - 1 ? '· ⬇ Weiter wischen' : ''}</div>
-                </div>
-              ` : `
-                <div class="member-card-hint">
-                  <span>${idx + 1} / ${sortedPlayers.length} · <strong>${escapeHtml(p.name)}</strong></span>
-                  <span style="color:#81e6d9;">📊 Antippen für Stats ${idx < sortedPlayers.length - 1 ? '· ⬇ Weiter' : ''}</span>
-                </div>
-              `}
-            </button>
-          `;
-        }).join('')}
+      <div class="members-feed-stage">
+        <button type="button" id="btn-members-search" class="members-search-fab" aria-label="Mitglied suchen">🔍 Suchen</button>
+        <div class="members-fullscreen-feed" id="members-fullscreen-feed">
+          ${sortedPlayers.map((p, idx) => {
+            const isCurrentChamp = champInfo.champId != null && Number(p.id) === Number(champInfo.champId);
+            const candidates = getPhotoCandidates(p.id, p.name);
+            const initialSrc = candidates[0] || '';
+            const mediaHtml = `
+              ${initialSrc ? `
+                <img class="member-card-img"
+                     src="${escapeHtml(initialSrc)}"
+                     data-candidates='${escapeHtml(JSON.stringify(candidates))}'
+                     data-cidx="0"
+                     data-fallback-id="member-card-fb-${p.id}"
+                     loading="lazy"
+                     alt="Spielerkarte ${escapeHtml(p.name)}" />
+              ` : ''}
+              <div id="member-card-fb-${p.id}" class="member-card-fallback" style="display: ${initialSrc ? 'none' : 'flex'};">
+                <div style="font-size: 4rem; margin-bottom: 12px;">${isCurrentChamp ? '👑' : '🎯'}</div>
+                <div style="font-size: 1.8rem; font-weight: 900; color: #feebc8;">${escapeHtml(p.name)}</div>
+                <div style="font-size: 0.88rem; color: #94a3b8; margin-top: 8px;">Noch keine Spielerkarte hinterlegt</div>
+              </div>
+            `;
+            return `
+              <button type="button" class="member-card-slide ${isCurrentChamp ? 'is-current-champion' : ''}" data-member-id="${p.id}" aria-label="Spielerkarte ${escapeHtml(p.name)} öffnen">
+                ${isCurrentChamp ? `<div class="champ-shimmer-frame">${mediaHtml}</div>` : mediaHtml}
+                ${isCurrentChamp ? `
+                  <div class="member-champ-bottom-banner">
+                    <div class="member-champ-banner-title">👑 AKTUELLER GRAND CHAMPION</div>
+                    <div class="member-champ-banner-sub"><strong>${escapeHtml(p.name)}</strong>${champInfo.gamedayLabel ? ` · ${escapeHtml(champInfo.gamedayLabel)}` : ''}</div>
+                    <div class="member-champ-banner-hint">1 / ${sortedPlayers.length} · 📊 Antippen für Stats ${idx < sortedPlayers.length - 1 ? '· ⬇ Weiter wischen' : ''}</div>
+                  </div>
+                ` : `
+                  <div class="member-card-hint">
+                    <span>${idx + 1} / ${sortedPlayers.length} · <strong>${escapeHtml(p.name)}</strong></span>
+                    <span style="color:#81e6d9;">📊 Antippen für Stats ${idx < sortedPlayers.length - 1 ? '· ⬇ Weiter' : ''}</span>
+                  </div>
+                `}
+              </button>
+            `;
+          }).join('')}
+        </div>
       </div>
     `;
+  };
+
+  const renderMembersSearchList = (queryText = '') => {
+    const listEl = document.getElementById('members-search-list');
+    if (!listEl) return;
+    const champInfo = getCurrentGrandChampionInfo();
+    const q = String(queryText || '').trim().toLowerCase();
+    const alphaPlayers = [...appState.players]
+      .filter(p => !q || String(p.name || '').toLowerCase().includes(q))
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'de', { sensitivity: 'base' }));
+
+    if (alphaPlayers.length === 0) {
+      listEl.innerHTML = `<div style="color:#94a3b8;font-size:0.84rem;padding:14px;text-align:center;">Kein Mitglied mit „${escapeHtml(queryText)}“ gefunden.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = alphaPlayers.map((p) => {
+      const isChamp = champInfo.champId != null && Number(p.id) === Number(champInfo.champId);
+      return `
+        <button type="button" class="members-search-row ${isChamp ? 'is-champ' : ''}" data-jump-member-id="${p.id}">
+          <span>${isChamp ? '👑 ' : ''}${escapeHtml(p.name)}</span>
+          <span style="font-size:0.75rem;color:#81e6d9;font-weight:800;">Zur Karte →</span>
+        </button>
+      `;
+    }).join('');
+  };
+
+  const openMembersSearchModal = () => {
+    const modal = document.getElementById('members-search-modal');
+    const inp = document.getElementById('members-search-input');
+    if (!modal || !inp) return;
+    inp.value = '';
+    renderMembersSearchList('');
+    modal.style.display = 'flex';
+    setTimeout(() => { try { inp.focus(); } catch (_) {} }, 30);
   };
 
   const renderCurrentPage = (opts = {}) => {
@@ -2008,7 +2046,7 @@
     };
 
     window.addEventListener('popstate', (e) => {
-      ['live-alarm-modal', 'champion-alarm-modal', 'match-throws-modal'].forEach((id) => {
+      ['live-alarm-modal', 'champion-alarm-modal', 'match-throws-modal', 'members-search-modal'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
       });
@@ -2074,7 +2112,7 @@
           swipeStart = null;
           return;
         }
-        const hasOpenModal = ['live-alarm-modal', 'champion-alarm-modal', 'match-throws-modal'].some((id) => {
+        const hasOpenModal = ['live-alarm-modal', 'champion-alarm-modal', 'match-throws-modal', 'members-search-modal'].some((id) => {
           const el = document.getElementById(id);
           return el && el.style.display !== 'none';
         });
@@ -2176,6 +2214,46 @@
       });
     }
 
+    const membersSearchModal = document.getElementById('members-search-modal');
+    const membersSearchInput = document.getElementById('members-search-input');
+    const btnCloseMembersSearch = document.getElementById('btn-close-members-search');
+    if (membersSearchModal) {
+      if (btnCloseMembersSearch) {
+        btnCloseMembersSearch.addEventListener('click', () => {
+          membersSearchModal.style.display = 'none';
+        });
+      }
+      membersSearchModal.addEventListener('click', (e) => {
+        if (e.target === membersSearchModal) {
+          membersSearchModal.style.display = 'none';
+          return;
+        }
+        const jumpBtn = e.target.closest('[data-jump-member-id]');
+        if (jumpBtn) {
+          const targetId = Number(jumpBtn.getAttribute('data-jump-member-id'));
+          membersSearchModal.style.display = 'none';
+          const feed = document.getElementById('members-fullscreen-feed');
+          const targetSlide = feed?.querySelector(`.member-card-slide[data-member-id="${targetId}"]`);
+          if (feed && targetSlide) {
+            const topPos = targetSlide.offsetTop;
+            appState.membersFeedScrollTop = topPos;
+            feed.style.scrollSnapType = 'none';
+            feed.scrollTop = topPos;
+            requestAnimationFrame(() => {
+              feed.scrollTop = topPos;
+              feed.style.scrollSnapType = '';
+            });
+            persistViewState('replace');
+          }
+        }
+      });
+    }
+    if (membersSearchInput) {
+      membersSearchInput.addEventListener('input', (e) => {
+        renderMembersSearchList(e.target.value || '');
+      });
+    }
+
     const content = document.getElementById('pwa-content');
     content.addEventListener('click', (e) => {
       const sortBtn = e.target.closest('[data-live-sort]');
@@ -2225,6 +2303,11 @@
         navigateToWithHistory(() => {
           appState.selectedGamedayId = null;
         });
+        return;
+      }
+
+      if (e.target.closest('#btn-members-search')) {
+        openMembersSearchModal();
         return;
       }
 

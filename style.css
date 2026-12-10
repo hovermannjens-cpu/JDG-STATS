@@ -998,6 +998,62 @@ html, body {
 }
 
 /* Vollbild Mitglieder-Karten Feed (vertikales Scroll-Snap) */
+.members-feed-stage {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #0b0e14;
+}
+
+.members-search-fab {
+  position: absolute;
+  top: 90px;
+  right: 14px;
+  z-index: 25;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 178, 172, 0.72);
+  background: rgba(16, 20, 28, 0.88);
+  backdrop-filter: blur(8px);
+  color: #81e6d9;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.48);
+}
+
+.members-search-list {
+  padding: 8px 14px 14px 14px;
+  overflow-y: auto;
+  max-height: 62dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.members-search-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-1);
+  background: var(--bg-inset);
+  color: #f8fafc;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.members-search-row.is-champ {
+  border-color: rgba(250, 204, 21, 0.65);
+  background: rgba(246, 173, 85, 0.14);
+}
+
 .members-fullscreen-feed {
   width: 100vw;
   height: 100dvh;
