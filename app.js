@@ -614,6 +614,11 @@
     const isLiveActive = Boolean(appState.liveState?.tournamentActive);
     document.getElementById('header-live-badge').style.display = isLiveActive ? 'inline-block' : 'none';
 
+    const membersSearchBar = document.getElementById('members-search-header-bar');
+    if (membersSearchBar) {
+      membersSearchBar.style.display = isFullscreenMode ? 'flex' : 'none';
+    }
+
     const banner = document.getElementById('sticky-live-banner');
     if (isLiveActive && !isFullscreenMode && page.id !== 'live') {
       const myPs = appState.liveState?.playerStates?.[String(Number(appState.loggedPlayer?.id))];
@@ -1607,7 +1612,6 @@
 
     return `
       <div class="members-feed-stage">
-        <button type="button" id="btn-members-search" class="members-search-fab" aria-label="Mitglied suchen">🔍 Suchen</button>
         <div class="members-fullscreen-feed" id="members-fullscreen-feed">
           ${sortedPlayers.map((p, idx) => {
             const isCurrentChamp = champInfo.champId != null && Number(p.id) === Number(champInfo.champId);
@@ -2214,6 +2218,11 @@
       });
     }
 
+    const btnMembersSearch = document.getElementById('btn-members-search');
+    if (btnMembersSearch) {
+      btnMembersSearch.addEventListener('click', openMembersSearchModal);
+    }
+
     const membersSearchModal = document.getElementById('members-search-modal');
     const membersSearchInput = document.getElementById('members-search-input');
     const btnCloseMembersSearch = document.getElementById('btn-close-members-search');
@@ -2303,11 +2312,6 @@
         navigateToWithHistory(() => {
           appState.selectedGamedayId = null;
         });
-        return;
-      }
-
-      if (e.target.closest('#btn-members-search')) {
-        openMembersSearchModal();
         return;
       }
 
