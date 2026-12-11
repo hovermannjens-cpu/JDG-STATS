@@ -763,6 +763,209 @@
     return { best2v2Match, worst2v2Match, allMyDypMatches: myEntries };
   };
 
+  const parseCompactDartLabel = (labelStr) => {
+    const s = String(labelStr || '').trim().toUpperCase();
+    if (!s || s === 'MISS' || s === '0') return { num: 0, mult: 0, pts: 0 };
+    if (s === 'BULL' || s === 'DBULL' || s === '50') return { num: 25, mult: 2, pts: 50 };
+    if (s === '25' || s === 'SBULL' || s === 'OB') return { num: 25, mult: 1, pts: 25 };
+    const m = s.match(/^([SDT])(\d{1,2})$/);
+    if (m) {
+      const mult = m[1] === 'T' ? 3 : (m[1] === 'D' ? 2 : 1);
+      const num = Number(m[2]);
+      return { num, mult, pts: num * mult };
+    }
+    const plain = Number(s);
+    if (Number.isFinite(plain) && plain >= 1 && plain <= 20) {
+      return { num: plain, mult: 1, pts: plain };
+    }
+    return { num: 0, mult: 0, pts: 0 };
+  };
+
+  const mergeCoByDoubleMaps = (target, src) => {
+    if (!src || typeof src !== 'object') return;
+    Object.entries(src).forEach(([field, val]) => {
+      if (!val) return;
+      const att = Number(val.att ?? val.attempts ?? 0);
+      const hit = Number(val.hit ?? val.hits ?? 0);
+      if (att <= 0 && hit <= 0) return;
+      const key = String(field).toUpperCase();
+      if (!target[key]) target[key] = { att: 0, hit: 0 };
+      target[key].att += att;
+      target[key].hit += hit;
+    });
+  };
+
+  const trackDoubleFromDartLabel = (coMap, stepRem, dartLabel) => {
+    const parsed = parseCompactDartLabel(dartLabel);
+    const isMiss = parsed.pts === 0 || parsed.num === 0;
+    const bump = (key, isHit) => {
+      if (!coMap[key]) coMap[key] = { att: 0, hit: 0 };
+      coMap[key].att += 1;
+      if (isHit) coMap[key].hit += 1;
+    };
+    if (stepRem === 50) {
+      if (parsed.num === 25 && parsed.mult === 2) bump('BULL', true);
+      else if ((parsed.num === 25 && parsed.mult === 1) || isMiss) bump('BULL', false);
+      return parsed;
+    }
+    if (stepRem >= 2 && stepRem <= 40 && stepRem % 2 === 0) {
+      const targetNum = stepRem / 2;
+      const key = `D${targetNum}`;
+      if (parsed.num === targetNum && parsed.mult === 2) bump(key, true);
+      else if ((parsed.num === targetNum && parsed.mult === 1) || isMiss) bump(key, false);
+    }
+    return parsed;
+  };
+
+  const computePlayerBoardVisuals = (targetPlayerId, matches = [], dypMatches = [], modeFilter = 'all') => {
+    const pid = Number(targetPlayerId);
+    const include1v1 = modeFilter === 'all' || modeFilter === '1v1';
+    const include2v2 = modeFilter === 'all' || modeFilter === '2v2';
+
+    const scoringPoints = [];
+    const coTotals = {};
+    let first9LegsCount = 0;
+
+    if (include1v1) {
+      (matches || []).forEach((m) => {
+        const ps = Array.isArray(m?.players) ? m.players : [];
+        const myIdx = ps.findIndex(p => Number(p?.playerId) === pid);
+        if (myIdx < 0) return;
+        const me = ps[myIdx];
+
+        const hasPrecomputedCo = Boolean(me?.coByDouble && Object.keys(me.coByDouble).length > 0);
+        if (hasPrecomputedCo) {
+          mergeCoByDoubleMaps(coTotals, me.coByDouble);
+        }
+
+        if (Array.isArray(m.legs)) {
+          const base = Number(m.baseScore || 501);
+          m.legs.forEach((legObj) => {
+            let myDartsInLeg = 0;
+            let prevRem = base;
+            let countedLegForF9 = false;
+            (legObj?.turns || []).forEach((turn) => {
+              if (Number(turn?.p) !== myIdx) return;
+              const dartsArr = Array.isArray(turn.darts) ? turn.darts : [];
+              const xyArr = Array.isArray(turn.f9xy) ? turn.f9xy : [];
+              if (myDartsInLeg < 9 && xyArr.length > 0) {
+                xyArr.forEach((pair, i) => {
+                  if (Array.isArray(pair) && pair.length >= 2 && Number.isFinite(Number(pair[0])) && Number.isFinite(Number(pair[1]))) {
+                    scoringPoints.push({
+                      x: Number(pair[0]),
+                      y: Number(pair[1]),
+                      label: dartsArr[i] || '',
+                      mode: '1v1'
+                    });
+                    if (!countedLegForF9) {
+                      countedLegForF9 = true;
+                      first9LegsCount += 1;
+                    }
+                  }
+                });
+              }
+              myDartsInLeg += dartsArr.length > 0 ? dartsArr.length : 3;
+
+              if (!hasPrecomputedCo) {
+                let stepRem = prevRem;
+                const isBust = Boolean(turn.bust);
+                dartsArr.forEach((lbl) => {
+                  const parsed = trackDoubleFromDartLabel(coTotals, stepRem, lbl);
+                  if (!isBust) stepRem -= parsed.pts;
+                });
+                if (typeof turn.rem === 'number') prevRem = turn.rem;
+              }
+            });
+          });
+        }
+      });
+    }
+
+    if (include2v2) {
+      (dypMatches || []).forEach((dm) => {
+        const statsArr = Array.isArray(dm?.playerStats) ? dm.playerStats : [];
+        const myStat = statsArr.find(ps => Number(ps?.playerId) === pid);
+        const inA = (dm?.teamA || []).some(p => Number(p?.playerId || p?.statsPlayerId) === pid);
+        const inB = (dm?.teamB || []).some(p => Number(p?.playerId || p?.statsPlayerId) === pid);
+        if (!myStat && !inA && !inB) return;
+
+        const hasPrecomputedCo = Boolean(myStat?.coByDouble && Object.keys(myStat.coByDouble).length > 0);
+        if (hasPrecomputedCo) {
+          mergeCoByDoubleMaps(coTotals, myStat.coByDouble);
+        }
+
+        if (Array.isArray(dm?.legs)) {
+          dm.legs.forEach((legObj) => {
+            const remByTeam = { A: 501, B: 501 };
+            let myDartsInLeg = 0;
+            let countedLegForF9 = false;
+            (legObj?.turns || []).forEach((turn) => {
+              const role = String(turn?.r || '');
+              const teamKey = role.startsWith('B') ? 'B' : 'A';
+              const isMe = Number(turn?.pid) === pid;
+              const dartsArr = Array.isArray(turn.darts) ? turn.darts : [];
+
+              if (isMe) {
+                const xyArr = Array.isArray(turn.f9xy) ? turn.f9xy : [];
+                if (myDartsInLeg < 9 && xyArr.length > 0) {
+                  xyArr.forEach((pair, i) => {
+                    if (Array.isArray(pair) && pair.length >= 2 && Number.isFinite(Number(pair[0])) && Number.isFinite(Number(pair[1]))) {
+                      scoringPoints.push({
+                        x: Number(pair[0]),
+                        y: Number(pair[1]),
+                        label: dartsArr[i] || '',
+                        mode: '2v2'
+                      });
+                      if (!countedLegForF9) {
+                        countedLegForF9 = true;
+                        first9LegsCount += 1;
+                      }
+                    }
+                  });
+                }
+                myDartsInLeg += dartsArr.length > 0 ? dartsArr.length : 3;
+
+                if (!hasPrecomputedCo) {
+                  let stepRem = remByTeam[teamKey];
+                  const isBust = Boolean(turn.bust);
+                  dartsArr.forEach((lbl) => {
+                    const parsed = trackDoubleFromDartLabel(coTotals, stepRem, lbl);
+                    if (!isBust) stepRem -= parsed.pts;
+                  });
+                }
+              }
+
+              if (typeof turn.rem === 'number') {
+                remByTeam[teamKey] = turn.rem;
+              }
+            });
+          });
+        }
+      });
+    }
+
+    const checkoutByDouble = Object.entries(coTotals)
+      .filter(([, v]) => (v.att || 0) >= 1)
+      .map(([field, v]) => {
+        const attempts = Number(v.att || 0);
+        const hits = Number(v.hit || 0);
+        const pct = attempts > 0 ? Math.round((hits / attempts) * 10000) / 100 : 0;
+        return { field, hits, attempts, checkoutPercent: pct };
+      })
+      .sort((a, b) => {
+        if (b.checkoutPercent !== a.checkoutPercent) return b.checkoutPercent - a.checkoutPercent;
+        if (b.hits !== a.hits) return b.hits - a.hits;
+        return b.attempts - a.attempts;
+      });
+
+    return {
+      scoringPoints,
+      first9LegsCount,
+      checkoutByDouble,
+      top3Checkouts: checkoutByDouble.slice(0, 3)
+    };
+  };
+
   window.JdgStatsEngine = {
     OCHE_ROUND_TRIP_METERS,
     sha256Hex,
@@ -779,6 +982,7 @@
     computeBestAndWorst2v2Matches,
     computeMyPlayedMatches,
     computeMyTop10LegsAndWorstMatch,
-    computeGamedayAverageSeries
+    computeGamedayAverageSeries,
+    computePlayerBoardVisuals
   };
 })();

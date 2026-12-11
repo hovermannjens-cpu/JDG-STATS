@@ -47,6 +47,7 @@
     statsMatchesGamedayFilter: 'all',
     comparePlayerIndex: 0,
     liveStatsSortBy: 'average', // 'average' | 'checkoutPercent'
+    boardModeFilter: 'all', // 'all' | '1v1' | '2v2'
     liveError: '',
     lastAlarmCallKey: localStorage.getItem(ALERT_CALLKEY_STORAGE) || '',
     lastChampionAlarmKey: localStorage.getItem(CHAMP_ALARM_KEY_STORAGE) || ''
@@ -276,6 +277,7 @@
       statsChartGamedayFilter: appState.statsChartGamedayFilter,
       statsMatchesGamedayFilter: appState.statsMatchesGamedayFilter,
       liveStatsSortBy: appState.liveStatsSortBy,
+      boardModeFilter: appState.boardModeFilter,
       windowScrollY: (typeof extra.windowScrollY === 'number')
         ? extra.windowScrollY
         : (typeof window !== 'undefined' ? (window.scrollY || 0) : 0)
@@ -355,6 +357,9 @@
       }
       if (saved.liveStatsSortBy === 'average' || saved.liveStatsSortBy === 'checkoutPercent') {
         appState.liveStatsSortBy = saved.liveStatsSortBy;
+      }
+      if (saved.boardModeFilter === 'all' || saved.boardModeFilter === '1v1' || saved.boardModeFilter === '2v2') {
+        appState.boardModeFilter = saved.boardModeFilter;
       }
     }
   };
@@ -989,6 +994,195 @@
     </div>
   `;
 
+  const BOARD_CLOCKWISE_NUMBERS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+
+  const formatCheckoutPctDe = (pct) => {
+    const n = Number(pct || 0);
+    const str = Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    return `${str.replace('.', ',')}%`;
+  };
+
+  const formatDoubleDisplayLabel = (fieldKey) => (String(fieldKey || '').toUpperCase() === 'BULL' ? 'Bull' : String(fieldKey || ''));
+
+  const renderDartboardSvg = ({ mode = 'heatmap', points = [], top3Checkouts = [] } = {}) => {
+    const cx = 150;
+    const cy = 150;
+    const R = 112;
+    const rInnerBull = R * (6.35 / 170);
+    const rOuterBull = R * (15.9 / 170);
+    const rTripleIn = R * (99 / 170);
+    const rTripleOut = R * (107 / 170);
+    const rDoubleIn = R * (162 / 170);
+    const rDoubleOut = R;
+    const rSurround = R * 1.24;
+    const rNum = R * 1.125;
+
+    const topSet = new Set((top3Checkouts || []).map(c => String(c.field || '').toUpperCase()));
+    const isHeatmap = mode === 'heatmap';
+    const isCheckouts = mode === 'checkouts';
+
+    const ringArcPath = (r1, r2, degStart, degEnd) => {
+      const a1 = (degStart * Math.PI) / 180;
+      const a2 = (degEnd * Math.PI) / 180;
+      const x1o = (cx + r2 * Math.cos(a1)).toFixed(2);
+      const y1o = (cy + r2 * Math.sin(a1)).toFixed(2);
+      const x2o = (cx + r2 * Math.cos(a2)).toFixed(2);
+      const y2o = (cy + r2 * Math.sin(a2)).toFixed(2);
+      const x2i = (cx + r1 * Math.cos(a2)).toFixed(2);
+      const y2i = (cy + r1 * Math.sin(a2)).toFixed(2);
+      const x1i = (cx + r1 * Math.cos(a1)).toFixed(2);
+      const y1i = (cy + r1 * Math.sin(a1)).toFixed(2);
+      return `M ${x1o} ${y1o} A ${r2} ${r2} 0 0 1 ${x2o} ${y2o} L ${x2i} ${y2i} A ${r1} ${r1} 0 0 0 ${x1i} ${y1i} Z`;
+    };
+
+    const sectorsSvg = BOARD_CLOCKWISE_NUMBERS.map((num, idx) => {
+      const startDeg = -99 + idx * 18;
+      const endDeg = -81 + idx * 18;
+      const midRad = ((-90 + idx * 18) * Math.PI) / 180;
+      const isEven = idx % 2 === 0;
+
+      const singleFill = isHeatmap
+        ? (isEven ? '#161b26' : '#232a3b')
+        : (isEven ? '#141923' : '#2a2722');
+      const ringAccent = isHeatmap
+        ? (isEven ? '#4a2025' : '#18362a')
+        : (isEven ? '#b91c1c' : '#15803d');
+
+      const doubleHitTop = isCheckouts && topSet.has(`D${num}`);
+      const doubleFill = doubleHitTop ? '#22c55e' : ringAccent;
+      const doubleStroke = doubleHitTop ? '#bbf7d0' : 'rgba(255,255,255,0.28)';
+      const doubleStrokeW = doubleHitTop ? '1.8' : '0.6';
+
+      const lx = (cx + rNum * Math.cos(midRad)).toFixed(1);
+      const ly = (cy + rNum * Math.sin(midRad) + 3.5).toFixed(1);
+
+      return `
+        <path d="${ringArcPath(rOuterBull, rTripleIn, startDeg, endDeg)}" fill="${singleFill}" stroke="rgba(255,255,255,0.22)" stroke-width="0.5" />
+        <path d="${ringArcPath(rTripleIn, rTripleOut, startDeg, endDeg)}" fill="${ringAccent}" stroke="rgba(255,255,255,0.25)" stroke-width="0.55" />
+        <path d="${ringArcPath(rTripleOut, rDoubleIn, startDeg, endDeg)}" fill="${singleFill}" stroke="rgba(255,255,255,0.22)" stroke-width="0.5" />
+        <path d="${ringArcPath(rDoubleIn, rDoubleOut, startDeg, endDeg)}" class="${doubleHitTop ? 'checkout-top-segment' : ''}" fill="${doubleFill}" stroke="${doubleStroke}" stroke-width="${doubleStrokeW}" />
+        <text x="${lx}" y="${ly}" fill="#e2e8f0" font-size="9.5" font-weight="800" text-anchor="middle">${num}</text>
+      `;
+    }).join('');
+
+    const bullTop = isCheckouts && topSet.has('BULL');
+    const outerBullFill = isHeatmap ? '#18362a' : '#15803d';
+    const innerBullFill = bullTop ? '#22c55e' : (isHeatmap ? '#582127' : '#b91c1c');
+
+    const heatOverlaySvg = isHeatmap ? `
+      <g class="heatmap-points-layer">
+        ${(points || []).map((pt) => {
+          const px = (cx + Math.max(-1.22, Math.min(1.22, Number(pt.x) || 0)) * R).toFixed(1);
+          const py = (cy - Math.max(-1.22, Math.min(1.22, Number(pt.y) || 0)) * R).toFixed(1);
+          return `<circle cx="${px}" cy="${py}" r="12.5" fill="url(#jdgHeatGrad)" />`;
+        }).join('')}
+        ${(points || []).map((pt) => {
+          const px = (cx + Math.max(-1.22, Math.min(1.22, Number(pt.x) || 0)) * R).toFixed(1);
+          const py = (cy - Math.max(-1.22, Math.min(1.22, Number(pt.y) || 0)) * R).toFixed(1);
+          return `<circle class="heatmap-hit-dot" cx="${px}" cy="${py}" r="2.1" fill="#fef08a" stroke="#7c2d12" stroke-width="0.6" />`;
+        }).join('')}
+      </g>
+    ` : '';
+
+    return `
+      <svg viewBox="0 0 300 300" class="jdg-dartboard-svg" role="img" aria-label="${isHeatmap ? 'First-9 Scoring Heatmap Dartscheibe' : 'Checkout Top-3 Dartscheibe'}">
+        <defs>
+          <radialGradient id="jdgHeatGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.72" />
+            <stop offset="45%" stop-color="#f97316" stop-opacity="0.42" />
+            <stop offset="80%" stop-color="#facc15" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#facc15" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="${cx}" cy="${cy}" r="${rSurround}" fill="#0b0e14" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
+        ${sectorsSvg}
+        <circle cx="${cx}" cy="${cy}" r="${rOuterBull}" fill="${outerBullFill}" stroke="rgba(255,255,255,0.35)" stroke-width="0.7" />
+        <circle cx="${cx}" cy="${cy}" r="${rInnerBull}" class="${bullTop ? 'checkout-top-segment' : ''}" fill="${innerBullFill}" stroke="${bullTop ? '#bbf7d0' : 'rgba(255,255,255,0.45)'}" stroke-width="${bullTop ? '2' : '0.7'}" />
+        ${heatOverlaySvg}
+      </svg>
+    `;
+  };
+
+  const renderPlayerBoardVisualsSectionHtml = (playerId) => {
+    const mode = appState.boardModeFilter || 'all';
+    const visuals = Engine.computePlayerBoardVisuals(playerId, getAllMatches(), getAllDypMatches(), mode);
+    const points = visuals.scoringPoints || [];
+    const top3 = visuals.top3Checkouts || [];
+    const allCo = visuals.checkoutByDouble || [];
+
+    const modeTabsHtml = `
+      <div class="board-mode-tabs">
+        ${[
+          { key: 'all', label: 'Alle' },
+          { key: '1v1', label: '1v1' },
+          { key: '2v2', label: '2v2' }
+        ].map(tab => `
+          <button type="button" class="btn-pwa-outline ${mode === tab.key ? 'active' : ''}" data-board-mode="${tab.key}">${tab.label}</button>
+        `).join('')}
+      </div>
+    `;
+
+    return `
+      <div class="pwa-card">
+        <div class="pwa-card-title">
+          <span>🔥 Scoring-Heatmap (First 9 Darts)</span>
+          ${modeTabsHtml}
+        </div>
+        <div class="board-card-subtitle">
+          ${points.length > 0
+            ? `${points.length} gemessene First-9-Einschlagpunkte aus ${visuals.first9LegsCount} Legs`
+            : 'Noch keine exakten x/y-Einschlagpunkte gespeichert — ab den nächsten Spielen werden alle First-9-Darts exakt hier eingezeichnet.'}
+        </div>
+        <div class="dartboard-center-wrap">
+          ${renderDartboardSvg({ mode: 'heatmap', points })}
+        </div>
+      </div>
+
+      <div class="pwa-card">
+        <div class="pwa-card-title">
+          <span>🎯 Checkout-Scheibe (Top 3 Doppelfelder)</span>
+          <span style="font-size:0.74rem;color:#94a3b8;">${allCo.length} Felder geprüft</span>
+        </div>
+        <div class="checkout-board-layout">
+          <div class="checkout-board-visual">
+            ${renderDartboardSvg({ mode: 'checkouts', top3Checkouts: top3 })}
+          </div>
+          <div class="checkout-board-stats">
+            <div style="font-size:0.74rem;font-weight:800;color:#4ade80;text-transform:uppercase;margin-bottom:8px;">
+              🟢 Beste 3 Checkout-Felder
+            </div>
+            ${top3.length === 0 ? `
+              <div style="color:#94a3b8;font-size:0.84rem;">Noch keine einzelnen Doppel-Versuche aufgezeichnet — ab den nächsten Spielen erscheinen hier automatisch deine Top 3 Doppelfelder.</div>
+            ` : `
+              <div class="checkout-top3-list">
+                ${top3.map((item, idx) => `
+                  <div class="checkout-top3-row">
+                    <div>
+                      <span class="checkout-rank-pill">#${idx + 1}</span>
+                      <strong>${escapeHtml(formatDoubleDisplayLabel(item.field))}</strong>
+                      <span class="checkout-pct-text">${formatCheckoutPctDe(item.checkoutPercent)} Checkout</span>
+                    </div>
+                    <span class="checkout-ratio-text">(${item.hits}/${item.attempts})</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+            ${allCo.length > 3 ? `
+              <div style="margin-top:10px;">
+                <div style="font-size:0.72rem;font-weight:800;color:#94a3b8;margin-bottom:5px;">WEITERE VERSUCHTE DOPPELFELDER</div>
+                <div class="checkout-other-chips">
+                  ${allCo.slice(3).map(item => `
+                    <span class="checkout-mini-chip">${escapeHtml(formatDoubleDisplayLabel(item.field))}: ${formatCheckoutPctDe(item.checkoutPercent)} (${item.hits}/${item.attempts})</span>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
   const renderMyStatsPage = () => {
     const allMatches = getAllMatches();
     const allGamedays = getAllGamedays();
@@ -1075,6 +1269,8 @@
       </div>
 
       ${render2v2Vs1v1CardHtml(modeCompare)}
+
+      ${renderPlayerBoardVisualsSectionHtml(myId)}
 
       ${(best2v2Match || worst2v2Match) ? `
         <div class="pwa-card">
@@ -1557,6 +1753,7 @@
 
           ${renderCoreStatsCardsHtml(memberStats, { titlePrefix: '📊 Haupt-Statistiken' })}
           ${render2v2Vs1v1CardHtml(modeCompare)}
+          ${renderPlayerBoardVisualsSectionHtml(selectedId)}
 
           ${(dypInsights.partners.length > 0 || dypInsights.opponents.length > 0) ? `
             <div class="pwa-card">
@@ -2035,6 +2232,9 @@
       if (st.liveStatsSortBy === 'average' || st.liveStatsSortBy === 'checkoutPercent') {
         appState.liveStatsSortBy = st.liveStatsSortBy;
       }
+      if (st.boardModeFilter === 'all' || st.boardModeFilter === '1v1' || st.boardModeFilter === '2v2') {
+        appState.boardModeFilter = st.boardModeFilter;
+      }
 
       renderHeaderAndBanner();
       renderCurrentPage({ historyMode: 'none' });
@@ -2268,6 +2468,13 @@
       const sortBtn = e.target.closest('[data-live-sort]');
       if (sortBtn) {
         appState.liveStatsSortBy = sortBtn.getAttribute('data-live-sort') || 'average';
+        renderCurrentPage();
+        return;
+      }
+
+      const boardModeBtn = e.target.closest('[data-board-mode]');
+      if (boardModeBtn) {
+        appState.boardModeFilter = boardModeBtn.getAttribute('data-board-mode') || 'all';
         renderCurrentPage();
         return;
       }
