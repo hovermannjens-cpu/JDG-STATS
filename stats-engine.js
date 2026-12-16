@@ -63,10 +63,14 @@
     return computed === player.pinHash;
   };
 
+  const calcWalkedMeters = (dartsOrVisits, isVisits = false) => {
+    const val = Math.max(0, Number(dartsOrVisits || 0));
+    const visits = isVisits ? val : Math.ceil(val / 3);
+    return Math.round(visits * OCHE_ROUND_TRIP_METERS * 100) / 100;
+  };
+
   const calcWalkedKm = (dartsThrown) => {
-    const darts = Math.max(0, Number(dartsThrown || 0));
-    const visits = Math.ceil(darts / 3);
-    return Math.round(((visits * OCHE_ROUND_TRIP_METERS) / 1000) * 100) / 100;
+    return Math.round((calcWalkedMeters(dartsThrown, false) / 1000) * 100) / 100;
   };
 
   const createEmptyPlayerStats = (player) => ({
@@ -80,6 +84,10 @@
     legsLost: 0,
     legDiff: 0,
     totalDarts: 0,
+    oneVoneDarts: 0,
+    dypDarts: 0,
+    walkedDarts: 0,
+    walkVisits: 0,
     totalScore: 0,
     avgDarts: 0,
     avgScore: 0,
@@ -99,6 +107,7 @@
     count60: 0,
     count26: 0,        // Waschmaschinen-Counter
     leberhaken: 0,     // Leberhaken-Counter (max 1 pro Match auf Doppel 1)
+    walkedMeters: 0,
     walkedKm: 0,
     grandChampionTitles: 0,
     placements: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 }
@@ -162,7 +171,8 @@
     matches = [],
     gamedays = [],
     bracketsByGameday = {},
-    filterGamedayId = null
+    filterGamedayId = null,
+    dypMatches = []
   }) => {
     const playersById = new Map();
     const map = new Map();
@@ -178,7 +188,7 @@
       : matches;
 
     filteredMatches.forEach((m) => {
-      (m.players || []).forEach((ps) => {
+      (m.players || []).forEach((ps, pIdx) => {
         const pid = Number(ps.playerId);
         if (!pid) return;
         if (!map.has(pid)) {
@@ -204,6 +214,19 @@
         const darts = Number(ps.dartsThrown || 0);
         const sc = Number(ps.score || 0) || (darts > 0 && ps.average ? Math.round(Number(ps.average) * darts / 3) : 0);
         agg.totalDarts += darts;
+        agg.oneVoneDarts += darts;
+        let walkVisitsForMatch = 0;
+        if (!m.isArchiveAggregate && Array.isArray(m.legs) && m.legs.length > 0) {
+          m.legs.forEach((legObj) => {
+            (legObj?.turns || []).forEach((t) => {
+              if (Number(t?.p) === pIdx) walkVisitsForMatch += 1;
+            });
+          });
+        }
+        if (walkVisitsForMatch <= 0 && darts > 0) {
+          walkVisitsForMatch = Math.ceil(darts / 3);
+        }
+        agg.walkVisits += walkVisitsForMatch;
         agg.totalScore += sc;
         if (sc > 0 && darts > 0) {
           agg.avgDarts += darts;
@@ -233,6 +256,61 @@
       });
     });
 
+    // 2v2 DYP-Gänge & geworfene Darts ausschließlich dem Spieler anrechnen, der tatsächlich geworfen hat
+    const filteredDyp = filterGamedayId
+      ? (dypMatches || []).filter(dm => Number(dm?.gamedayId) === Number(filterGamedayId))
+      : (dypMatches || []);
+
+    filteredDyp.forEach((dm) => {
+      if (!dm) return;
+      const turnsVisitsByPid = new Map();
+      const turnsDartsByPid = new Map();
+      if (Array.isArray(dm.legs) && dm.legs.length > 0) {
+        dm.legs.forEach((legObj) => {
+          (legObj?.turns || []).forEach((t) => {
+            const pid = Number(t?.pid || 0);
+            if (!pid) return;
+            const dLen = (Array.isArray(t.darts) && t.darts.length > 0) ? t.darts.length : 3;
+            turnsVisitsByPid.set(pid, (turnsVisitsByPid.get(pid) || 0) + 1);
+            turnsDartsByPid.set(pid, (turnsDartsByPid.get(pid) || 0) + dLen);
+          });
+        });
+      }
+
+      const appliedPids = new Set();
+      (dm.playerStats || []).forEach((ps) => {
+        const pid = Number(ps?.playerId || 0);
+        if (!pid) return;
+        appliedPids.add(pid);
+        const darts = turnsDartsByPid.has(pid) ? turnsDartsByPid.get(pid) : Number(ps.dartsThrown || 0);
+        let visits = turnsVisitsByPid.has(pid) ? turnsVisitsByPid.get(pid) : Number(ps.visits || 0);
+        if (visits <= 0 && darts > 0) visits = Math.ceil(darts / 3);
+        if (darts <= 0 && visits <= 0) return;
+
+        if (!map.has(pid)) {
+          const fallbackP = { id: pid, name: ps.name || ps.playerName || `Spieler ${pid}` };
+          playersById.set(pid, fallbackP);
+          map.set(pid, createEmptyPlayerStats(fallbackP));
+        }
+        const agg = map.get(pid);
+        agg.dypDarts += darts;
+        agg.walkVisits += visits;
+      });
+
+      turnsVisitsByPid.forEach((visits, pid) => {
+        if (appliedPids.has(pid) || visits <= 0) return;
+        const darts = turnsDartsByPid.get(pid) || 0;
+        if (!map.has(pid)) {
+          const fallbackP = { id: pid, name: playersById.get(pid)?.name || `Spieler ${pid}` };
+          playersById.set(pid, fallbackP);
+          map.set(pid, createEmptyPlayerStats(fallbackP));
+        }
+        const agg = map.get(pid);
+        agg.dypDarts += darts;
+        agg.walkVisits += visits;
+      });
+    });
+
     // Platzierungen 1–8 und Grand Champion Titel pro Spieltag auswerten
     const targetGamedays = filterGamedayId
       ? gamedays.filter(g => Number(g.id) === Number(filterGamedayId))
@@ -259,7 +337,9 @@
       agg.average = agg.avgDarts > 0 ? Math.round(((agg.avgScore * 3) / agg.avgDarts) * 100) / 100 : 0;
       agg.first9Average = agg.first9Darts > 0 ? Math.round((agg.first9Weighted / agg.first9Darts) * 100) / 100 : 0;
       agg.checkoutPercent = agg.checkoutsAttempts > 0 ? Math.round((agg.checkoutsHit / agg.checkoutsAttempts) * 1000) / 10 : 0;
-      agg.walkedKm = calcWalkedKm(agg.totalDarts);
+      agg.walkedDarts = agg.oneVoneDarts + agg.dypDarts;
+      agg.walkedMeters = calcWalkedMeters(agg.walkVisits, true);
+      agg.walkedKm = Math.round((agg.walkedMeters / 1000) * 100) / 100;
       return agg;
     });
 
@@ -272,25 +352,30 @@
   };
 
   const computeBestAndWorstRecords = (aggregatedList = [], matches = []) => {
-    const active = aggregatedList.filter(p => p.matchesPlayed > 0);
+    const active = aggregatedList.filter(p => p.matchesPlayed > 0 || p.walkedDarts > 0);
+    const matchesActive = aggregatedList.filter(p => p.matchesPlayed > 0);
     const qualified = aggregatedList.filter(p => p.matchesPlayed >= 3);
-    const seasonPool = qualified.length > 0 ? qualified : active;
+    const seasonPool = qualified.length > 0 ? qualified : matchesActive;
 
     const pickMax = (pool, fn, minVal = 0) => {
-      let best = null;
+      let holders = [];
       let bestVal = minVal;
       pool.forEach((item) => {
         const v = Number(fn(item) || 0);
         if (v > bestVal) {
           bestVal = v;
-          best = item;
+          holders = [item];
+        } else if (v === bestVal && bestVal > minVal) {
+          holders.push(item);
         }
       });
-      return best ? { playerName: best.name, playerId: best.playerId, value: bestVal } : null;
+      return holders.length > 0
+        ? { playerName: holders.map(h => h.name).join(', '), playerId: holders[0].playerId, value: bestVal }
+        : null;
     };
 
     const pickMin = (pool, fn) => {
-      let best = null;
+      let holders = [];
       let bestVal = Infinity;
       pool.forEach((item) => {
         const v = fn(item);
@@ -298,10 +383,14 @@
         const nv = Number(v);
         if (nv < bestVal) {
           bestVal = nv;
-          best = item;
+          holders = [item];
+        } else if (nv === bestVal) {
+          holders.push(item);
         }
       });
-      return best ? { playerName: best.name, playerId: best.playerId, value: bestVal } : null;
+      return holders.length > 0
+        ? { playerName: holders.map(h => h.name).join(', '), playerId: holders[0].playerId, value: bestVal }
+        : null;
     };
 
     // Einzelmatch-Pannen über alle Matches
@@ -325,24 +414,24 @@
       { label: 'Höchster Einzelmatch-Average', unit: 'Pkt', rec: bestSingleMatchAvg },
       { label: 'Bester First-9 Average', unit: 'Pkt', rec: pickMax(seasonPool, p => p.first9Average) },
       { label: 'Beste Checkout-Quote', unit: '%', rec: pickMax(seasonPool.filter(p => p.checkoutsAttempts >= 5), p => p.checkoutPercent) },
-      { label: 'Höchstes High-Finish', unit: 'Pkt', rec: pickMax(active, p => p.highestFinish) },
-      { label: 'Kürzestes Best Leg', unit: 'Darts', rec: pickMin(active.filter(p => p.bestLegDarts > 0), p => p.bestLegDarts) },
-      { label: 'Meiste 180er', unit: '×', rec: pickMax(active, p => p.count180) },
-      { label: 'Meiste 140+ Aufnahmen', unit: '×', rec: pickMax(active, p => p.count140) },
-      { label: 'Meiste Siege (1v1)', unit: 'Siege', rec: pickMax(active, p => p.wins) },
-      { label: 'Meiste Grand-Champion-Titel', unit: 'Titel', rec: pickMax(active, p => p.grandChampionTitles) },
+      { label: 'Höchstes High-Finish', unit: 'Pkt', rec: pickMax(matchesActive, p => p.highestFinish) },
+      { label: 'Kürzestes Best Leg', unit: 'Darts', rec: pickMin(matchesActive.filter(p => p.bestLegDarts > 0), p => p.bestLegDarts) },
+      { label: 'Meiste 180er', unit: '×', rec: pickMax(matchesActive, p => p.count180) },
+      { label: 'Meiste 140+ Aufnahmen', unit: '×', rec: pickMax(matchesActive, p => p.count140) },
+      { label: 'Meiste Siege (1v1)', unit: 'Siege', rec: pickMax(matchesActive, p => p.wins) },
+      { label: 'Meiste Grand-Champion-Titel', unit: 'Titel', rec: pickMax(matchesActive, p => p.grandChampionTitles) },
       { label: 'Meiste gelaufene Kilometer', unit: 'km', rec: pickMax(active, p => p.walkedKm) }
     ];
 
     const coPoolWorst = seasonPool.filter(p => p.checkoutsAttempts >= 5);
     const worstStats = [
-      { label: 'Waschmaschinen-König (26er)', unit: '× 26', rec: pickMax(active, p => p.count26) },
-      { label: 'Leberhaken-König (Doppel 1)', unit: 'Matches', rec: pickMax(active, p => p.leberhaken) },
+      { label: 'Waschmaschinen-König (26er)', unit: '× 26', rec: pickMax(matchesActive, p => p.count26) },
+      { label: 'Leberhaken-König (Doppel 1)', unit: 'Matches', rec: pickMax(matchesActive, p => p.leberhaken) },
       { label: 'Niedrigster Saison-Avg (ab 3 Matches)', unit: 'Pkt', rec: pickMin(seasonPool.filter(p => p.average > 0), p => p.average) },
       { label: 'Niedrigster Einzelmatch-Average', unit: 'Pkt', rec: worstMatchAvg },
-      { label: 'Niedrigste Checkout-Quote (ab 3 M.)', unit: '%', rec: pickMin(coPoolWorst.length ? coPoolWorst : active.filter(p => p.checkoutsAttempts > 0), p => p.checkoutPercent) },
-      { label: 'Meiste Niederlagen', unit: 'Nied.', rec: pickMax(active, p => p.losses) },
-      { label: 'Längstes gewonnenes Leg', unit: 'Darts', rec: pickMax(active.filter(p => p.worstLegDarts > 0), p => p.worstLegDarts) }
+      { label: 'Niedrigste Checkout-Quote (ab 3 M.)', unit: '%', rec: pickMin(coPoolWorst.length ? coPoolWorst : matchesActive.filter(p => p.checkoutsAttempts > 0), p => p.checkoutPercent) },
+      { label: 'Meiste Niederlagen', unit: 'Nied.', rec: pickMax(matchesActive, p => p.losses) },
+      { label: 'Längstes gewonnenes Leg', unit: 'Darts', rec: pickMax(matchesActive.filter(p => p.worstLegDarts > 0), p => p.worstLegDarts) }
     ];
 
     return { bestStats, worstStats };
@@ -473,24 +562,38 @@
       if (b.games !== a.games) return b.games - a.games;
       return b.wins - a.wins;
     });
-    const sortWorst = (list) => [...list].sort((a, b) => {
-      if (a.winRate !== b.winRate) return a.winRate - b.winRate;
-      if (b.games !== a.games) return b.games - a.games;
-      return b.losses - a.losses;
-    });
+
+    const pickTiedWinRate = (list, mode) => {
+      if (!Array.isArray(list) || list.length === 0) return [];
+      const targetWr = mode === 'max'
+        ? Math.max(...list.map(x => x.winRate))
+        : Math.min(...list.map(x => x.winRate));
+      return list
+        .filter(x => x.winRate === targetWr)
+        .sort((a, b) => {
+          if (b.games !== a.games) return b.games - a.games;
+          return String(a.name || '').localeCompare(String(b.name || ''), 'de', { sensitivity: 'base' });
+        });
+    };
 
     const partners = sortBest(finalize(partnerMap, 'partnerName'));
-    const partnersWorst = sortWorst(partners);
     const opponents = sortBest(finalize(oppMap));
-    const opponentsWorst = sortWorst(opponents);
+    const bestPartners = pickTiedWinRate(partners, 'max');
+    const worstPartners = pickTiedWinRate(partners, 'min');
+    const easiestOpponents = pickTiedWinRate(opponents, 'max');
+    const toughestOpponents = pickTiedWinRate(opponents, 'min');
 
     return {
       partners,
       opponents,
-      bestPartner: partners[0] || null,
-      worstPartner: partnersWorst[0] || null,
-      easiestOpponent: opponents[0] || null,
-      toughestOpponent: opponentsWorst[0] || null
+      bestPartners,
+      worstPartners,
+      easiestOpponents,
+      toughestOpponents,
+      bestPartner: bestPartners[0] || null,
+      worstPartner: worstPartners[0] || null,
+      easiestOpponent: easiestOpponents[0] || null,
+      toughestOpponent: toughestOpponents[0] || null
     };
   };
 
@@ -721,6 +824,26 @@
       const scoreText = inA ? `${sA}:${sB}` : `${sB}:${sA}`;
       const gd = gdMap.get(Number(m.gamedayId));
       const myStat = (m.playerStats || []).find(ps => Number(ps.playerId) === myId) || null;
+      let myVisits = myStat?.visits ? Number(myStat.visits) : 0;
+      let myDarts = myStat ? Number(myStat.dartsThrown || 0) : 0;
+      if (Array.isArray(m.legs) && m.legs.length > 0) {
+        let tVisits = 0;
+        let tDarts = 0;
+        m.legs.forEach((legObj) => {
+          (legObj?.turns || []).forEach((t) => {
+            if (Number(t?.pid) === myId) {
+              tVisits += 1;
+              tDarts += (Array.isArray(t.darts) && t.darts.length > 0) ? t.darts.length : 3;
+            }
+          });
+        });
+        if (tVisits > 0) {
+          myVisits = tVisits;
+          if (!myDarts) myDarts = tDarts;
+        }
+      }
+      if (myVisits <= 0 && myDarts > 0) myVisits = Math.ceil(myDarts / 3);
+      const myWalkedMeters = calcWalkedMeters(myVisits, true);
 
       myEntries.push({
         key: m.key || `${m.gamedayId}:${m.matchId}`,
@@ -735,6 +858,9 @@
         myAvg: myStat ? Number(myStat.average || 0) : 0,
         myFirst9: myStat ? Number(myStat.first9Average || 0) : 0,
         myCo: myStat ? Number(myStat.checkoutPercent || 0) : 0,
+        myDarts,
+        myVisits,
+        myWalkedMeters,
         hasThrows: Boolean(Array.isArray(m.legs) && m.legs.length > 0),
         match: m
       });
@@ -817,17 +943,21 @@
     return parsed;
   };
 
-  const computePlayerBoardVisuals = (targetPlayerId, matches = [], dypMatches = [], modeFilter = 'all') => {
+  const computePlayerBoardVisuals = (targetPlayerId, matches = [], dypMatches = [], modeFilter = 'all', gamedayIdFilter = null) => {
     const pid = Number(targetPlayerId);
     const include1v1 = modeFilter === 'all' || modeFilter === '1v1';
     const include2v2 = modeFilter === 'all' || modeFilter === '2v2';
+    const hasGdFilter = gamedayIdFilter !== null && gamedayIdFilter !== undefined && gamedayIdFilter !== '' && gamedayIdFilter !== 'all';
+    const targetGdId = hasGdFilter ? Number(gamedayIdFilter) : null;
+    const scopedMatches = hasGdFilter ? (matches || []).filter(m => Number(m?.gamedayId) === targetGdId) : (matches || []);
+    const scopedDyp = hasGdFilter ? (dypMatches || []).filter(m => Number(m?.gamedayId) === targetGdId) : (dypMatches || []);
 
     const scoringPoints = [];
     const coTotals = {};
     let first9LegsCount = 0;
 
     if (include1v1) {
-      (matches || []).forEach((m) => {
+      scopedMatches.forEach((m) => {
         const ps = Array.isArray(m?.players) ? m.players : [];
         const myIdx = ps.findIndex(p => Number(p?.playerId) === pid);
         if (myIdx < 0) return;
@@ -882,7 +1012,7 @@
     }
 
     if (include2v2) {
-      (dypMatches || []).forEach((dm) => {
+      scopedDyp.forEach((dm) => {
         const statsArr = Array.isArray(dm?.playerStats) ? dm.playerStats : [];
         const myStat = statsArr.find(ps => Number(ps?.playerId) === pid);
         const inA = (dm?.teamA || []).some(p => Number(p?.playerId || p?.statsPlayerId) === pid);
@@ -1051,6 +1181,7 @@
     OCHE_ROUND_TRIP_METERS,
     sha256Hex,
     verifyPlayerPin,
+    calcWalkedMeters,
     calcWalkedKm,
     deriveGamedayStandings,
     aggregatePlayers,

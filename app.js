@@ -46,9 +46,12 @@
     statsYearFilter: 'all', // 'all' | seasonId
     statsChartGamedayFilter: 'all',
     statsMatchesGamedayFilter: 'all',
+    statsDypMatchesGamedayFilter: 'all',
     comparePlayerIndex: 0,
     liveStatsSortBy: 'average', // 'average' | 'checkoutPercent'
     boardModeFilter: 'all', // 'all' | '1v1' | '2v2'
+    heatmapScopeFilter: 'all', // 'all' | 'gameday'
+    heatmapGamedayFilter: null, // null -> letzter gespielter Spieltag
     liveError: '',
     lastAlarmCallKey: localStorage.getItem(ALERT_CALLKEY_STORAGE) || '',
     lastChampionAlarmKey: localStorage.getItem(CHAMP_ALARM_KEY_STORAGE) || ''
@@ -350,43 +353,66 @@
     `;
   };
 
-  const initPwaBracketPanZoom = (shell) => {
+  const initPwaPanZoomShell = (shell) => {
     if (!shell || shell.dataset.panZoomBound === 'true') return;
     shell.dataset.panZoomBound = 'true';
-    const viewport = shell.querySelector('.pwa-bracket-viewport');
-    const stage = shell.querySelector('.pwa-bracket-stage');
+    const viewport = shell.querySelector('.pwa-bracket-viewport, .pwa-heatmap-viewport');
+    const stage = shell.querySelector('.pwa-bracket-stage, .pwa-heatmap-stage');
     if (!viewport || !stage) return;
 
     const svgW = Number(shell.dataset.svgW || 600);
     const svgH = Number(shell.dataset.svgH || 360);
-    const vpW = Math.max(280, viewport.clientWidth || 340);
-    const initScale = Math.min(1.0, Math.max(0.45, (vpW - 16) / svgW));
-    const st = { scale: initScale, tx: 8, ty: 8 };
+    const fitMode = shell.dataset.fitMode || 'bracket';
+    const minScale = Number(shell.dataset.minScale || (fitMode === 'center' ? 0.6 : 0.3));
+    const maxScale = Number(shell.dataset.maxScale || (fitMode === 'center' ? 5.0 : 3.0));
+
+    const computeResetPose = () => {
+      const curW = Math.max(240, viewport.clientWidth || (fitMode === 'center' ? 300 : 340));
+      const curH = Math.max(200, viewport.clientHeight || (fitMode === 'center' ? 300 : 410));
+      if (fitMode === 'center') {
+        const s = Math.min(1.35, Math.max(0.65, Math.min(curW - 12, curH - 12) / svgW));
+        return {
+          scale: s,
+          tx: (curW - svgW * s) / 2,
+          ty: (curH - svgH * s) / 2
+        };
+      }
+      return {
+        scale: Math.min(1.0, Math.max(0.45, (curW - 16) / svgW)),
+        tx: 8,
+        ty: 8
+      };
+    };
+
+    const st = computeResetPose();
 
     const applyTransform = () => {
-      st.scale = Math.max(0.3, Math.min(3.0, st.scale));
+      st.scale = Math.max(minScale, Math.min(maxScale, st.scale));
       stage.style.transform = `translate(${st.tx.toFixed(1)}px, ${st.ty.toFixed(1)}px) scale(${st.scale.toFixed(3)})`;
       stage.dataset.scale = st.scale.toFixed(3);
       stage.dataset.tx = st.tx.toFixed(1);
       stage.dataset.ty = st.ty.toFixed(1);
+      const badge = shell.querySelector('[data-panzoom-scale-label]');
+      if (badge) badge.textContent = `${Math.round(st.scale * 100)}%`;
     };
     applyTransform();
 
-    shell.querySelectorAll('[data-bracket-zoom]').forEach((btn) => {
+    shell.querySelectorAll('[data-bracket-zoom], [data-heatmap-zoom]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const act = btn.getAttribute('data-bracket-zoom');
-        const curW = Math.max(280, viewport.clientWidth || vpW);
-        const curH = Math.max(200, viewport.clientHeight || 410);
+        const act = btn.getAttribute('data-bracket-zoom') || btn.getAttribute('data-heatmap-zoom');
+        const curW = Math.max(240, viewport.clientWidth || 320);
+        const curH = Math.max(200, viewport.clientHeight || 310);
         if (act === 'reset') {
-          st.scale = Math.min(1.0, Math.max(0.45, (curW - 16) / svgW));
-          st.tx = 8;
-          st.ty = 8;
+          const resetPose = computeResetPose();
+          st.scale = resetPose.scale;
+          st.tx = resetPose.tx;
+          st.ty = resetPose.ty;
           applyTransform();
           return;
         }
-        const factor = act === 'in' ? 1.25 : 0.8;
-        const nextScale = Math.max(0.3, Math.min(3.0, st.scale * factor));
+        const factor = act === 'in' ? 1.3 : 0.77;
+        const nextScale = Math.max(minScale, Math.min(maxScale, st.scale * factor));
         const ratio = nextScale / st.scale;
         const cx = curW / 2;
         const cy = curH / 2;
@@ -424,7 +450,7 @@
       if (pointers.size === 2 && pinchOrigin) {
         const pts = Array.from(pointers.values());
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        const nextScale = Math.max(0.3, Math.min(3.0, pinchOrigin.scale * (dist / pinchOrigin.dist)));
+        const nextScale = Math.max(minScale, Math.min(maxScale, pinchOrigin.scale * (dist / pinchOrigin.dist)));
         const ratio = nextScale / pinchOrigin.scale;
         st.tx = pinchOrigin.midX - (pinchOrigin.midX - pinchOrigin.tx) * ratio;
         st.ty = pinchOrigin.midY - (pinchOrigin.midY - pinchOrigin.ty) * ratio;
@@ -457,7 +483,7 @@
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
       const factor = e.deltaY < 0 ? 1.15 : 0.87;
-      const nextScale = Math.max(0.3, Math.min(3.0, st.scale * factor));
+      const nextScale = Math.max(minScale, Math.min(maxScale, st.scale * factor));
       const ratio = nextScale / st.scale;
       st.tx = px - (px - st.tx) * ratio;
       st.ty = py - (py - st.ty) * ratio;
@@ -642,8 +668,11 @@
       statsYearFilter: appState.statsYearFilter,
       statsChartGamedayFilter: appState.statsChartGamedayFilter,
       statsMatchesGamedayFilter: appState.statsMatchesGamedayFilter,
+      statsDypMatchesGamedayFilter: appState.statsDypMatchesGamedayFilter,
       liveStatsSortBy: appState.liveStatsSortBy,
       boardModeFilter: appState.boardModeFilter,
+      heatmapScopeFilter: appState.heatmapScopeFilter,
+      heatmapGamedayFilter: appState.heatmapGamedayFilter,
       windowScrollY: (typeof extra.windowScrollY === 'number')
         ? extra.windowScrollY
         : (typeof window !== 'undefined' ? (window.scrollY || 0) : 0)
@@ -724,11 +753,20 @@
       if (typeof saved.statsMatchesGamedayFilter === 'string' && saved.statsMatchesGamedayFilter) {
         appState.statsMatchesGamedayFilter = saved.statsMatchesGamedayFilter;
       }
+      if (typeof saved.statsDypMatchesGamedayFilter === 'string' && saved.statsDypMatchesGamedayFilter) {
+        appState.statsDypMatchesGamedayFilter = saved.statsDypMatchesGamedayFilter;
+      }
       if (saved.liveStatsSortBy === 'average' || saved.liveStatsSortBy === 'checkoutPercent') {
         appState.liveStatsSortBy = saved.liveStatsSortBy;
       }
       if (saved.boardModeFilter === 'all' || saved.boardModeFilter === '1v1' || saved.boardModeFilter === '2v2') {
         appState.boardModeFilter = saved.boardModeFilter;
+      }
+      if (saved.heatmapScopeFilter === 'all' || saved.heatmapScopeFilter === 'gameday') {
+        appState.heatmapScopeFilter = saved.heatmapScopeFilter;
+      }
+      if (saved.heatmapGamedayFilter != null && saved.heatmapGamedayFilter !== '') {
+        appState.heatmapGamedayFilter = Number(saved.heatmapGamedayFilter);
       }
     }
   };
@@ -1309,12 +1347,17 @@
     matchesPlayed: 0, wins: 0, losses: 0, winRate: 0, legsWon: 0, legsLost: 0, legDiff: 0,
     average: 0, first9Average: 0, checkoutPercent: 0, checkoutsHit: 0, checkoutsAttempts: 0,
     highestFinish: 0, bestLegDarts: null, count180: 0, count140: 0, count100: 0, count60: 0,
-    count26: 0, leberhaken: 0, walkedKm: 0, totalDarts: 0, grandChampionTitles: 0,
+    count26: 0, leberhaken: 0, walkedMeters: 0, walkedKm: 0, walkVisits: 0,
+    totalDarts: 0, oneVoneDarts: 0, dypDarts: 0, walkedDarts: 0, grandChampionTitles: 0,
     placements: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 }
   });
 
   const renderCoreStatsCardsHtml = (me, opts = {}) => {
-    const visitsCount = Math.ceil((me.totalDarts || 0) / 3);
+    const visitsCount = Number(me.walkVisits || Math.ceil((me.totalDarts || 0) / 3));
+    const oneVoneDarts = Number(me.oneVoneDarts ?? me.totalDarts ?? 0);
+    const dypDarts = Number(me.dypDarts || 0);
+    const walkedDarts = Number(me.walkedDarts ?? (oneVoneDarts + dypDarts));
+    const walkedMeters = Number(me.walkedMeters ?? Engine.calcWalkedMeters?.(visitsCount, true) ?? (me.walkedKm * 1000));
     const titlePrefix = opts.titlePrefix || '🎯 Alle Statistiken';
     return `
       <div class="pwa-card">
@@ -1373,9 +1416,9 @@
         <div class="pwa-card-title"><span>🚶 Gelaufene Strecke in der Dartgarage</span></div>
         <div class="kpi-tile highlight" style="display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <div class="kpi-label">Zurückgelegte Distanz (Hin &amp; Zurück)</div>
-            <div class="kpi-value" style="font-size:1.65rem;">${me.walkedKm.toFixed(2)} km</div>
-            <div class="kpi-sub">${me.totalDarts} geworfene Darts = ${visitsCount} Gänge × 4,74 m (2 × 2,37 m Oche)</div>
+            <div class="kpi-label">Zurückgelegte Distanz (1v1 + 2v2, Hin &amp; Zurück)</div>
+            <div class="kpi-value" style="font-size:1.55rem;">${me.walkedKm.toFixed(2)} km <span style="font-size:0.95rem;color:#81e6d9;font-weight:800;">(${Math.round(walkedMeters)} m)</span></div>
+            <div class="kpi-sub">${walkedDarts} Darts (1v1: ${oneVoneDarts} · 2v2: ${dypDarts}) = ${visitsCount} Gänge × 4,74 m</div>
           </div>
           <div style="font-size:2rem;">👟</div>
         </div>
@@ -1452,7 +1495,7 @@
 
   const formatDoubleDisplayLabel = (fieldKey) => (String(fieldKey || '').toUpperCase() === 'BULL' ? 'Bull' : String(fieldKey || ''));
 
-  const renderDartboardSvg = ({ mode = 'heatmap', points = [], top3Checkouts = [] } = {}) => {
+  const renderDartboardSvg = ({ mode = 'heatmap', points = [], top3Checkouts = [], compactDots = false } = {}) => {
     const cx = 150;
     const cy = 150;
     const R = 112;
@@ -1517,23 +1560,26 @@
     const outerBullFill = isHeatmap ? '#18362a' : '#15803d';
     const innerBullFill = bullTop ? '#22c55e' : (isHeatmap ? '#582127' : '#b91c1c');
 
+    const haloRadius = compactDots ? '7.0' : '11.2';
+    const dotRadius = compactDots ? '1.05' : '1.9';
+    const dotStrokeW = compactDots ? '0.35' : '0.55';
     const heatOverlaySvg = isHeatmap ? `
       <g class="heatmap-points-layer">
         ${(points || []).map((pt) => {
           const px = (cx + Math.max(-1.22, Math.min(1.22, Number(pt.x) || 0)) * R).toFixed(1);
           const py = (cy - Math.max(-1.22, Math.min(1.22, Number(pt.y) || 0)) * R).toFixed(1);
-          return `<circle cx="${px}" cy="${py}" r="12.5" fill="url(#jdgHeatGrad)" />`;
+          return `<circle cx="${px}" cy="${py}" r="${haloRadius}" fill="url(#jdgHeatGrad)" />`;
         }).join('')}
         ${(points || []).map((pt) => {
           const px = (cx + Math.max(-1.22, Math.min(1.22, Number(pt.x) || 0)) * R).toFixed(1);
           const py = (cy - Math.max(-1.22, Math.min(1.22, Number(pt.y) || 0)) * R).toFixed(1);
-          return `<circle class="heatmap-hit-dot" cx="${px}" cy="${py}" r="2.1" fill="#fef08a" stroke="#7c2d12" stroke-width="0.6" />`;
+          return `<circle class="heatmap-hit-dot" cx="${px}" cy="${py}" r="${dotRadius}" fill="#fef08a" stroke="#7c2d12" stroke-width="${dotStrokeW}" />`;
         }).join('')}
       </g>
     ` : '';
 
     return `
-      <svg viewBox="0 0 300 300" class="jdg-dartboard-svg" role="img" aria-label="${isHeatmap ? 'First-9 Scoring Heatmap Dartscheibe' : 'Checkout Top-3 Dartscheibe'}">
+      <svg width="300" height="300" viewBox="0 0 300 300" class="jdg-dartboard-svg" role="img" aria-label="${isHeatmap ? 'First-9 Scoring Heatmap Dartscheibe' : 'Checkout Top-3 Dartscheibe'}">
         <defs>
           <radialGradient id="jdgHeatGrad" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#ef4444" stop-opacity="0.72" />
@@ -1551,12 +1597,38 @@
     `;
   };
 
-  const renderPlayerBoardVisualsSectionHtml = (playerId, matchesScope = null, dypScope = null) => {
+  const renderPlayerBoardVisualsSectionHtml = (playerId, matchesScope = null, dypScope = null, gamedaysScope = null) => {
     const mode = appState.boardModeFilter || 'all';
-    const visuals = Engine.computePlayerBoardVisuals(playerId, matchesScope || getAllMatches(), dypScope || getAllDypMatches(), mode);
-    const points = visuals.scoringPoints || [];
-    const top3 = visuals.top3Checkouts || [];
-    const allCo = visuals.checkoutByDouble || [];
+    const scope = appState.heatmapScopeFilter === 'gameday' ? 'gameday' : 'all';
+    const effMatches = matchesScope || getAllMatches();
+    const effDyp = dypScope || getAllDypMatches();
+    const effGamedays = (gamedaysScope || getAllGamedays()).filter(g => g && !g.isEmptySlot && !g.isExcelArchive);
+    const latestGd = effGamedays.length > 0 ? effGamedays[effGamedays.length - 1] : null;
+    const resolvedGdId = (appState.heatmapGamedayFilter != null && effGamedays.some(g => Number(g.id) === Number(appState.heatmapGamedayFilter)))
+      ? Number(appState.heatmapGamedayFilter)
+      : (latestGd ? Number(latestGd.id) : null);
+
+    const heatmapGdFilter = scope === 'gameday' ? resolvedGdId : null;
+    const heatmapVisuals = Engine.computePlayerBoardVisuals(playerId, effMatches, effDyp, mode, heatmapGdFilter);
+    const checkoutVisuals = Engine.computePlayerBoardVisuals(playerId, effMatches, effDyp, mode, null);
+    const points = heatmapVisuals.scoringPoints || [];
+    const compactDots = scope === 'all' || points.length > 35;
+    const top3 = checkoutVisuals.top3Checkouts || [];
+    const allCo = checkoutVisuals.checkoutByDouble || [];
+
+    const scopeBarHtml = `
+      <div class="heatmap-scope-bar">
+        <div class="board-mode-tabs">
+          <button type="button" class="btn-pwa-outline ${scope === 'all' ? 'active' : ''}" data-heatmap-scope="all">All Time</button>
+          <button type="button" class="btn-pwa-outline ${scope === 'gameday' ? 'active' : ''}" data-heatmap-scope="gameday">Einzelner Spieltag</button>
+        </div>
+        ${scope === 'gameday' && effGamedays.length > 0 ? `
+          <select id="heatmap-gameday-select" class="pwa-select" style="width:auto;min-width:155px;padding:5px 8px;font-size:0.78rem;">
+            ${[...effGamedays].reverse().map(g => `<option value="${g.id}" ${Number(g.id) === Number(resolvedGdId) ? 'selected' : ''}>${escapeHtml(g.name || `Spieltag ${g.id}`)}${g.date ? ` (${escapeHtml(g.date)})` : ''}</option>`).join('')}
+          </select>
+        ` : ''}
+      </div>
+    `;
 
     const modeTabsHtml = `
       <div class="board-mode-tabs">
@@ -1570,19 +1642,38 @@
       </div>
     `;
 
+    const selectedGdObj = heatmapGdFilter != null ? effGamedays.find(g => Number(g.id) === Number(heatmapGdFilter)) : null;
+
     return `
       <div class="pwa-card">
         <div class="pwa-card-title">
           <span>🔥 Scoring-Heatmap (First 9 Darts)</span>
           ${modeTabsHtml}
         </div>
+        ${scopeBarHtml}
         <div class="board-card-subtitle">
           ${points.length > 0
-            ? `${points.length} gemessene First-9-Einschlagpunkte aus ${visuals.first9LegsCount} Legs`
-            : 'Noch keine exakten x/y-Einschlagpunkte gespeichert — ab den nächsten Spielen werden alle First-9-Darts exakt hier eingezeichnet.'}
+            ? `${points.length} gemessene First-9-Einschlagpunkte aus ${heatmapVisuals.first9LegsCount} Legs${selectedGdObj ? ` · ${escapeHtml(selectedGdObj.name)}` : ' (Gesamt / Jahresansicht)'}${compactDots ? ' · feine Punkte aktiv' : ''}`
+            : (selectedGdObj
+                ? `Keine First-9-Einschlagpunkte für „${escapeHtml(selectedGdObj.name)}“ gespeichert.`
+                : 'Noch keine exakten x/y-Einschlagpunkte gespeichert — ab den nächsten Spielen werden alle First-9-Darts exakt hier eingezeichnet.')}
         </div>
-        <div class="dartboard-center-wrap">
-          ${renderDartboardSvg({ mode: 'heatmap', points })}
+        <div class="pwa-heatmap-zoom-shell" data-svg-w="300" data-svg-h="300" data-fit-mode="center" data-min-scale="0.7" data-max-scale="5">
+          <div class="pwa-bracket-toolbar">
+            <span style="font-size:0.72rem;color:#94a3b8;font-weight:700;">
+              Zoom: <strong data-panzoom-scale-label style="color:#e2e8f0;">100%</strong> · Ziehen zum Verschieben
+            </span>
+            <div class="pwa-bracket-zoom-controls">
+              <button type="button" class="pwa-bracket-zoom-btn" data-heatmap-zoom="out" aria-label="Heatmap verkleinern">−</button>
+              <button type="button" class="pwa-bracket-zoom-btn" data-heatmap-zoom="reset">Reset</button>
+              <button type="button" class="pwa-bracket-zoom-btn" data-heatmap-zoom="in" aria-label="Heatmap vergrößern">+</button>
+            </div>
+          </div>
+          <div class="pwa-heatmap-viewport">
+            <div class="pwa-heatmap-stage">
+              ${renderDartboardSvg({ mode: 'heatmap', points, compactDots })}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1631,6 +1722,56 @@
     `;
   };
 
+  const renderDypPartnerOpponentGridHtml = (dypInsights, { isSelf = true } = {}) => {
+    const formatTiedList = (list, fallbackSingle, prefix = '') => {
+      const items = (Array.isArray(list) && list.length > 0)
+        ? list
+        : (fallbackSingle ? [fallbackSingle] : []);
+      if (items.length === 0) return { names: '—', sub: 'Keine Daten' };
+      const names = items.map(x => x.name).join(', ');
+      const first = items[0];
+      let sub;
+      if (items.length === 1) {
+        sub = `${prefix}${first.winRate.toFixed(1)}% (${first.wins}:${first.losses})`;
+      } else if (items.every(x => x.wins === first.wins && x.losses === first.losses)) {
+        sub = `${prefix}${first.winRate.toFixed(1)}% (je ${first.wins}:${first.losses})`;
+      } else {
+        sub = `${prefix}${first.winRate.toFixed(1)}% (${items.map(x => `${x.name} ${x.wins}:${x.losses}`).join(', ')})`;
+      }
+      return { names, sub };
+    };
+
+    const bestP = formatTiedList(dypInsights?.bestPartners, dypInsights?.bestPartner);
+    const worstP = formatTiedList(dypInsights?.worstPartners, dypInsights?.worstPartner);
+    const toughO = formatTiedList(dypInsights?.toughestOpponents, dypInsights?.toughestOpponent, isSelf ? 'Deine Winrate: ' : 'Winrate: ');
+    const easyO = formatTiedList(dypInsights?.easiestOpponents, dypInsights?.easiestOpponent, isSelf ? 'Deine Winrate: ' : 'Winrate: ');
+
+    return `
+      <div class="insight-grid-4">
+        <div class="insight-box" style="border-color:rgba(104,211,145,0.45);">
+          <div style="font-size:0.7rem;font-weight:800;color:#68d391;text-transform:uppercase;">🥇 Bester Mitspieler</div>
+          <div class="insight-names">${escapeHtml(bestP.names)}</div>
+          <div style="font-size:0.74rem;color:#cbd5e1;">${escapeHtml(bestP.sub)}</div>
+        </div>
+        <div class="insight-box" style="border-color:rgba(246,173,85,0.45);">
+          <div style="font-size:0.7rem;font-weight:800;color:#f6ad55;text-transform:uppercase;">🫣 Schlechtester Mitspieler</div>
+          <div class="insight-names">${escapeHtml(worstP.names)}</div>
+          <div style="font-size:0.74rem;color:#cbd5e1;">${escapeHtml(worstP.sub)}</div>
+        </div>
+        <div class="insight-box" style="border-color:rgba(252,129,129,0.5);">
+          <div style="font-size:0.7rem;font-weight:800;color:#fc8181;text-transform:uppercase;">🧱 Härtester Gegner</div>
+          <div class="insight-names">${escapeHtml(toughO.names)}</div>
+          <div style="font-size:0.74rem;color:#cbd5e1;">${escapeHtml(toughO.sub)}</div>
+        </div>
+        <div class="insight-box" style="border-color:rgba(56,178,172,0.5);">
+          <div style="font-size:0.7rem;font-weight:800;color:#38b2ac;text-transform:uppercase;">🍀 Einfachster Gegner</div>
+          <div class="insight-names">${escapeHtml(easyO.names)}</div>
+          <div style="font-size:0.74rem;color:#cbd5e1;">${escapeHtml(easyO.sub)}</div>
+        </div>
+      </div>
+    `;
+  };
+
   const renderMyStatsPage = () => {
     const filtered = getFilteredDataForStats();
     const allMatches = filtered.matches;
@@ -1642,7 +1783,8 @@
       players: appState.players,
       matches: allMatches,
       gamedays: allGamedays,
-      bracketsByGameday: filtered.bracketsByGameday
+      bracketsByGameday: filtered.bracketsByGameday,
+      dypMatches: allDyp
     });
     const me = agg.find(p => Number(p.playerId) === myId) || getEmptyPlayerAggregate(appState.loggedPlayer?.name || '—');
 
@@ -1659,12 +1801,20 @@
     const dypInsights = Engine.computeDypPartnerAndOpponentInsights(myId, allDyp);
     const dypWinrates = dypInsights.partners;
     const modeCompare = Engine.computeMy2v2Vs1v1Comparison(myId, appState.players, allMatches, allDyp);
-    const { best2v2Match, worst2v2Match } = Engine.computeBestAndWorst2v2Matches(myId, allDyp, allGamedays);
+    const { best2v2Match, worst2v2Match, allMyDypMatches } = Engine.computeBestAndWorst2v2Matches(myId, allDyp, allGamedays);
     const allMyMatches = Engine.computeMyPlayedMatches(myId, allMatches, allGamedays);
     const matchesFilterGdId = appState.statsMatchesGamedayFilter === 'all' ? null : Number(appState.statsMatchesGamedayFilter);
     const visibleMyMatches = matchesFilterGdId
       ? allMyMatches.filter(m => Number(m.gamedayId) === matchesFilterGdId)
       : allMyMatches;
+    const dypFilterGdId = appState.statsDypMatchesGamedayFilter === 'all' ? null : Number(appState.statsDypMatchesGamedayFilter);
+    const orderedMyDypMatches = [...(allMyDypMatches || [])].sort((a, b) => {
+      if (b.gamedayId !== a.gamedayId) return b.gamedayId - a.gamedayId;
+      return b.round - a.round;
+    });
+    const visibleMyDypMatches = dypFilterGdId
+      ? orderedMyDypMatches.filter(m => Number(m.gamedayId) === dypFilterGdId)
+      : orderedMyDypMatches;
 
     // Abnehmend Grün zu Grau für Platz 1 bis 10
     const top10Colors = [
@@ -1733,7 +1883,7 @@
 
       ${render2v2Vs1v1CardHtml(modeCompare)}
 
-      ${renderPlayerBoardVisualsSectionHtml(myId, allMatches, allDyp)}
+      ${renderPlayerBoardVisualsSectionHtml(myId, allMatches, allDyp, allGamedays)}
 
       ${(best2v2Match || worst2v2Match) ? `
         <div class="pwa-card">
@@ -1773,28 +1923,7 @@
         ${dypWinrates.length === 0 && dypInsights.opponents.length === 0 ? `
           <div style="color:#94a3b8;font-size:0.84rem;">Noch keine 2v2-Matches ausgewertet — ab dem nächsten Turnier erscheinen hier deine Siegquoten mit jedem Mitspieler und gegen jeden einzelnen Gegner.</div>
         ` : `
-          <div class="insight-grid-4">
-            <div class="insight-box" style="border-color:rgba(104,211,145,0.45);">
-              <div style="font-size:0.7rem;font-weight:800;color:#68d391;text-transform:uppercase;">🥇 Bester Mitspieler</div>
-              <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.bestPartner?.name || '—')}</div>
-              <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.bestPartner ? `${dypInsights.bestPartner.winRate.toFixed(1)}% (${dypInsights.bestPartner.wins}:${dypInsights.bestPartner.losses})` : 'Keine Daten'}</div>
-            </div>
-            <div class="insight-box" style="border-color:rgba(246,173,85,0.45);">
-              <div style="font-size:0.7rem;font-weight:800;color:#f6ad55;text-transform:uppercase;">🫣 Schlechtester Mitspieler</div>
-              <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.worstPartner?.name || '—')}</div>
-              <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.worstPartner ? `${dypInsights.worstPartner.winRate.toFixed(1)}% (${dypInsights.worstPartner.wins}:${dypInsights.worstPartner.losses})` : 'Keine Daten'}</div>
-            </div>
-            <div class="insight-box" style="border-color:rgba(252,129,129,0.5);">
-              <div style="font-size:0.7rem;font-weight:800;color:#fc8181;text-transform:uppercase;">🧱 Härtester Gegner</div>
-              <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.toughestOpponent?.name || '—')}</div>
-              <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.toughestOpponent ? `Deine Winrate: ${dypInsights.toughestOpponent.winRate.toFixed(1)}% (${dypInsights.toughestOpponent.wins}:${dypInsights.toughestOpponent.losses})` : 'Keine Daten'}</div>
-            </div>
-            <div class="insight-box" style="border-color:rgba(56,178,172,0.5);">
-              <div style="font-size:0.7rem;font-weight:800;color:#38b2ac;text-transform:uppercase;">🍀 Einfachster Gegner</div>
-              <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.easiestOpponent?.name || '—')}</div>
-              <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.easiestOpponent ? `Deine Winrate: ${dypInsights.easiestOpponent.winRate.toFixed(1)}% (${dypInsights.easiestOpponent.wins}:${dypInsights.easiestOpponent.losses})` : 'Keine Daten'}</div>
-            </div>
-          </div>
+          ${renderDypPartnerOpponentGridHtml(dypInsights, { isSelf: true })}
 
           ${dypWinrates.length > 0 ? `
             <div style="font-size:0.76rem;font-weight:800;color:#94a3b8;margin:4px 0;">MITSPIELER-WINRATE (2v2)</div>
@@ -1861,6 +1990,32 @@
           </div>
         `}
       </div>
+
+      <div class="pwa-card">
+        <div class="pwa-card-title">
+          <span>🎲 Meine gespielten 2v2-Matches</span>
+          <select id="stats-dyp-matches-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
+            <option value="all" ${appState.statsDypMatchesGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
+            ${allGamedays.filter(g => !g.isExcelArchive && !g.isEmptySlot).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsDypMatchesGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+          </select>
+        </div>
+        ${visibleMyDypMatches.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Keine eigenen 2v2-Matches in diesem Spieltag gefunden.</div>` : `
+          <div class="record-list">
+            ${visibleMyDypMatches.map(m => `
+              <div class="record-row" data-dyp-detail-id="${escapeHtml(m.key)}" style="cursor:pointer;border-left:3px solid ${m.won ? '#38b2ac' : '#fc8181'};">
+                <div>
+                  <div class="record-label">${m.won ? '✅ Sieg' : '❌ Niederlage'} mit ${escapeHtml(m.partnerNames.join(', ') || '—')} vs. ${escapeHtml(m.oppNames.join(' & ') || '—')} (${escapeHtml(m.scoreText)})</div>
+                  <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(m.gamedayName)} · Runde ${m.round}${m.myWalkedMeters > 0 ? ` · ${Math.round(m.myWalkedMeters)} m` : ''} · Tippen für Pfeile</div>
+                </div>
+                <div class="record-val" style="font-size:0.95rem;">
+                  <div>${m.myAvg > 0 ? `${m.myAvg.toFixed(2)} Avg` : (m.won ? 'Sieg' : 'Nied.')}</div>
+                  <div style="font-size:0.72rem;color:#94a3b8;">CO ${m.myCo.toFixed(1)}%</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
     `;
   };
 
@@ -1871,7 +2026,8 @@
       players: appState.players,
       matches: allMatches,
       gamedays: filtered.gamedays,
-      bracketsByGameday: filtered.bracketsByGameday
+      bracketsByGameday: filtered.bracketsByGameday,
+      dypMatches: filtered.dypMatches
     });
     const { bestStats, worstStats } = Engine.computeBestAndWorstRecords(agg, allMatches);
     const list = mode === 'best' ? bestStats : worstStats;
@@ -1907,7 +2063,8 @@
       players: appState.players,
       matches: allMatches,
       gamedays: filtered.gamedays,
-      bracketsByGameday: filtered.bracketsByGameday
+      bracketsByGameday: filtered.bracketsByGameday,
+      dypMatches: filtered.dypMatches
     });
 
     const myId = Number(appState.loggedPlayer?.id);
@@ -1988,6 +2145,7 @@
 
     const sMatches = getSeasonMatches(season.id);
     const sBrackets = getSeasonBrackets(season.id);
+    const sDyp = appState.dypBySeason[String(season.id)] || [];
 
     // Detailansicht eines Spieltags (Tabelle inkl. Stats + Turnierbaum)
     if (appState.selectedGamedayId) {
@@ -1996,6 +2154,7 @@
         appState.selectedGamedayId = null;
       } else {
         const gdMatches = sMatches.filter(m => Number(m.gamedayId) === Number(gd.id));
+        const gdDypMatches = sDyp.filter(m => Number(m.gamedayId) === Number(gd.id));
         const bracketEntry = sBrackets[String(gd.id)] || null;
         const standings = Engine.deriveGamedayStandings(gd, gdMatches, bracketEntry, appState.playersById);
         const aggGd = Engine.aggregatePlayers({
@@ -2003,22 +2162,43 @@
           matches: gdMatches,
           gamedays: [gd],
           bracketsByGameday: sBrackets,
-          filterGamedayId: gd.id
+          filterGamedayId: gd.id,
+          dypMatches: gdDypMatches
         });
         const aggMap = new Map(aggGd.map(a => [Number(a.playerId), a]));
 
         const bracketMatches = Object.values(bracketEntry?.koBracket?.matches || {});
-        const byGroup = {
-          winners: bracketMatches.filter(m => m.bracket === 'winners' || !m.bracket),
-          losers: bracketMatches.filter(m => m.bracket === 'losers'),
-          grand_final: bracketMatches.filter(m => m.bracket === 'grand_final')
-        };
 
         let detailBodyHtml = '';
-        if (gdMatches.length === 0) {
+        if (gdMatches.length === 0 && gdDypMatches.length === 0) {
           detailBodyHtml = `
             <div style="font-size:0.84rem;color:#cbd5e1;">
               Für diesen Spieltag sind noch keine Matches gespeichert.
+            </div>
+          `;
+        } else if (gdMatches.length === 0 && gdDypMatches.length > 0) {
+          detailBodyHtml = `
+            <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:10px;">
+              Ausgewertete 2v2-Vorrunden-Matches (${gdDypMatches.length} Spiele · Antippen für Pfeile):
+            </div>
+            <div class="record-list">
+              ${gdDypMatches.map(m => {
+                const tA = (m.teamA || []).map(p => p.name).join(' & ') || 'Team A';
+                const tB = (m.teamB || []).map(p => p.name).join(' & ') || 'Team B';
+                const sA = typeof m.scoreA === 'number' ? m.scoreA : (m.winner === 'teamA' ? 1 : 0);
+                const sB = typeof m.scoreB === 'number' ? m.scoreB : (m.winner === 'teamB' ? 1 : 0);
+                const rowKey = m.key || `${m.gamedayId}:${m.matchId}`;
+                return `
+                  <div class="record-row" data-dyp-detail-id="${escapeHtml(rowKey)}" style="cursor:pointer;">
+                    <div class="record-label">
+                      <span style="${m.winner === 'teamA' ? 'color:#68d391;font-weight:800;' : ''}">${escapeHtml(tA)}</span>
+                      vs.
+                      <span style="${m.winner === 'teamB' ? 'color:#68d391;font-weight:800;' : ''}">${escapeHtml(tB)}</span>
+                    </div>
+                    <div class="record-val">${sA} : ${sB}</div>
+                  </div>
+                `;
+              }).join('')}
             </div>
           `;
         } else if (bracketMatches.length === 0) {
@@ -2043,6 +2223,89 @@
           detailBodyHtml = renderSimplifiedPwaBracketSvgHtml(bracketEntry.koBracket);
         }
 
+        // Wenn nur 2v2-Matches vorliegen, 2v2-Spieltagsstats für die Tabelle aggregieren
+        let effectiveStandings = standings;
+        let effectiveAggMap = aggMap;
+        if (gdMatches.length === 0 && gdDypMatches.length > 0) {
+          const dypPlayerAgg = new Map();
+          gdDypMatches.forEach((m) => {
+            const winTeam = m.winner === 'teamA' ? (m.teamA || []) : (m.teamB || []);
+            const loseTeam = m.winner === 'teamA' ? (m.teamB || []) : (m.teamA || []);
+            const winIds = new Set(winTeam.map(p => Number(p.playerId || p.statsPlayerId)).filter(Boolean));
+            const ensureP = (p) => {
+              const pid = Number(p.playerId || p.statsPlayerId);
+              if (!pid) return null;
+              if (!dypPlayerAgg.has(pid)) {
+                dypPlayerAgg.set(pid, {
+                  playerId: pid, name: p.name || appState.playersById.get(pid)?.name || `#${pid}`,
+                  wins: 0, losses: 0, darts: 0, walkVisits: 0, score: 0, f9Darts: 0, f9Score: 0,
+                  coHit: 0, coAtt: 0, highestFinish: 0, bestLegDarts: null, count180: 0, count26: 0, leberhaken: 0
+                });
+              }
+              return dypPlayerAgg.get(pid);
+            };
+            [...winTeam, ...loseTeam].forEach((p) => {
+              const row = ensureP(p);
+              if (!row) return;
+              if (winIds.has(row.playerId)) row.wins += 1;
+              else row.losses += 1;
+            });
+            const legVisitsByPid = new Map();
+            const legDartsByPid = new Map();
+            if (Array.isArray(m.legs) && m.legs.length > 0) {
+              m.legs.forEach((legObj) => {
+                (legObj?.turns || []).forEach((t) => {
+                  const pid = Number(t?.pid || 0);
+                  if (!pid) return;
+                  const dLen = (Array.isArray(t.darts) && t.darts.length > 0) ? t.darts.length : 3;
+                  legVisitsByPid.set(pid, (legVisitsByPid.get(pid) || 0) + 1);
+                  legDartsByPid.set(pid, (legDartsByPid.get(pid) || 0) + dLen);
+                });
+              });
+            }
+            const handledWalkPids = new Set();
+            (m.playerStats || []).forEach((ps) => {
+              const row = ensureP({ playerId: ps.playerId, name: ps.playerName || ps.name });
+              if (!row) return;
+              const pid = row.playerId;
+              handledWalkPids.add(pid);
+              const d = legDartsByPid.has(pid) ? legDartsByPid.get(pid) : Number(ps.dartsThrown || 0);
+              let v = legVisitsByPid.has(pid) ? legVisitsByPid.get(pid) : Number(ps.visits || 0);
+              if (v <= 0 && d > 0) v = Math.ceil(d / 3);
+              row.darts += d;
+              row.walkVisits += v;
+              row.score += Number(ps.score || 0);
+              row.f9Darts += Number(ps.first9Darts || 0);
+              row.f9Score += Number(ps.first9Score || 0);
+              row.coHit += Number(ps.checkoutsHit || 0);
+              row.coAtt += Number(ps.checkoutsAttempts || 0);
+              row.count26 += Number(ps.count26 || 0);
+              row.leberhaken += Number(ps.leberhaken || 0);
+            });
+            legVisitsByPid.forEach((v, pid) => {
+              if (handledWalkPids.has(pid) || v <= 0) return;
+              const row = ensureP({ playerId: pid });
+              if (!row) return;
+              row.darts += legDartsByPid.get(pid) || 0;
+              row.walkVisits += v;
+            });
+          });
+          const sortedDyp = Array.from(dypPlayerAgg.values()).map((r) => ({
+            ...r,
+            average: r.darts > 0 ? Math.round(((r.score * 3) / r.darts) * 100) / 100 : 0,
+            first9Average: r.f9Darts > 0 ? Math.round(((r.f9Score * 3) / r.f9Darts) * 100) / 100 : 0,
+            checkoutPercent: r.coAtt > 0 ? Math.round((r.coHit / r.coAtt) * 1000) / 10 : 0,
+            walkedMeters: Engine.calcWalkedMeters ? Engine.calcWalkedMeters(r.walkVisits, true) : Math.round(r.walkVisits * 4.74 * 100) / 100
+          })).sort((a, b) => {
+            if (gd.championPlayerId && Number(a.playerId) === Number(gd.championPlayerId)) return -1;
+            if (gd.championPlayerId && Number(b.playerId) === Number(gd.championPlayerId)) return 1;
+            if (b.wins !== a.wins) return b.wins - a.wins;
+            return b.average - a.average;
+          });
+          effectiveStandings = sortedDyp.map((r, i) => ({ rank: i + 1, playerId: r.playerId, name: r.name }));
+          effectiveAggMap = new Map(sortedDyp.map(r => [Number(r.playerId), r]));
+        }
+
         return `
           <div class="pwa-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
@@ -2051,7 +2314,7 @@
             </div>
             <h2 style="margin:0 0 4px 0;font-size:1.15rem;">${escapeHtml(gd.name)}</h2>
             <div style="font-size:0.86rem;color:#feebc8;font-weight:700;margin-bottom:12px;">
-              👑 Grand Champion: ${escapeHtml(standings[0]?.name || gd.championName || '—')}
+              👑 Grand Champion: ${escapeHtml(gd.championName || effectiveStandings[0]?.name || '—')}
             </div>
 
             <div class="pwa-card-title"><span>📋 Spieltags-Tabelle &amp; Spieler-Statistiken</span></div>
@@ -2059,12 +2322,13 @@
               <table class="pwa-table">
                 <thead>
                   <tr>
-                    <th>Platz</th><th>Spieler</th><th>S:N</th><th>Avg</th><th>F9</th><th>CO-%</th><th>HF</th><th>Best</th><th>180</th><th>🧺 26</th><th>🥊 D1</th>
+                    <th>Platz</th><th>Spieler</th><th>S:N</th><th>Avg</th><th>F9</th><th>CO-%</th><th>HF</th><th>Best</th><th>Meter</th><th>180</th><th>🧺 26</th><th>🥊 D1</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${standings.map(st => {
-                    const ps = aggMap.get(Number(st.playerId)) || {};
+                  ${effectiveStandings.map(st => {
+                    const ps = effectiveAggMap.get(Number(st.playerId)) || {};
+                    const gdMeters = Math.round(Number(ps.walkedMeters || (ps.walkedKm ? ps.walkedKm * 1000 : 0)));
                     return `
                       <tr>
                         <td><strong>${st.rank}.</strong></td>
@@ -2075,6 +2339,7 @@
                         <td>${(ps.checkoutPercent || 0).toFixed(1)}%</td>
                         <td>${ps.highestFinish || '—'}</td>
                         <td>${ps.bestLegDarts || '—'}</td>
+                        <td>${gdMeters > 0 ? `${gdMeters} m` : '—'}</td>
                         <td>${ps.count180 || 0}</td>
                         <td>${ps.count26 || 0}</td>
                         <td>${ps.leberhaken || 0}</td>
@@ -2155,7 +2420,8 @@
           players: appState.players,
           matches: allMatches,
           gamedays: allGamedays,
-          bracketsByGameday: filtered.bracketsByGameday
+          bracketsByGameday: filtered.bracketsByGameday,
+          dypMatches: allDyp
         });
         const memberStats = agg.find(p => Number(p.playerId) === selectedId) || getEmptyPlayerAggregate(targetPlayer.name);
         const modeCompare = Engine.computeMy2v2Vs1v1Comparison(selectedId, appState.players, allMatches, allDyp);
@@ -2191,33 +2457,12 @@
 
           ${renderCoreStatsCardsHtml(memberStats, { titlePrefix: '📊 Haupt-Statistiken' })}
           ${render2v2Vs1v1CardHtml(modeCompare)}
-          ${renderPlayerBoardVisualsSectionHtml(selectedId, allMatches, allDyp)}
+          ${renderPlayerBoardVisualsSectionHtml(selectedId, allMatches, allDyp, allGamedays)}
 
           ${(dypInsights.partners.length > 0 || dypInsights.opponents.length > 0) ? `
             <div class="pwa-card">
               <div class="pwa-card-title"><span>🤝 2v2 Partner- &amp; Gegner-Highlights</span></div>
-              <div class="insight-grid-4">
-                <div class="insight-box" style="border-color:rgba(104,211,145,0.45);">
-                  <div style="font-size:0.7rem;font-weight:800;color:#68d391;text-transform:uppercase;">🥇 Bester Mitspieler</div>
-                  <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.bestPartner?.name || '—')}</div>
-                  <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.bestPartner ? `${dypInsights.bestPartner.winRate.toFixed(1)}% (${dypInsights.bestPartner.wins}:${dypInsights.bestPartner.losses})` : 'Keine Daten'}</div>
-                </div>
-                <div class="insight-box" style="border-color:rgba(246,173,85,0.45);">
-                  <div style="font-size:0.7rem;font-weight:800;color:#f6ad55;text-transform:uppercase;">🫣 Schlechtester Mitspieler</div>
-                  <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.worstPartner?.name || '—')}</div>
-                  <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.worstPartner ? `${dypInsights.worstPartner.winRate.toFixed(1)}% (${dypInsights.worstPartner.wins}:${dypInsights.worstPartner.losses})` : 'Keine Daten'}</div>
-                </div>
-                <div class="insight-box" style="border-color:rgba(252,129,129,0.5);">
-                  <div style="font-size:0.7rem;font-weight:800;color:#fc8181;text-transform:uppercase;">🧱 Härtester Gegner</div>
-                  <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.toughestOpponent?.name || '—')}</div>
-                  <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.toughestOpponent ? `Winrate: ${dypInsights.toughestOpponent.winRate.toFixed(1)}% (${dypInsights.toughestOpponent.wins}:${dypInsights.toughestOpponent.losses})` : 'Keine Daten'}</div>
-                </div>
-                <div class="insight-box" style="border-color:rgba(56,178,172,0.5);">
-                  <div style="font-size:0.7rem;font-weight:800;color:#38b2ac;text-transform:uppercase;">🍀 Einfachster Gegner</div>
-                  <div style="font-size:0.96rem;font-weight:900;margin-top:3px;">${escapeHtml(dypInsights.easiestOpponent?.name || '—')}</div>
-                  <div style="font-size:0.74rem;color:#cbd5e1;">${dypInsights.easiestOpponent ? `Winrate: ${dypInsights.easiestOpponent.winRate.toFixed(1)}% (${dypInsights.easiestOpponent.wins}:${dypInsights.easiestOpponent.losses})` : 'Keine Daten'}</div>
-                </div>
-              </div>
+              ${renderDypPartnerOpponentGridHtml(dypInsights, { isSelf: false })}
             </div>
           ` : ''}
         `;
@@ -2345,8 +2590,8 @@
       attachPhotoFallbackChain(imgEl, fbEl);
     });
 
-    content.querySelectorAll('.pwa-bracket-zoom-shell').forEach((shell) => {
-      initPwaBracketPanZoom(shell);
+    content.querySelectorAll('.pwa-bracket-zoom-shell, .pwa-heatmap-zoom-shell').forEach((shell) => {
+      initPwaPanZoomShell(shell);
     });
 
     // Gespeicherte Scroll-Position im Mitglieder-Kartenfeed wiederherstellen & live mittracken
@@ -2551,11 +2796,16 @@
 
     const legendHtml = `
       <div class="dyp-throws-legend">
-        ${Object.values(slotStyleByRole).map(sl => `
-          <div class="dyp-player-pill" style="color:${sl.color};background:${sl.color}1a;">
-            ● ${escapeHtml(sl.name)} <span style="opacity:0.75;font-weight:600;">(${sl.tag}${sl.stat ? ` · Avg ${Number(sl.stat.average || 0).toFixed(1)}` : ''})</span>
-          </div>
-        `).join('')}
+        ${Object.values(slotStyleByRole).map((sl) => {
+          const stM = sl.stat
+            ? Math.round(Engine.calcWalkedMeters ? Engine.calcWalkedMeters(sl.stat.visits || Math.ceil((sl.stat.dartsThrown || 0) / 3), true) : 0)
+            : 0;
+          return `
+            <div class="dyp-player-pill" style="color:${sl.color};background:${sl.color}1a;">
+              ● ${escapeHtml(sl.name)} <span style="opacity:0.75;font-weight:600;">(${sl.tag}${sl.stat ? ` · Avg ${Number(sl.stat.average || 0).toFixed(1)} · CO ${Number(sl.stat.checkoutPercent || 0).toFixed(0)}%${stM > 0 ? ` · ${stM} m` : ''}` : ''})</span>
+            </div>
+          `;
+        }).join('')}
       </div>
     `;
 
@@ -2674,11 +2924,20 @@
       if (typeof st.statsMatchesGamedayFilter === 'string' && st.statsMatchesGamedayFilter) {
         appState.statsMatchesGamedayFilter = st.statsMatchesGamedayFilter;
       }
+      if (typeof st.statsDypMatchesGamedayFilter === 'string' && st.statsDypMatchesGamedayFilter) {
+        appState.statsDypMatchesGamedayFilter = st.statsDypMatchesGamedayFilter;
+      }
       if (st.liveStatsSortBy === 'average' || st.liveStatsSortBy === 'checkoutPercent') {
         appState.liveStatsSortBy = st.liveStatsSortBy;
       }
       if (st.boardModeFilter === 'all' || st.boardModeFilter === '1v1' || st.boardModeFilter === '2v2') {
         appState.boardModeFilter = st.boardModeFilter;
+      }
+      if (st.heatmapScopeFilter === 'all' || st.heatmapScopeFilter === 'gameday') {
+        appState.heatmapScopeFilter = st.heatmapScopeFilter;
+      }
+      if (st.heatmapGamedayFilter != null && st.heatmapGamedayFilter !== '') {
+        appState.heatmapGamedayFilter = Number(st.heatmapGamedayFilter);
       }
 
       renderHeaderAndBanner();
@@ -2928,6 +3187,13 @@
         return;
       }
 
+      const heatmapScopeBtn = e.target.closest('[data-heatmap-scope]');
+      if (heatmapScopeBtn) {
+        appState.heatmapScopeFilter = heatmapScopeBtn.getAttribute('data-heatmap-scope') || 'all';
+        renderCurrentPage();
+        return;
+      }
+
       const matchDetailTrigger = e.target.closest('[data-match-detail-id]');
       if (matchDetailTrigger) {
         openMatchThrowsModal(matchDetailTrigger.getAttribute('data-match-detail-id'));
@@ -3003,12 +3269,20 @@
         appState.statsYearFilter = e.target.value || 'all';
         appState.statsChartGamedayFilter = 'all';
         appState.statsMatchesGamedayFilter = 'all';
+        appState.statsDypMatchesGamedayFilter = 'all';
+        appState.heatmapGamedayFilter = null;
         renderCurrentPage();
       } else if (e.target.id === 'stats-chart-gameday-select') {
         appState.statsChartGamedayFilter = e.target.value;
         renderCurrentPage();
       } else if (e.target.id === 'stats-matches-gameday-select') {
         appState.statsMatchesGamedayFilter = e.target.value;
+        renderCurrentPage();
+      } else if (e.target.id === 'stats-dyp-matches-gameday-select') {
+        appState.statsDypMatchesGamedayFilter = e.target.value;
+        renderCurrentPage();
+      } else if (e.target.id === 'heatmap-gameday-select') {
+        appState.heatmapGamedayFilter = Number(e.target.value) || null;
         renderCurrentPage();
       }
     });
