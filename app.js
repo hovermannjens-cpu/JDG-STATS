@@ -43,6 +43,7 @@
     selectedGamedayId: null,
     selectedMemberId: null,
     membersFeedScrollTop: 0,
+    statsYearFilter: 'all', // 'all' | seasonId
     statsChartGamedayFilter: 'all',
     statsMatchesGamedayFilter: 'all',
     comparePlayerIndex: 0,
@@ -100,6 +101,370 @@
   const getAllDypMatches = () => Object.values(appState.dypBySeason).flat();
   const getAllGamedays = () => appState.seasons.flatMap(s => s.gamedays || []);
   const getAllBrackets = () => Object.assign({}, ...Object.values(appState.bracketsBySeason));
+
+  const getFilteredDataForStats = () => {
+    const yf = String(appState.statsYearFilter || 'all');
+    if (yf === 'all') {
+      return {
+        yearFilter: 'all',
+        matches: getAllMatches(),
+        gamedays: getAllGamedays(),
+        dypMatches: getAllDypMatches(),
+        bracketsByGameday: getAllBrackets()
+      };
+    }
+    const seasonObj = appState.seasons.find(s => String(s.id) === yf);
+    if (!seasonObj) {
+      return {
+        yearFilter: 'all',
+        matches: getAllMatches(),
+        gamedays: getAllGamedays(),
+        dypMatches: getAllDypMatches(),
+        bracketsByGameday: getAllBrackets()
+      };
+    }
+    return {
+      yearFilter: String(seasonObj.id),
+      matches: getSeasonMatches(seasonObj.id),
+      gamedays: seasonObj.gamedays || [],
+      dypMatches: appState.dypBySeason[String(seasonObj.id)] || [],
+      bracketsByGameday: getSeasonBrackets(seasonObj.id)
+    };
+  };
+
+  const renderStatsYearFilterBarHtml = () => {
+    const cur = String(appState.statsYearFilter || 'all');
+    const ordered = [...(appState.seasons || [])].sort((a, b) => Number(b.id) - Number(a.id));
+    return `
+      <div class="pwa-card pwa-year-filter-bar" style="padding:10px 14px;margin-bottom:10px;">
+        <span style="font-size:0.8rem;font-weight:800;color:#81e6d9;">📅 Zeitraum / Jahr</span>
+        <select id="stats-year-filter-select" class="pwa-select" style="width:auto;min-width:175px;padding:5px 10px;font-size:0.82rem;">
+          <option value="all" ${cur === 'all' ? 'selected' : ''}>Gesamt (Alle Jahre)</option>
+          ${ordered.map(s => `<option value="${s.id}" ${cur === String(s.id) ? 'selected' : ''}>${escapeHtml(s.name || `Saison ${s.id}`)}</option>`).join('')}
+        </select>
+      </div>
+    `;
+  };
+
+  const renderSimplifiedPwaBracketSvgHtml = (koBracket) => {
+    const matches = koBracket?.matches || {};
+    const keys = Object.keys(matches);
+    if (keys.length === 0) return '';
+
+    const hasLb = keys.some(k => k.startsWith('LB-'));
+    const system = koBracket?.system || (hasLb ? 'double' : 'single');
+    const inferredMaxWbRound = keys.reduce((acc, k) => {
+      const m = /^WB-R(\d+)-/.exec(k);
+      return m ? Math.max(acc, Number(m[1])) : acc;
+    }, 2);
+    const size = Number(koBracket?.bracketSize) || Math.pow(2, inferredMaxWbRound);
+    const wbRounds = Number(koBracket?.wbRounds) || Math.log2(size);
+    const lbRounds = system === 'double' ? (Number(koBracket?.lbRounds) || (wbRounds - 1) * 2) : 0;
+
+    const BOX_W = 152;
+    const BOX_H = 44;
+    const ROW_STEP = 56;
+    const COL_GAP = 26;
+    const PAD_X = 16;
+    const TOP_LABEL_H = 26;
+
+    const pos = {};
+    const wbR1Count = size / 2;
+    const wbAreaTop = TOP_LABEL_H;
+    for (let r = 1; r <= wbRounds; r++) {
+      const mCount = size / Math.pow(2, r);
+      const step = Math.pow(2, r - 1) * ROW_STEP;
+      const x = PAD_X + (r - 1) * (BOX_W + COL_GAP);
+      for (let i = 1; i <= mCount; i++) {
+        const y = wbAreaTop + (i - 1) * step + (step - BOX_H) / 2;
+        pos[`WB-R${r}-M${i}`] = { x, y, w: BOX_W, h: BOX_H };
+      }
+    }
+
+    const wbBottom = wbAreaTop + wbR1Count * ROW_STEP;
+    let lbBottom = wbBottom;
+    const lbLabelY = wbBottom + 24;
+    const lbAreaTop = lbLabelY + 14;
+
+    if (system === 'double' && lbRounds > 0) {
+      let maxLbHeight = 0;
+      for (let lr = 1; lr <= lbRounds; lr++) {
+        const mCount = size / Math.pow(2, Math.floor((lr + 1) / 2) + 1);
+        const step = Math.pow(2, Math.floor((lr - 1) / 2)) * ROW_STEP;
+        const x = PAD_X + (lr - 1) * (BOX_W + COL_GAP);
+        maxLbHeight = Math.max(maxLbHeight, mCount * step);
+        for (let i = 1; i <= mCount; i++) {
+          const y = lbAreaTop + (i - 1) * step + (step - BOX_H) / 2;
+          pos[`LB-R${lr}-M${i}`] = { x, y, w: BOX_W, h: BOX_H };
+        }
+      }
+      lbBottom = lbAreaTop + maxLbHeight;
+    }
+
+    const gf2 = matches['GF2'];
+    const showGf2 = system === 'double' && Boolean(gf2 && gf2.status !== 'not_needed' && (gf2.player1 || gf2.player2 || gf2.status === 'finished' || gf2.status === 'live'));
+    const maxColsBeforeGf = system === 'double' ? Math.max(wbRounds, lbRounds) : wbRounds;
+    let totalCols = maxColsBeforeGf;
+
+    if (system === 'double' && matches['GF']) {
+      const wbFin = pos[`WB-R${wbRounds}-M1`];
+      const lbFin = pos[`LB-R${lbRounds}-M1`];
+      const gfX = PAD_X + maxColsBeforeGf * (BOX_W + COL_GAP);
+      const midY = (wbFin && lbFin)
+        ? Math.round(((wbFin.y + BOX_H / 2) + (lbFin.y + BOX_H / 2)) / 2 - BOX_H / 2)
+        : (wbFin ? wbFin.y : 60);
+      pos['GF'] = { x: gfX, y: midY, w: BOX_W, h: BOX_H };
+      totalCols += 1;
+      if (showGf2) {
+        pos['GF2'] = { x: gfX + BOX_W + COL_GAP, y: midY, w: BOX_W, h: BOX_H };
+        totalCols += 1;
+      }
+    }
+
+    const svgW = PAD_X * 2 + totalCols * BOX_W + Math.max(0, totalCols - 1) * COL_GAP;
+    const svgH = Math.max(180, lbBottom + 22);
+
+    const linePaths = [];
+    const addPairLine = (m1, m2, mt, color) => {
+      const r1 = pos[m1];
+      const r2 = pos[m2];
+      const rt = pos[mt];
+      if (!r1 || !r2 || !rt) return;
+      const x1 = r1.x + r1.w;
+      const y1 = r1.y + r1.h / 2;
+      const x2 = r2.x + r2.w;
+      const y2 = r2.y + r2.h / 2;
+      const xt = rt.x;
+      const yt = rt.y + rt.h / 2;
+      const xf = Math.round(Math.max(x1, x2) + (xt - Math.max(x1, x2)) * 0.5);
+      const d = `M ${x1} ${y1} H ${xf} M ${x2} ${y2} H ${xf} M ${xf} ${Math.min(y1, y2, yt)} V ${Math.max(y1, y2, yt)} M ${xf} ${yt} H ${xt}`;
+      linePaths.push(`<path d="${d}" stroke="${color}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />`);
+    };
+    const addSingleLine = (ms, mt, color) => {
+      const rs = pos[ms];
+      const rt = pos[mt];
+      if (!rs || !rt) return;
+      const xs = rs.x + rs.w;
+      const ys = rs.y + rs.h / 2;
+      const xt = rt.x;
+      const yt = rt.y + rt.h / 2;
+      const xm = Math.round((xs + xt) / 2);
+      linePaths.push(`<path d="M ${xs} ${ys} H ${xm} V ${yt} H ${xt}" stroke="${color}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />`);
+    };
+
+    for (let r = 1; r < wbRounds; r++) {
+      const mCount = size / Math.pow(2, r);
+      for (let i = 1; i <= mCount; i += 2) {
+        addPairLine(`WB-R${r}-M${i}`, `WB-R${r}-M${i + 1}`, `WB-R${r + 1}-M${Math.ceil(i / 2)}`, 'rgba(99, 179, 237, 0.55)');
+      }
+    }
+    if (system === 'double') {
+      for (let lr = 1; lr < lbRounds; lr++) {
+        const mCount = size / Math.pow(2, Math.floor((lr + 1) / 2) + 1);
+        if (lr % 2 === 1) {
+          for (let i = 1; i <= mCount; i++) {
+            addSingleLine(`LB-R${lr}-M${i}`, `LB-R${lr + 1}-M${i}`, 'rgba(246, 173, 85, 0.55)');
+          }
+        } else {
+          for (let i = 1; i <= mCount; i += 2) {
+            addPairLine(`LB-R${lr}-M${i}`, `LB-R${lr}-M${i + 1}`, `LB-R${lr + 1}-M${Math.ceil(i / 2)}`, 'rgba(246, 173, 85, 0.55)');
+          }
+        }
+      }
+      addPairLine(`WB-R${wbRounds}-M1`, `LB-R${lbRounds}-M1`, 'GF', 'rgba(246, 173, 85, 0.78)');
+      if (showGf2) addSingleLine('GF', 'GF2', 'rgba(246, 173, 85, 0.85)');
+    }
+
+    const trimName = (str) => {
+      const s = String(str || '—').trim();
+      return s.length > 17 ? `${s.slice(0, 16)}…` : s;
+    };
+
+    const matchNodes = Object.entries(pos).map(([mid, rect]) => {
+      const m = matches[mid] || {};
+      const p1 = m.player1;
+      const p2 = m.player2;
+      const p1Bye = Boolean(p1?.isBye || String(p1?.id || '').startsWith('BYE'));
+      const p2Bye = Boolean(p2?.isBye || String(p2?.id || '').startsWith('BYE'));
+      const wName = m.winner?.name || '';
+      const wId = m.winner?.statsPlayerId || m.winner?.id || null;
+      const isSameP = (p) => Boolean(p && m.winner && ((wId && (p.statsPlayerId === wId || p.id === wId)) || (wName && p.name === wName)));
+      const p1Won = isSameP(p1) && !p1Bye;
+      const p2Won = isSameP(p2) && !p2Bye;
+      const hasWinner = p1Won || p2Won || Boolean(m.winner);
+      const p1Lost = hasWinner && !p1Won;
+      const p2Lost = hasWinner && !p2Won;
+
+      const isLive = m.status === 'live';
+      const isGf = mid === 'GF' || mid === 'GF2';
+      const borderStroke = isLive ? '#22c55e' : (isGf ? '#f6ad55' : (m.status === 'ready' ? '#38bdf8' : '#2d3a54'));
+      const p1Name = p1 ? (p1Bye ? 'Freilos' : p1.name) : '—';
+      const p2Name = p2 ? (p2Bye ? 'Freilos' : p2.name) : '—';
+      const showScores = (m.status === 'finished' || m.status === 'live') && !p1Bye && !p2Bye && (Number(m.score1 || 0) > 0 || Number(m.score2 || 0) > 0);
+      const halfH = BOX_H / 2;
+
+      return `
+        <g data-simple-match-id="${escapeHtml(mid)}">
+          <rect x="${rect.x}" y="${rect.y}" width="${rect.w}" height="${rect.h}" rx="6" fill="#151d2e" stroke="${borderStroke}" stroke-width="${isLive || isGf ? '1.6' : '1.1'}" />
+          ${p1Won ? `
+            <rect x="${rect.x + 1}" y="${rect.y + 1}" width="${rect.w - 2}" height="${halfH - 1}" rx="5" fill="rgba(34, 197, 94, 0.16)" />
+            <rect x="${rect.x}" y="${rect.y + 1}" width="5" height="${halfH - 1}" rx="2" fill="#22c55e" class="pwa-winner-bar" />
+          ` : ''}
+          ${p2Won ? `
+            <rect x="${rect.x + 1}" y="${rect.y + halfH}" width="${rect.w - 2}" height="${halfH - 1}" rx="5" fill="rgba(34, 197, 94, 0.16)" />
+            <rect x="${rect.x}" y="${rect.y + halfH}" width="5" height="${halfH - 1}" rx="2" fill="#22c55e" class="pwa-winner-bar" />
+          ` : ''}
+          <line x1="${rect.x + 4}" y1="${rect.y + halfH}" x2="${rect.x + rect.w - 4}" y2="${rect.y + halfH}" stroke="rgba(148, 163, 184, 0.16)" stroke-width="1" />
+          <text x="${rect.x + 10}" y="${rect.y + 15}" font-size="10.5" font-weight="${p1Won ? '800' : '600'}" fill="${p1Won ? '#86efac' : (p1Lost || p1Bye || !p1 ? '#64748b' : '#e2e8f0')}" opacity="${p1Lost || p1Bye ? '0.42' : (!p1 ? '0.6' : '1')}" class="${p1Won ? 'pwa-slot-winner' : (p1Lost ? 'pwa-slot-loser' : '')}">${escapeHtml(trimName(p1Name))}</text>
+          ${showScores ? `<text x="${rect.x + rect.w - 8}" y="${rect.y + 15}" font-size="10" font-weight="800" text-anchor="end" fill="${p1Won ? '#86efac' : '#94a3b8'}" opacity="${p1Lost ? '0.45' : '1'}">${Number(m.score1 || 0)}</text>` : ''}
+          <text x="${rect.x + 10}" y="${rect.y + halfH + 15}" font-size="10.5" font-weight="${p2Won ? '800' : '600'}" fill="${p2Won ? '#86efac' : (p2Lost || p2Bye || !p2 ? '#64748b' : '#e2e8f0')}" opacity="${p2Lost || p2Bye ? '0.42' : (!p2 ? '0.6' : '1')}" class="${p2Won ? 'pwa-slot-winner' : (p2Lost ? 'pwa-slot-loser' : '')}">${escapeHtml(trimName(p2Name))}</text>
+          ${showScores ? `<text x="${rect.x + rect.w - 8}" y="${rect.y + halfH + 15}" font-size="10" font-weight="800" text-anchor="end" fill="${p2Won ? '#86efac' : '#94a3b8'}" opacity="${p2Lost ? '0.45' : '1'}">${Number(m.score2 || 0)}</text>` : ''}
+        </g>
+      `;
+    }).join('');
+
+    return `
+      <div class="pwa-bracket-zoom-shell" data-svg-w="${svgW}" data-svg-h="${svgH}">
+        <div class="pwa-bracket-toolbar">
+          <span style="font-size:0.74rem;color:#94a3b8;font-weight:700;">
+            ${system === 'single' ? 'Einfach-K.O.' : 'Doppel-K.O.'} · ${size}er Feld · Wischen zum Bewegen
+          </span>
+          <div class="pwa-bracket-zoom-controls">
+            <button type="button" class="pwa-bracket-zoom-btn" data-bracket-zoom="out" aria-label="Turnierbaum verkleinern">−</button>
+            <button type="button" class="pwa-bracket-zoom-btn" data-bracket-zoom="reset">Reset</button>
+            <button type="button" class="pwa-bracket-zoom-btn" data-bracket-zoom="in" aria-label="Turnierbaum vergrößern">+</button>
+          </div>
+        </div>
+        <div class="pwa-bracket-viewport">
+          <div class="pwa-bracket-stage">
+            <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" style="display:block;">
+              <text x="${PAD_X}" y="17" font-size="10.5" font-weight="800" fill="#63b3ed">${system === 'single' ? 'EINFACH-K.O. TURNIERBAUM' : 'WINNERS BRACKET'}</text>
+              ${system === 'double' && lbRounds > 0 ? `<text x="${PAD_X}" y="${lbLabelY}" font-size="10.5" font-weight="800" fill="#f6ad55">LOSERS BRACKET</text>` : ''}
+              ${pos['GF'] ? `<text x="${pos['GF'].x}" y="${Math.max(17, pos['GF'].y - 10)}" font-size="10.5" font-weight="800" fill="#feebc8">GRAND FINAL</text>` : ''}
+              ${linePaths.join('')}
+              ${matchNodes}
+            </svg>
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  const initPwaBracketPanZoom = (shell) => {
+    if (!shell || shell.dataset.panZoomBound === 'true') return;
+    shell.dataset.panZoomBound = 'true';
+    const viewport = shell.querySelector('.pwa-bracket-viewport');
+    const stage = shell.querySelector('.pwa-bracket-stage');
+    if (!viewport || !stage) return;
+
+    const svgW = Number(shell.dataset.svgW || 600);
+    const svgH = Number(shell.dataset.svgH || 360);
+    const vpW = Math.max(280, viewport.clientWidth || 340);
+    const initScale = Math.min(1.0, Math.max(0.45, (vpW - 16) / svgW));
+    const st = { scale: initScale, tx: 8, ty: 8 };
+
+    const applyTransform = () => {
+      st.scale = Math.max(0.3, Math.min(3.0, st.scale));
+      stage.style.transform = `translate(${st.tx.toFixed(1)}px, ${st.ty.toFixed(1)}px) scale(${st.scale.toFixed(3)})`;
+      stage.dataset.scale = st.scale.toFixed(3);
+      stage.dataset.tx = st.tx.toFixed(1);
+      stage.dataset.ty = st.ty.toFixed(1);
+    };
+    applyTransform();
+
+    shell.querySelectorAll('[data-bracket-zoom]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const act = btn.getAttribute('data-bracket-zoom');
+        const curW = Math.max(280, viewport.clientWidth || vpW);
+        const curH = Math.max(200, viewport.clientHeight || 410);
+        if (act === 'reset') {
+          st.scale = Math.min(1.0, Math.max(0.45, (curW - 16) / svgW));
+          st.tx = 8;
+          st.ty = 8;
+          applyTransform();
+          return;
+        }
+        const factor = act === 'in' ? 1.25 : 0.8;
+        const nextScale = Math.max(0.3, Math.min(3.0, st.scale * factor));
+        const ratio = nextScale / st.scale;
+        const cx = curW / 2;
+        const cy = curH / 2;
+        st.tx = cx - (cx - st.tx) * ratio;
+        st.ty = cy - (cy - st.ty) * ratio;
+        st.scale = nextScale;
+        applyTransform();
+      });
+    });
+
+    const pointers = new Map();
+    let dragOrigin = null;
+    let pinchOrigin = null;
+
+    viewport.addEventListener('pointerdown', (e) => {
+      viewport.setPointerCapture?.(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        dragOrigin = { x: e.clientX, y: e.clientY, tx: st.tx, ty: st.ty };
+        pinchOrigin = null;
+      } else if (pointers.size === 2) {
+        const pts = Array.from(pointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const rect = viewport.getBoundingClientRect();
+        const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+        const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+        pinchOrigin = { dist: Math.max(10, dist), scale: st.scale, tx: st.tx, ty: st.ty, midX, midY };
+        dragOrigin = null;
+      }
+    });
+
+    viewport.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2 && pinchOrigin) {
+        const pts = Array.from(pointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const nextScale = Math.max(0.3, Math.min(3.0, pinchOrigin.scale * (dist / pinchOrigin.dist)));
+        const ratio = nextScale / pinchOrigin.scale;
+        st.tx = pinchOrigin.midX - (pinchOrigin.midX - pinchOrigin.tx) * ratio;
+        st.ty = pinchOrigin.midY - (pinchOrigin.midY - pinchOrigin.ty) * ratio;
+        st.scale = nextScale;
+        applyTransform();
+      } else if (pointers.size === 1 && dragOrigin) {
+        st.tx = dragOrigin.tx + (e.clientX - dragOrigin.x);
+        st.ty = dragOrigin.ty + (e.clientY - dragOrigin.y);
+        applyTransform();
+      }
+    });
+
+    const endPtr = (e) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size === 1) {
+        const rem = Array.from(pointers.values())[0];
+        dragOrigin = { x: rem.x, y: rem.y, tx: st.tx, ty: st.ty };
+        pinchOrigin = null;
+      } else if (pointers.size === 0) {
+        dragOrigin = null;
+        pinchOrigin = null;
+      }
+    };
+    viewport.addEventListener('pointerup', endPtr);
+    viewport.addEventListener('pointercancel', endPtr);
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.15 : 0.87;
+      const nextScale = Math.max(0.3, Math.min(3.0, st.scale * factor));
+      const ratio = nextScale / st.scale;
+      st.tx = px - (px - st.tx) * ratio;
+      st.ty = py - (py - st.ty) * ratio;
+      st.scale = nextScale;
+      applyTransform();
+    }, { passive: false });
+  };
 
   const attachPhotoFallbackChain = (imgEl, fallbackEl) => {
     if (!imgEl) return;
@@ -274,6 +639,7 @@
       selectedMemberId: appState.selectedMemberId,
       membersFeedScrollTop: Number(liveFeedTop) || 0,
       comparePlayerIndex: appState.comparePlayerIndex,
+      statsYearFilter: appState.statsYearFilter,
       statsChartGamedayFilter: appState.statsChartGamedayFilter,
       statsMatchesGamedayFilter: appState.statsMatchesGamedayFilter,
       liveStatsSortBy: appState.liveStatsSortBy,
@@ -348,6 +714,9 @@
       }
       if (typeof saved.comparePlayerIndex === 'number' && Number.isFinite(saved.comparePlayerIndex)) {
         appState.comparePlayerIndex = saved.comparePlayerIndex;
+      }
+      if (typeof saved.statsYearFilter === 'string' && saved.statsYearFilter) {
+        appState.statsYearFilter = saved.statsYearFilter;
       }
       if (typeof saved.statsChartGamedayFilter === 'string' && saved.statsChartGamedayFilter) {
         appState.statsChartGamedayFilter = saved.statsChartGamedayFilter;
@@ -803,6 +1172,13 @@
       </div>
 
       ${liveStatsHtml}
+
+      ${phase !== 'dyp' && live.koBracket && Object.keys(live.koBracket.matches || {}).length > 0 ? `
+        <div class="pwa-card">
+          <div class="pwa-card-title"><span>🏆 Live K.O.-Turnierbaum</span></div>
+          ${renderSimplifiedPwaBracketSvgHtml(live.koBracket)}
+        </div>
+      ` : ''}
     `;
   };
 
@@ -851,6 +1227,78 @@
             <rect x="${svgW - padR - 134}" y="${Math.max(2, avgLineY - 20)}" width="132" height="17" rx="4" fill="rgba(20,24,33,0.9)" stroke="#f6ad55" stroke-width="1" />
             <text x="${svgW - padR - 68}" y="${Math.max(14, avgLineY - 8)}" fill="#feebc8" font-size="10" font-weight="800" text-anchor="middle">Ø Spieltag: ${overallAvg.toFixed(2)}</text>
           ` : ''}
+        </svg>
+      </div>
+    `;
+  };
+
+  const renderMultiYearTrendChartSvg = (trendSeries = []) => {
+    const activeSeries = (trendSeries || []).filter(s => (s.points || []).some(p => p.myAvg !== null || p.fieldAvg !== null));
+    if (activeSeries.length === 0) {
+      return `<div style="color:#94a3b8;font-size:0.84rem;">Noch keine Spieltags-Verläufe für das Jahres-Diagramm vorhanden.</div>`;
+    }
+
+    const useFieldFallback = !activeSeries.some(s => (s.points || []).some(p => p.myAvg !== null));
+    const allVals = [];
+    activeSeries.forEach((s) => {
+      (s.points || []).forEach((pt) => {
+        const val = useFieldFallback ? pt.fieldAvg : (pt.myAvg !== null ? pt.myAvg : pt.fieldAvg);
+        if (val !== null && val > 0) allVals.push(val);
+      });
+    });
+
+    const maxVal = Math.max(60, ...allVals.map(v => v * 1.15));
+    const minVal = 0;
+    const svgW = 540;
+    const svgH = 210;
+    const padL = 36;
+    const padR = 16;
+    const padT = 18;
+    const padB = 34;
+    const plotW = svgW - padL - padR;
+    const plotH = svgH - padT - padB;
+    const xForSlot = (slot) => padL + ((slot - 1) / 11) * plotW;
+    const yForVal = (val) => padT + plotH - ((Math.min(maxVal, Math.max(minVal, val)) - minVal) / (maxVal - minVal)) * plotH;
+
+    const linesAndDots = activeSeries.map((s) => {
+      const validPts = (s.points || []).map((pt) => {
+        const v = useFieldFallback ? pt.fieldAvg : (pt.myAvg !== null ? pt.myAvg : null);
+        return v !== null ? { slot: pt.slot, val: v } : null;
+      }).filter(Boolean);
+      if (validPts.length === 0) return '';
+      const polylinePts = validPts.map(pt => `${xForSlot(pt.slot).toFixed(1)},${yForVal(pt.val).toFixed(1)}`).join(' ');
+      return `
+        ${validPts.length >= 2 ? `<polyline points="${polylinePts}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+        ${validPts.map(pt => `
+          <circle cx="${xForSlot(pt.slot).toFixed(1)}" cy="${yForVal(pt.val).toFixed(1)}" r="4" fill="${s.color}" stroke="#0f172a" stroke-width="1.4" />
+          <text x="${xForSlot(pt.slot).toFixed(1)}" y="${(yForVal(pt.val) - 7).toFixed(1)}" fill="${s.color}" font-size="9.5" font-weight="800" text-anchor="middle">${pt.val.toFixed(1)}</text>
+        `).join('')}
+      `;
+    }).join('');
+
+    return `
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;font-size:0.74rem;color:#cbd5e1;">
+        ${activeSeries.map(s => `
+          <span style="display:inline-flex;align-items:center;gap:5px;font-weight:700;">
+            <span style="width:10px;height:10px;border-radius:999px;background:${s.color};display:inline-block;"></span>
+            ${escapeHtml(s.seasonName)}
+          </span>
+        `).join('')}
+        <span style="color:#94a3b8;margin-left:auto;">${useFieldFallback ? 'Ø Feld-Average' : 'Mein Average pro Spieltag'}</span>
+      </div>
+      <div class="avg-chart-scroll">
+        <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="display:block;max-width:none;" role="img" aria-label="Average Entwicklung nach Jahren Spieltag 1 bis 12">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.24)" stroke-width="1" />
+          ${[0, 20, 40, 60, 80].map(v => v <= maxVal ? `
+            <line x1="${padL}" y1="${yForVal(v)}" x2="${svgW - padR}" y2="${yForVal(v)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <text x="${padL - 6}" y="${yForVal(v) + 4}" fill="#94a3b8" font-size="9.5" text-anchor="end">${v}</text>
+          ` : '').join('')}
+          ${Array.from({ length: 12 }, (_, idx) => idx + 1).map(slot => `
+            <line x1="${xForSlot(slot).toFixed(1)}" y1="${padT}" x2="${xForSlot(slot).toFixed(1)}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+            <text x="${xForSlot(slot).toFixed(1)}" y="${padT + plotH + 16}" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="middle">${slot}</text>
+          `).join('')}
+          <text x="${padL + plotW / 2}" y="${svgH - 4}" fill="#94a3b8" font-size="9.5" text-anchor="middle">Spieltag 1 – 12</text>
+          ${linesAndDots}
         </svg>
       </div>
     `;
@@ -1103,9 +1551,9 @@
     `;
   };
 
-  const renderPlayerBoardVisualsSectionHtml = (playerId) => {
+  const renderPlayerBoardVisualsSectionHtml = (playerId, matchesScope = null, dypScope = null) => {
     const mode = appState.boardModeFilter || 'all';
-    const visuals = Engine.computePlayerBoardVisuals(playerId, getAllMatches(), getAllDypMatches(), mode);
+    const visuals = Engine.computePlayerBoardVisuals(playerId, matchesScope || getAllMatches(), dypScope || getAllDypMatches(), mode);
     const points = visuals.scoringPoints || [];
     const top3 = visuals.top3Checkouts || [];
     const allCo = visuals.checkoutByDouble || [];
@@ -1184,21 +1632,28 @@
   };
 
   const renderMyStatsPage = () => {
-    const allMatches = getAllMatches();
-    const allGamedays = getAllGamedays();
-    const allDyp = getAllDypMatches();
+    const filtered = getFilteredDataForStats();
+    const allMatches = filtered.matches;
+    const allGamedays = filtered.gamedays;
+    const allDyp = filtered.dypMatches;
     const myId = Number(appState.loggedPlayer?.id);
 
     const agg = Engine.aggregatePlayers({
       players: appState.players,
       matches: allMatches,
       gamedays: allGamedays,
-      bracketsByGameday: getAllBrackets()
+      bracketsByGameday: filtered.bracketsByGameday
     });
     const me = agg.find(p => Number(p.playerId) === myId) || getEmptyPlayerAggregate(appState.loggedPlayer?.name || '—');
 
     const chartGdId = appState.statsChartGamedayFilter === 'all' ? null : Number(appState.statsChartGamedayFilter);
     const chartSeries = Engine.computeGamedayAverageSeries(myId, appState.players, allMatches, allGamedays, chartGdId);
+    const trendSeasons = appState.statsYearFilter === 'all'
+      ? appState.seasons
+      : appState.seasons.filter(s => String(s.id) === String(appState.statsYearFilter));
+    const multiYearTrend = Engine.computeMultiYearAverageTrendSeries
+      ? Engine.computeMultiYearAverageTrendSeries(myId, trendSeasons, appState.matchesBySeason, appState.players)
+      : [];
 
     const { top10Legs, worstMatchEver } = Engine.computeMyTop10LegsAndWorstMatch(myId, allMatches, allGamedays);
     const dypInsights = Engine.computeDypPartnerAndOpponentInsights(myId, allDyp);
@@ -1228,9 +1683,17 @@
         </div>
         ${renderAverageBarChartSvg(chartSeries)}
       </div>
+
+      <div class="pwa-card">
+        <div class="pwa-card-title">
+          <span>📆 Average-Entwicklung pro Jahr (Spieltag 1–12)</span>
+        </div>
+        ${renderMultiYearTrendChartSvg(multiYearTrend)}
+      </div>
     `;
 
     return `
+      ${renderStatsYearFilterBarHtml()}
       ${renderCoreStatsCardsHtml(me, { extraAfterKpiHtml: avgChartCardHtml })}
 
       <div class="pwa-card">
@@ -1270,7 +1733,7 @@
 
       ${render2v2Vs1v1CardHtml(modeCompare)}
 
-      ${renderPlayerBoardVisualsSectionHtml(myId)}
+      ${renderPlayerBoardVisualsSectionHtml(myId, allMatches, allDyp)}
 
       ${(best2v2Match || worst2v2Match) ? `
         <div class="pwa-card">
@@ -1402,17 +1865,19 @@
   };
 
   const renderRecordsPage = (mode) => {
-    const allMatches = getAllMatches();
+    const filtered = getFilteredDataForStats();
+    const allMatches = filtered.matches;
     const agg = Engine.aggregatePlayers({
       players: appState.players,
       matches: allMatches,
-      gamedays: getAllGamedays(),
-      bracketsByGameday: getAllBrackets()
+      gamedays: filtered.gamedays,
+      bracketsByGameday: filtered.bracketsByGameday
     });
     const { bestStats, worstStats } = Engine.computeBestAndWorstRecords(agg, allMatches);
     const list = mode === 'best' ? bestStats : worstStats;
 
     return `
+      ${renderStatsYearFilterBarHtml()}
       <div class="pwa-card">
         <div class="pwa-card-title">
           <span>${mode === 'best' ? '🏆 Aktuelle Best-Rekorde' : '🧼 Aktuelle Worst-Rekorde'}</span>
@@ -1436,12 +1901,13 @@
   };
 
   const renderComparePage = () => {
-    const allMatches = getAllMatches();
+    const filtered = getFilteredDataForStats();
+    const allMatches = filtered.matches;
     const agg = Engine.aggregatePlayers({
       players: appState.players,
       matches: allMatches,
-      gamedays: getAllGamedays(),
-      bracketsByGameday: getAllBrackets()
+      gamedays: filtered.gamedays,
+      bracketsByGameday: filtered.bracketsByGameday
     });
 
     const myId = Number(appState.loggedPlayer?.id);
@@ -1472,6 +1938,7 @@
     ];
 
     return `
+      ${renderStatsYearFilterBarHtml()}
       <div class="pwa-card">
         <div class="compare-switcher">
           <button type="button" class="nav-arrow-btn" id="btn-compare-prev" title="Vorheriger Spieler">◀</button>
@@ -1573,38 +2040,7 @@
             </div>
           `;
         } else {
-          const isSingleKo = bracketEntry?.koBracket?.system === 'single' || (byGroup.losers.length === 0 && byGroup.grand_final.length === 0);
-          const groupsToShow = (isSingleKo
-            ? [{ key: 'winners', label: 'K.O.-Turnierbaum (Einfach-K.O.)' }]
-            : [
-                { key: 'winners', label: 'Winners Bracket' },
-                { key: 'losers', label: 'Losers Bracket' },
-                { key: 'grand_final', label: 'Grand Final' }
-              ]
-          ).filter(grp => byGroup[grp.key].some(m => m.status !== 'not_needed'));
-
-          detailBodyHtml = `
-            <div class="pwa-bracket-rounds">
-              ${groupsToShow.map(grp => `
-                <div class="pwa-bracket-col">
-                  <div class="pwa-bracket-col-title">${grp.label}</div>
-                  ${byGroup[grp.key].filter(m => m.status !== 'not_needed').map(m => `
-                    <div class="pwa-bracket-match">
-                      <div style="font-size:0.68rem;color:#718096;margin-bottom:3px;">${escapeHtml(m.roundTitle || m.id)}</div>
-                      <div class="pwa-bracket-slot ${m.winner?.name && m.winner.name === m.player1?.name ? 'is-winner' : ''}">
-                        <span>${escapeHtml(m.player1?.name || 'Freilos')}</span>
-                        <span>${m.score1 ?? 0}</span>
-                      </div>
-                      <div class="pwa-bracket-slot ${m.winner?.name && m.winner.name === m.player2?.name ? 'is-winner' : ''}">
-                        <span>${escapeHtml(m.player2?.name || 'Freilos')}</span>
-                        <span>${m.score2 ?? 0}</span>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              `).join('')}
-            </div>
-          `;
+          detailBodyHtml = renderSimplifiedPwaBracketSvgHtml(bracketEntry.koBracket);
         }
 
         return `
@@ -1711,14 +2147,15 @@
     if (selectedId != null) {
       const targetPlayer = appState.playersById.get(selectedId) || appState.players.find(p => Number(p.id) === selectedId);
       if (targetPlayer) {
-        const allMatches = getAllMatches();
-        const allGamedays = getAllGamedays();
-        const allDyp = getAllDypMatches();
+        const filtered = getFilteredDataForStats();
+        const allMatches = filtered.matches;
+        const allGamedays = filtered.gamedays;
+        const allDyp = filtered.dypMatches;
         const agg = Engine.aggregatePlayers({
           players: appState.players,
           matches: allMatches,
           gamedays: allGamedays,
-          bracketsByGameday: getAllBrackets()
+          bracketsByGameday: filtered.bracketsByGameday
         });
         const memberStats = agg.find(p => Number(p.playerId) === selectedId) || getEmptyPlayerAggregate(targetPlayer.name);
         const modeCompare = Engine.computeMy2v2Vs1v1Comparison(selectedId, appState.players, allMatches, allDyp);
@@ -1726,6 +2163,7 @@
         const candidates = getPhotoCandidates(targetPlayer.id, targetPlayer.name);
 
         return `
+          ${renderStatsYearFilterBarHtml()}
           <div class="pwa-card member-detail-header-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
               <button type="button" class="btn-pwa-outline" id="btn-back-to-members">← Alle Mitglieder</button>
@@ -1753,7 +2191,7 @@
 
           ${renderCoreStatsCardsHtml(memberStats, { titlePrefix: '📊 Haupt-Statistiken' })}
           ${render2v2Vs1v1CardHtml(modeCompare)}
-          ${renderPlayerBoardVisualsSectionHtml(selectedId)}
+          ${renderPlayerBoardVisualsSectionHtml(selectedId, allMatches, allDyp)}
 
           ${(dypInsights.partners.length > 0 || dypInsights.opponents.length > 0) ? `
             <div class="pwa-card">
@@ -1905,6 +2343,10 @@
       const fbId = imgEl.getAttribute('data-fallback-id');
       const fbEl = fbId ? document.getElementById(fbId) : imgEl.nextElementSibling;
       attachPhotoFallbackChain(imgEl, fbEl);
+    });
+
+    content.querySelectorAll('.pwa-bracket-zoom-shell').forEach((shell) => {
+      initPwaBracketPanZoom(shell);
     });
 
     // Gespeicherte Scroll-Position im Mitglieder-Kartenfeed wiederherstellen & live mittracken
@@ -2223,6 +2665,9 @@
       if (typeof st.comparePlayerIndex === 'number' && Number.isFinite(st.comparePlayerIndex)) {
         appState.comparePlayerIndex = st.comparePlayerIndex;
       }
+      if (typeof st.statsYearFilter === 'string' && st.statsYearFilter) {
+        appState.statsYearFilter = st.statsYearFilter;
+      }
       if (typeof st.statsChartGamedayFilter === 'string' && st.statsChartGamedayFilter) {
         appState.statsChartGamedayFilter = st.statsChartGamedayFilter;
       }
@@ -2325,6 +2770,10 @@
           return;
         }
         if (e.target.closest('select, input, textarea')) {
+          swipeStart = null;
+          return;
+        }
+        if (e.target.closest('.pwa-bracket-viewport')) {
           swipeStart = null;
           return;
         }
@@ -2549,6 +2998,11 @@
       } else if (e.target.id === 'gamedays-season-select') {
         appState.selectedSeasonId = Number(e.target.value);
         appState.selectedGamedayId = null;
+        renderCurrentPage();
+      } else if (e.target.id === 'stats-year-filter-select') {
+        appState.statsYearFilter = e.target.value || 'all';
+        appState.statsChartGamedayFilter = 'all';
+        appState.statsMatchesGamedayFilter = 'all';
         renderCurrentPage();
       } else if (e.target.id === 'stats-chart-gameday-select') {
         appState.statsChartGamedayFilter = e.target.value;

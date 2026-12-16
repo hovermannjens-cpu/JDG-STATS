@@ -966,6 +966,87 @@
     };
   };
 
+  const computeMultiYearAverageTrendSeries = (myPlayerId, seasons = [], matchesBySeason = {}, players = []) => {
+    const palette = ['#38b2ac', '#63b3ed', '#f6ad55', '#f472b6', '#a78bfa', '#4ade80'];
+    const myId = Number(myPlayerId);
+    const orderedSeasons = [...(seasons || [])].sort((a, b) => Number(a.id) - Number(b.id));
+
+    return orderedSeasons.map((season, sIdx) => {
+      const sMatches = Array.isArray(matchesBySeason[String(season.id)]) ? matchesBySeason[String(season.id)] : [];
+      const gds = Array.isArray(season.gamedays) ? season.gamedays : [];
+      const points = [];
+
+      for (let slot = 1; slot <= 12; slot++) {
+        const gd = gds[slot - 1] || null;
+        if (!gd || gd.isEmptySlot) {
+          points.push({ slot, hasData: false, myAvg: null, fieldAvg: null, gamedayName: `Spieltag ${slot}`, date: '' });
+          continue;
+        }
+        const gdMatches = sMatches.filter(m => Number(m.gamedayId) === Number(gd.id));
+        if (gdMatches.length === 0) {
+          points.push({ slot, hasData: false, myAvg: null, fieldAvg: null, gamedayName: gd.name || `Spieltag ${slot}`, date: gd.date || '' });
+          continue;
+        }
+
+        let myScore = 0;
+        let myDarts = 0;
+        let myFallbackAvgSum = 0;
+        let myFallbackAvgCnt = 0;
+        let allScore = 0;
+        let allDarts = 0;
+        let allFallbackAvgSum = 0;
+        let allFallbackAvgCnt = 0;
+
+        gdMatches.forEach((m) => {
+          (m.players || []).forEach((ps) => {
+            const darts = Number(ps.dartsThrown || 0);
+            const avg = Number(ps.average || 0);
+            const sc = Number(ps.score || 0) || (darts > 0 && avg > 0 ? Math.round((avg * darts) / 3) : 0);
+            if (darts > 0 && sc > 0) {
+              allDarts += darts;
+              allScore += sc;
+            } else if (avg > 0) {
+              allFallbackAvgSum += avg;
+              allFallbackAvgCnt += 1;
+            }
+            if (Number(ps.playerId) === myId) {
+              if (darts > 0 && sc > 0) {
+                myDarts += darts;
+                myScore += sc;
+              } else if (avg > 0) {
+                myFallbackAvgSum += avg;
+                myFallbackAvgCnt += 1;
+              }
+            }
+          });
+        });
+
+        const myAvg = myDarts > 0
+          ? Math.round(((myScore * 3) / myDarts) * 100) / 100
+          : (myFallbackAvgCnt > 0 ? Math.round((myFallbackAvgSum / myFallbackAvgCnt) * 100) / 100 : null);
+        const fieldAvg = allDarts > 0
+          ? Math.round(((allScore * 3) / allDarts) * 100) / 100
+          : (allFallbackAvgCnt > 0 ? Math.round((allFallbackAvgSum / allFallbackAvgCnt) * 100) / 100 : null);
+
+        points.push({
+          slot,
+          hasData: myAvg !== null || fieldAvg !== null,
+          myAvg,
+          fieldAvg,
+          gamedayName: gd.name || `Spieltag ${slot}`,
+          date: gd.date || ''
+        });
+      }
+
+      return {
+        seasonId: season.id,
+        seasonName: season.name || `Jahr ${sIdx + 1}`,
+        color: palette[sIdx % palette.length],
+        points
+      };
+    });
+  };
+
   window.JdgStatsEngine = {
     OCHE_ROUND_TRIP_METERS,
     sha256Hex,
@@ -983,6 +1064,7 @@
     computeMyPlayedMatches,
     computeMyTop10LegsAndWorstMatch,
     computeGamedayAverageSeries,
+    computeMultiYearAverageTrendSeries,
     computePlayerBoardVisuals
   };
 })();
