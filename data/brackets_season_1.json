@@ -1,1 +1,17 @@
-{}
+{
+  "12": {
+    "gamedayId": 12,
+    "name": "Spieltag 12 (11.12.2026)",
+    "date": "2026-12-11",
+    "championPlayerId": 16,
+    "championName": "Phil",
+    "standings": [
+      {
+        "rank": 1,
+        "playerId": 16,
+        "name": "Phil"
+      }
+    ],
+    "koBracket": null
+  }
+}
