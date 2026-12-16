@@ -81,6 +81,15 @@
         "name": "Spieltag November 26",
         "date": "2026-11-28",
         "createdAt": "2026-11-28 09:48:39"
+      },
+      {
+        "id": 12,
+        "seasonId": 1,
+        "name": "Spieltag 12 (11.12.2026)",
+        "date": "2026-12-11",
+        "createdAt": "2026-12-16T07:12:16.025Z",
+        "championPlayerId": 16,
+        "championName": "Phil"
       }
     ]
   }
