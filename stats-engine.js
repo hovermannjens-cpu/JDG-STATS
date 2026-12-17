@@ -172,8 +172,13 @@
     gamedays = [],
     bracketsByGameday = {},
     filterGamedayId = null,
-    dypMatches = []
+    dypMatches = [],
+    modeFilter = null
   }) => {
+    const hasExplicitMode = modeFilter === 'all' || modeFilter === '1v1' || modeFilter === '2v2';
+    const include1v1 = !hasExplicitMode || modeFilter === 'all' || modeFilter === '1v1';
+    const include2v2Stats = hasExplicitMode && (modeFilter === 'all' || modeFilter === '2v2');
+    const include2v2Walk = !hasExplicitMode || modeFilter === 'all' || modeFilter === '2v2';
     const playersById = new Map();
     const map = new Map();
 
@@ -183,9 +188,9 @@
       map.set(pid, createEmptyPlayerStats(p));
     });
 
-    const filteredMatches = filterGamedayId
+    const filteredMatches = (include1v1 ? (filterGamedayId
       ? matches.filter(m => Number(m.gamedayId) === Number(filterGamedayId))
-      : matches;
+      : matches) : []);
 
     filteredMatches.forEach((m) => {
       (m.players || []).forEach((ps, pIdx) => {
@@ -256,23 +261,46 @@
       });
     });
 
-    // 2v2 DYP-Gänge & geworfene Darts ausschließlich dem Spieler anrechnen, der tatsächlich geworfen hat
-    const filteredDyp = filterGamedayId
-      ? (dypMatches || []).filter(dm => Number(dm?.gamedayId) === Number(filterGamedayId))
-      : (dypMatches || []);
+    // 2v2 DYP-Gänge & geworfene Darts (und bei explizitem Modus 'all'/'2v2' alle 2v2-Match-Statistiken)
+    const filteredDyp = include2v2Walk
+      ? (filterGamedayId
+          ? (dypMatches || []).filter(dm => Number(dm?.gamedayId) === Number(filterGamedayId))
+          : (dypMatches || []))
+      : [];
 
     filteredDyp.forEach((dm) => {
       if (!dm) return;
       const turnsVisitsByPid = new Map();
       const turnsDartsByPid = new Map();
+      const turnsScoreByPid = new Map();
+      const turns180ByPid = new Map();
+      const turns140ByPid = new Map();
+      const turns100ByPid = new Map();
+      const turns60ByPid = new Map();
+      const turns26ByPid = new Map();
+      const turnsLbByPid = new Map();
+      const turnsHfByPid = new Map();
+
       if (Array.isArray(dm.legs) && dm.legs.length > 0) {
         dm.legs.forEach((legObj) => {
-          (legObj?.turns || []).forEach((t) => {
+          const turns = Array.isArray(legObj?.turns) ? legObj.turns : [];
+          turns.forEach((t) => {
             const pid = Number(t?.pid || 0);
             if (!pid) return;
             const dLen = (Array.isArray(t.darts) && t.darts.length > 0) ? t.darts.length : 3;
+            const pts = t.bust ? 0 : Math.max(0, Number(t.pts || 0));
             turnsVisitsByPid.set(pid, (turnsVisitsByPid.get(pid) || 0) + 1);
             turnsDartsByPid.set(pid, (turnsDartsByPid.get(pid) || 0) + dLen);
+            turnsScoreByPid.set(pid, (turnsScoreByPid.get(pid) || 0) + pts);
+            if (pts === 180) turns180ByPid.set(pid, (turns180ByPid.get(pid) || 0) + 1);
+            else if (pts >= 140) turns140ByPid.set(pid, (turns140ByPid.get(pid) || 0) + 1);
+            else if (pts >= 100) turns100ByPid.set(pid, (turns100ByPid.get(pid) || 0) + 1);
+            else if (pts >= 60) turns60ByPid.set(pid, (turns60ByPid.get(pid) || 0) + 1);
+            if (isTrue26Turn(t)) turns26ByPid.set(pid, (turns26ByPid.get(pid) || 0) + 1);
+            if (!t.bust && Number(t.rem) === 2) turnsLbByPid.set(pid, 1);
+            if (!t.bust && Number(t.rem) === 0 && pts > 0) {
+              turnsHfByPid.set(pid, Math.max(turnsHfByPid.get(pid) || 0, pts));
+            }
           });
         });
       }
@@ -285,7 +313,7 @@
         const darts = turnsDartsByPid.has(pid) ? turnsDartsByPid.get(pid) : Number(ps.dartsThrown || 0);
         let visits = turnsVisitsByPid.has(pid) ? turnsVisitsByPid.get(pid) : Number(ps.visits || 0);
         if (visits <= 0 && darts > 0) visits = Math.ceil(darts / 3);
-        if (darts <= 0 && visits <= 0) return;
+        if (!include2v2Stats && darts <= 0 && visits <= 0) return;
 
         if (!map.has(pid)) {
           const fallbackP = { id: pid, name: ps.name || ps.playerName || `Spieler ${pid}` };
@@ -295,6 +323,45 @@
         const agg = map.get(pid);
         agg.dypDarts += darts;
         agg.walkVisits += visits;
+
+        if (include2v2Stats && (dm.winner === 'teamA' || dm.winner === 'teamB')) {
+          const inA = (dm.teamA || []).some(p => Number(p?.playerId || p?.statsPlayerId) === pid) || ps.team === 'A';
+          const inB = (dm.teamB || []).some(p => Number(p?.playerId || p?.statsPlayerId) === pid) || ps.team === 'B';
+          if (inA || inB) {
+            agg.matchesPlayed += 1;
+            const won = (inA && dm.winner === 'teamA') || (inB && dm.winner === 'teamB');
+            if (won) agg.wins += 1;
+            else agg.losses += 1;
+            const sA = typeof dm.scoreA === 'number' ? dm.scoreA : (dm.winner === 'teamA' ? 1 : 0);
+            const sB = typeof dm.scoreB === 'number' ? dm.scoreB : (dm.winner === 'teamB' ? 1 : 0);
+            agg.legsWon += inA ? sA : sB;
+            agg.legsLost += inA ? sB : sA;
+
+            const statDarts = Number(ps.dartsThrown || 0) || darts;
+            const statScore = Number(ps.score || 0) || turnsScoreByPid.get(pid) || (statDarts > 0 && ps.average ? Math.round(Number(ps.average) * statDarts / 3) : 0);
+            agg.totalDarts += statDarts;
+            agg.totalScore += statScore;
+            if (statScore > 0 && statDarts > 0) {
+              agg.avgDarts += statDarts;
+              agg.avgScore += statScore;
+            }
+            const f9D = Number(ps.first9Darts || 0) || (ps.first9Average && statDarts > 0 ? statDarts : 0);
+            const f9Val = Number(ps.first9Average || 0) || (Number(ps.first9Darts || 0) > 0 ? (Number(ps.first9Score || 0) * 3) / Number(ps.first9Darts) : 0);
+            if (f9Val > 0 && f9D > 0) {
+              agg.first9Weighted += f9Val * f9D;
+              agg.first9Darts += f9D;
+            }
+            agg.checkoutsHit += Number(ps.checkoutsHit || 0);
+            agg.checkoutsAttempts += Number(ps.checkoutsAttempts || 0);
+            agg.highestFinish = Math.max(agg.highestFinish, Number(ps.highestFinish || 0), turnsHfByPid.get(pid) || 0);
+            agg.count180 += ps.count180 != null ? Number(ps.count180) : (turns180ByPid.get(pid) || 0);
+            agg.count140 += ps.count140 != null ? Number(ps.count140) : (turns140ByPid.get(pid) || 0);
+            agg.count100 += ps.count100 != null ? Number(ps.count100) : (turns100ByPid.get(pid) || 0);
+            agg.count60 += ps.count60 != null ? Number(ps.count60) : (turns60ByPid.get(pid) || 0);
+            agg.count26 += ps.count26 != null ? Number(ps.count26) : (turns26ByPid.get(pid) || 0);
+            agg.leberhaken += ps.leberhaken != null ? Math.min(1, Number(ps.leberhaken)) : (turnsLbByPid.get(pid) || 0);
+          }
+        }
       });
 
       turnsVisitsByPid.forEach((visits, pid) => {
@@ -308,6 +375,34 @@
         const agg = map.get(pid);
         agg.dypDarts += darts;
         agg.walkVisits += visits;
+        if (include2v2Stats && (dm.winner === 'teamA' || dm.winner === 'teamB')) {
+          const inA = (dm.teamA || []).some(p => Number(p?.playerId || p?.statsPlayerId) === pid);
+          const inB = (dm.teamB || []).some(p => Number(p?.playerId || p?.statsPlayerId) === pid);
+          if (inA || inB) {
+            agg.matchesPlayed += 1;
+            const won = (inA && dm.winner === 'teamA') || (inB && dm.winner === 'teamB');
+            if (won) agg.wins += 1;
+            else agg.losses += 1;
+            const sA = typeof dm.scoreA === 'number' ? dm.scoreA : (dm.winner === 'teamA' ? 1 : 0);
+            const sB = typeof dm.scoreB === 'number' ? dm.scoreB : (dm.winner === 'teamB' ? 1 : 0);
+            agg.legsWon += inA ? sA : sB;
+            agg.legsLost += inA ? sB : sA;
+            const sc = turnsScoreByPid.get(pid) || 0;
+            agg.totalDarts += darts;
+            agg.totalScore += sc;
+            if (sc > 0 && darts > 0) {
+              agg.avgDarts += darts;
+              agg.avgScore += sc;
+            }
+            agg.highestFinish = Math.max(agg.highestFinish, turnsHfByPid.get(pid) || 0);
+            agg.count180 += turns180ByPid.get(pid) || 0;
+            agg.count140 += turns140ByPid.get(pid) || 0;
+            agg.count100 += turns100ByPid.get(pid) || 0;
+            agg.count60 += turns60ByPid.get(pid) || 0;
+            agg.count26 += turns26ByPid.get(pid) || 0;
+            agg.leberhaken += turnsLbByPid.get(pid) || 0;
+          }
+        }
       });
     });
 
@@ -351,11 +446,13 @@
     return list;
   };
 
-  const computeBestAndWorstRecords = (aggregatedList = [], matches = []) => {
+  const computeBestAndWorstRecords = (aggregatedList = [], matches = [], { dypMatches = [], modeFilter = null } = {}) => {
     const active = aggregatedList.filter(p => p.matchesPlayed > 0 || p.walkedDarts > 0);
     const matchesActive = aggregatedList.filter(p => p.matchesPlayed > 0);
     const qualified = aggregatedList.filter(p => p.matchesPlayed >= 3);
     const seasonPool = qualified.length > 0 ? qualified : matchesActive;
+    const include1v1 = modeFilter !== '2v2';
+    const include2v2 = modeFilter === 'all' || modeFilter === '2v2';
 
     const pickMax = (pool, fn, minVal = 0) => {
       let holders = [];
@@ -396,19 +493,36 @@
     // Einzelmatch-Pannen über alle Matches
     let worstMatchAvg = null;
     let bestSingleMatchAvg = null;
-    matches.forEach((m) => {
-      if (!m || m.isArchiveAggregate) return;
-      (m.players || []).forEach((ps) => {
-        const avg = Number(ps.average || 0);
-        if (avg > 0 && (!worstMatchAvg || avg < worstMatchAvg.value)) {
-          worstMatchAvg = { playerName: ps.playerName, playerId: Number(ps.playerId), value: avg };
-        }
-        if (avg > 0 && (!bestSingleMatchAvg || avg > bestSingleMatchAvg.value)) {
-          bestSingleMatchAvg = { playerName: ps.playerName, playerId: Number(ps.playerId), value: avg };
-        }
+    if (include1v1) {
+      matches.forEach((m) => {
+        if (!m || m.isArchiveAggregate) return;
+        (m.players || []).forEach((ps) => {
+          const avg = Number(ps.average || 0);
+          if (avg > 0 && (!worstMatchAvg || avg < worstMatchAvg.value)) {
+            worstMatchAvg = { playerName: ps.playerName, playerId: Number(ps.playerId), value: avg };
+          }
+          if (avg > 0 && (!bestSingleMatchAvg || avg > bestSingleMatchAvg.value)) {
+            bestSingleMatchAvg = { playerName: ps.playerName, playerId: Number(ps.playerId), value: avg };
+          }
+        });
       });
-    });
+    }
+    if (include2v2) {
+      (dypMatches || []).forEach((dm) => {
+        if (!dm) return;
+        (dm.playerStats || []).forEach((ps) => {
+          const avg = Number(ps.average || 0);
+          if (avg > 0 && (!worstMatchAvg || avg < worstMatchAvg.value)) {
+            worstMatchAvg = { playerName: ps.name || ps.playerName, playerId: Number(ps.playerId), value: avg };
+          }
+          if (avg > 0 && (!bestSingleMatchAvg || avg > bestSingleMatchAvg.value)) {
+            bestSingleMatchAvg = { playerName: ps.name || ps.playerName, playerId: Number(ps.playerId), value: avg };
+          }
+        });
+      });
+    }
 
+    const winsLabel = modeFilter === '2v2' ? 'Meiste Siege (2v2)' : (modeFilter === 'all' ? 'Meiste Siege (1v1+2v2)' : 'Meiste Siege (1v1)');
     const bestStats = [
       { label: 'Bester Saison-Average', unit: 'Pkt', rec: pickMax(seasonPool, p => p.average) },
       { label: 'Höchster Einzelmatch-Average', unit: 'Pkt', rec: bestSingleMatchAvg },
@@ -418,7 +532,7 @@
       { label: 'Kürzestes Best Leg', unit: 'Darts', rec: pickMin(matchesActive.filter(p => p.bestLegDarts > 0), p => p.bestLegDarts) },
       { label: 'Meiste 180er', unit: '×', rec: pickMax(matchesActive, p => p.count180) },
       { label: 'Meiste 140+ Aufnahmen', unit: '×', rec: pickMax(matchesActive, p => p.count140) },
-      { label: 'Meiste Siege (1v1)', unit: 'Siege', rec: pickMax(matchesActive, p => p.wins) },
+      { label: winsLabel, unit: 'Siege', rec: pickMax(matchesActive, p => p.wins) },
       { label: 'Meiste Grand-Champion-Titel', unit: 'Titel', rec: pickMax(matchesActive, p => p.grandChampionTitles) },
       { label: 'Meiste gelaufene Kilometer', unit: 'km', rec: pickMax(active, p => p.walkedKm) }
     ];
@@ -437,7 +551,7 @@
     return { bestStats, worstStats };
   };
 
-  const computeHeadToHead = (myPlayerId, otherPlayerId, matches = []) => {
+  const computeHeadToHead = (myPlayerId, otherPlayerId, matches = [], { dypMatches = [], modeFilter = null } = {}) => {
     const id1 = Number(myPlayerId);
     const id2 = Number(otherPlayerId);
     let myWins = 0;
@@ -445,29 +559,63 @@
     let myLegs = 0;
     let otherLegs = 0;
     const directMatches = [];
+    const include1v1 = modeFilter !== '2v2';
+    const include2v2 = modeFilter === 'all' || modeFilter === '2v2';
 
-    matches.forEach((m) => {
-      if (!m || m.isArchiveAggregate) return;
-      const ps = m.players || [];
-      const p1 = ps.find(x => Number(x.playerId) === id1);
-      const p2 = ps.find(x => Number(x.playerId) === id2);
-      if (!p1 || !p2) return;
+    if (include1v1) {
+      matches.forEach((m) => {
+        if (!m || m.isArchiveAggregate) return;
+        const ps = m.players || [];
+        const p1 = ps.find(x => Number(x.playerId) === id1);
+        const p2 = ps.find(x => Number(x.playerId) === id2);
+        if (!p1 || !p2) return;
 
-      const iWon = Number(m.winnerPlayerId) === id1 || Number(p1.legsWon) > Number(p2.legsWon);
-      if (iWon) myWins++;
-      else otherWins++;
-      myLegs += Number(p1.legsWon || 0);
-      otherLegs += Number(p2.legsWon || 0);
+        const iWon = Number(m.winnerPlayerId) === id1 || Number(p1.legsWon) > Number(p2.legsWon);
+        if (iWon) myWins++;
+        else otherWins++;
+        myLegs += Number(p1.legsWon || 0);
+        otherLegs += Number(p2.legsWon || 0);
 
-      directMatches.push({
-        matchId: m.matchId,
-        createdAt: m.createdAt,
-        won: iWon,
-        scoreText: `${p1.legsWon}:${p2.legsWon}`,
-        myAvg: p1.average,
-        otherAvg: p2.average
+        directMatches.push({
+          matchId: m.matchId,
+          createdAt: m.createdAt,
+          won: iWon,
+          scoreText: `${p1.legsWon}:${p2.legsWon}`,
+          myAvg: p1.average,
+          otherAvg: p2.average
+        });
       });
-    });
+    }
+
+    if (include2v2) {
+      (dypMatches || []).forEach((dm) => {
+        if (!dm || (dm.winner !== 'teamA' && dm.winner !== 'teamB')) return;
+        const inA1 = (dm.teamA || []).some(p => Number(p?.playerId || p?.statsPlayerId) === id1);
+        const inB1 = (dm.teamB || []).some(p => Number(p?.playerId || p?.statsPlayerId) === id1);
+        const inA2 = (dm.teamA || []).some(p => Number(p?.playerId || p?.statsPlayerId) === id2);
+        const inB2 = (dm.teamB || []).some(p => Number(p?.playerId || p?.statsPlayerId) === id2);
+        if (!((inA1 && inB2) || (inB1 && inA2))) return;
+
+        const iWon = (inA1 && dm.winner === 'teamA') || (inB1 && dm.winner === 'teamB');
+        if (iWon) myWins++;
+        else otherWins++;
+        const sA = typeof dm.scoreA === 'number' ? dm.scoreA : (dm.winner === 'teamA' ? 1 : 0);
+        const sB = typeof dm.scoreB === 'number' ? dm.scoreB : (dm.winner === 'teamB' ? 1 : 0);
+        myLegs += inA1 ? sA : sB;
+        otherLegs += inA1 ? sB : sA;
+
+        const st1 = (dm.playerStats || []).find(ps => Number(ps?.playerId) === id1);
+        const st2 = (dm.playerStats || []).find(ps => Number(ps?.playerId) === id2);
+        directMatches.push({
+          matchId: dm.key || dm.id,
+          createdAt: '',
+          won: iWon,
+          scoreText: `${inA1 ? sA : sB}:${inA1 ? sB : sA}`,
+          myAvg: Number(st1?.average || 0),
+          otherAvg: Number(st2?.average || 0)
+        });
+      });
+    }
 
     directMatches.reverse();
     return {

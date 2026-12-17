@@ -717,6 +717,18 @@ html, body {
   background: rgba(49, 151, 149, 0.14);
 }
 
+.live-board-follow-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.live-board-follow-link:active {
+  transform: scale(0.99);
+}
+
 /* Pop-up Alarm Modal */
 .alarm-overlay {
   position: fixed;
