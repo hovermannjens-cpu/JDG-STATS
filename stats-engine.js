@@ -1482,6 +1482,7 @@
             let coPts = 0;
             if (wonThisLeg && lastTurn && !lastTurn.bust && Number(lastTurn.pts) > 0) {
               coPts = Number(lastTurn.pts);
+              if (coPts > highestFinish) highestFinish = coPts;
               matchLegsCheckedCount += 1;
               if (coPts >= 100) highFinishCount += 1;
               checkoutsList.push({
@@ -1670,6 +1671,7 @@
             let coPts = 0;
             if (iChecked && Number(lastTurn.pts) > 0) {
               coPts = Number(lastTurn.pts);
+              if (coPts > highestFinish) highestFinish = coPts;
               if (coPts >= 100) legHfSum += 1;
               checkoutsList.push({
                 finish: coPts,

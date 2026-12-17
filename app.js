@@ -1817,7 +1817,7 @@
     `;
   };
 
-  const renderCheckoutBoardCardHtml = (playerId, matchesScope = null, dypScope = null, { modeOverride = null } = {}) => {
+  const renderCheckoutBoardCardHtml = (playerId, matchesScope = null, dypScope = null, { modeOverride = null, showModeTabs = true } = {}) => {
     const mode = modeOverride || appState.boardModeFilter || 'all';
     const effMatches = matchesScope || getAllMatches();
     const effDyp = dypScope || getAllDypMatches();
@@ -1825,12 +1825,25 @@
     const top3 = checkoutVisuals.top3Checkouts || [];
     const allCo = checkoutVisuals.checkoutByDouble || [];
 
+    const modeTabsHtml = showModeTabs ? `
+      <div class="board-mode-tabs" style="margin-bottom:8px;">
+        ${[
+          { key: 'all', label: 'Alle' },
+          { key: '1v1', label: '1v1' },
+          { key: '2v2', label: '2v2' }
+        ].map(tab => `
+          <button type="button" class="btn-pwa-outline ${mode === tab.key ? 'active' : ''}" data-board-mode="${tab.key}">${tab.label}</button>
+        `).join('')}
+      </div>
+    ` : '';
+
     return `
       <div class="pro-card">
         <div class="pwa-card-title" style="margin-bottom:8px;">
           <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Checkout-Scheibe (Top 3 Doppelfelder)</span>
           <span style="font-size:0.74rem;color:#94a3b8;">${allCo.length} Felder geprüft</span>
         </div>
+        ${modeTabsHtml}
         <div class="checkout-board-layout">
           <div class="checkout-board-visual">
             ${renderDartboardSvg({ mode: 'checkouts', top3Checkouts: top3 })}
@@ -2336,6 +2349,16 @@
         <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric"><div class="pro-metric-big">${summary.totalLegsWon}</div><div class="pro-metric-lbl">Gewonnene Legs</div></div></div>
         <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric"><div class="pro-metric-big">${summary.totalMatchesPlayed}</div><div class="pro-metric-lbl">Matches</div></div></div>
       </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <span style="font-size:0.72rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Modus-Filter</span>
+        <div class="board-mode-tabs">
+          ${[
+            { k: 'all', lbl: 'Alle (1v1+2v2)' },
+            { k: '1v1', lbl: '1v1' },
+            { k: '2v2', lbl: '2v2' }
+          ].map(m => `<button type="button" class="btn-pwa-outline ${modeFilter === m.k ? 'active' : ''}" data-stats-mode="${m.k}">${m.lbl}</button>`).join('')}
+        </div>
+      </div>
     `;
 
     let tabBodyHtml = '';
@@ -2389,17 +2412,6 @@
             <option value="last50" ${windowFilter === 'last50' ? 'selected' : ''}>Letzte 50 Legs</option>
             <option value="season" ${windowFilter === 'season' ? 'selected' : ''}>Gesamter Zeitraum</option>
           </select>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-          <span style="font-size:0.72rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Modus-Filter</span>
-          <div class="board-mode-tabs">
-            ${[
-              { k: 'all', lbl: 'Alle (1v1+2v2)' },
-              { k: '1v1', lbl: '1v1' },
-              { k: '2v2', lbl: '2v2' }
-            ].map(m => `<button type="button" class="btn-pwa-outline ${modeFilter === m.k ? 'active' : ''}" data-stats-mode="${m.k}">${m.lbl}</button>`).join('')}
-          </div>
         </div>
 
         <div class="pro-grid-2">
@@ -2758,7 +2770,7 @@
           <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric gold"><div class="pro-metric-big">${co.checkoutPercent.toFixed(1)}%</div><div class="pro-metric-lbl">${co.checkoutsHit}/${co.checkoutsAttempts} Darts</div></div></div>
         </div>
 
-        ${renderCheckoutBoardCardHtml(myId, allMatches, allDyp, { modeOverride: modeFilter })}
+        ${renderCheckoutBoardCardHtml(myId, allMatches, allDyp, { modeOverride: modeFilter, showModeTabs: false })}
 
         ${co.checkoutTrendSeries.length > 0 ? `
           <div class="pro-card">
@@ -4038,7 +4050,9 @@
 
       const statsModeBtn = e.target.closest('[data-stats-mode]');
       if (statsModeBtn) {
-        appState.statsModeFilter = statsModeBtn.getAttribute('data-stats-mode') || 'all';
+        const nextMode = statsModeBtn.getAttribute('data-stats-mode') || 'all';
+        appState.statsModeFilter = nextMode;
+        appState.boardModeFilter = nextMode;
         renderCurrentPage();
         return;
       }
@@ -4057,7 +4071,9 @@
 
       const boardModeBtn = e.target.closest('[data-board-mode]');
       if (boardModeBtn) {
-        appState.boardModeFilter = boardModeBtn.getAttribute('data-board-mode') || 'all';
+        const nextMode = boardModeBtn.getAttribute('data-board-mode') || 'all';
+        appState.boardModeFilter = nextMode;
+        appState.statsModeFilter = nextMode;
         renderCurrentPage();
         return;
       }
