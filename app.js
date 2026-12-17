@@ -44,10 +44,14 @@
     selectedMemberId: null,
     membersFeedScrollTop: 0,
     statsYearFilter: 'all', // 'all' | seasonId
+    statsActiveTab: 'form', // 'form' | 'activity' | 'scoring' | 'checkouts'
+    statsModeFilter: 'all', // 'all' | '1v1' | '2v2'
+    statsWindowFilter: 'last25', // 'last10' | 'last25' | 'last50' | 'season'
     statsChartGamedayFilter: 'all',
     statsMatchesGamedayFilter: 'all',
     statsDypMatchesGamedayFilter: 'all',
     comparePlayerIndex: 0,
+    searchModalMode: 'members', // 'members' | 'compare'
     liveStatsSortBy: 'average', // 'average' | 'checkoutPercent'
     boardModeFilter: 'all', // 'all' | '1v1' | '2v2'
     heatmapScopeFilter: 'all', // 'all' | 'gameday'
@@ -139,9 +143,9 @@
     const cur = String(appState.statsYearFilter || 'all');
     const ordered = [...(appState.seasons || [])].sort((a, b) => Number(b.id) - Number(a.id));
     return `
-      <div class="pwa-card pwa-year-filter-bar" style="padding:10px 14px;margin-bottom:10px;">
-        <span style="font-size:0.8rem;font-weight:800;color:#81e6d9;">📅 Zeitraum / Jahr</span>
-        <select id="stats-year-filter-select" class="pwa-select" style="width:auto;min-width:175px;padding:5px 10px;font-size:0.82rem;">
+      <div class="pro-card pwa-year-filter-bar" style="padding:9px 12px;margin-bottom:10px;">
+        <span style="font-size:0.74rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#94a3b8;">Zeitraum / Saison</span>
+        <select id="stats-year-filter-select" class="pwa-select" style="width:auto;min-width:175px;padding:5px 10px;font-size:0.8rem;">
           <option value="all" ${cur === 'all' ? 'selected' : ''}>Gesamt (Alle Jahre)</option>
           ${ordered.map(s => `<option value="${s.id}" ${cur === String(s.id) ? 'selected' : ''}>${escapeHtml(s.name || `Saison ${s.id}`)}</option>`).join('')}
         </select>
@@ -666,6 +670,9 @@
       membersFeedScrollTop: Number(liveFeedTop) || 0,
       comparePlayerIndex: appState.comparePlayerIndex,
       statsYearFilter: appState.statsYearFilter,
+      statsActiveTab: appState.statsActiveTab,
+      statsModeFilter: appState.statsModeFilter,
+      statsWindowFilter: appState.statsWindowFilter,
       statsChartGamedayFilter: appState.statsChartGamedayFilter,
       statsMatchesGamedayFilter: appState.statsMatchesGamedayFilter,
       statsDypMatchesGamedayFilter: appState.statsDypMatchesGamedayFilter,
@@ -746,6 +753,15 @@
       }
       if (typeof saved.statsYearFilter === 'string' && saved.statsYearFilter) {
         appState.statsYearFilter = saved.statsYearFilter;
+      }
+      if (['form', 'activity', 'scoring', 'checkouts'].includes(saved.statsActiveTab)) {
+        appState.statsActiveTab = saved.statsActiveTab;
+      }
+      if (['all', '1v1', '2v2'].includes(saved.statsModeFilter)) {
+        appState.statsModeFilter = saved.statsModeFilter;
+      }
+      if (['last10', 'last25', 'last50', 'season'].includes(saved.statsWindowFilter)) {
+        appState.statsWindowFilter = saved.statsWindowFilter;
       }
       if (typeof saved.statsChartGamedayFilter === 'string' && saved.statsChartGamedayFilter) {
         appState.statsChartGamedayFilter = saved.statsChartGamedayFilter;
@@ -1051,18 +1067,34 @@
   };
 
   // ==========================================================================
+  // PRO-DASHBOARD HAIRLINE SVG ICONS & ACHIEVEMENT BADGE SVGS
+  // ==========================================================================
+  const proIcon = (name, stroke = 'currentColor', size = 14) => {
+    const attrs = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"`;
+    if (name === 'target') return `<svg ${attrs}><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>`;
+    if (name === 'chart') return `<svg ${attrs}><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>`;
+    if (name === 'trophy') return `<svg ${attrs}><path d="M6 9H4a2 2 0 0 1-2-2V5h4"/><path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 4h12v6a6 6 0 0 1-12 0V4z"/><path d="M12 16v4"/><path d="M8 20h8"/></svg>`;
+    if (name === 'bolt') return `<svg ${attrs}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
+    if (name === 'users') return `<svg ${attrs}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+    if (name === 'calendar') return `<svg ${attrs}><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+    if (name === 'shield') return `<svg ${attrs}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+    if (name === 'search') return `<svg ${attrs}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
+    return `<svg ${attrs}><circle cx="12" cy="12" r="8"/></svg>`;
+  };
+
+  // ==========================================================================
   // SEITEN-RENDERER (1 bis 7)
   // ==========================================================================
   const renderLivePage = () => {
     const dbUrl = String(appState.liveConfig?.databaseUrl || '').trim();
     if (!dbUrl || appState.liveConfig?.enabled === false) {
       return `
-        <div class="pwa-card" style="text-align: center; padding: 28px 16px; border-color: rgba(246,173,85,0.45);">
-          <div style="font-size: 2.2rem; margin-bottom: 8px;">🔌</div>
-          <h2 style="margin: 0 0 6px 0; color: #f6ad55;">Live-Sync noch nicht verknüpft</h2>
-          <p style="margin: 0; font-size: 0.86rem; color: #cbd5e1;">
+        <div class="pro-card" style="text-align: center; padding: 28px 16px; border-color: rgba(245,158,11,0.45);">
+          <div style="display:flex;justify-content:center;margin-bottom:10px;color:#fbbf24;">${proIcon('bolt', '#fbbf24', 28)}</div>
+          <h2 style="margin: 0 0 6px 0; color: #fbbf24; font-size:1.1rem;">Live-Sync noch nicht verknüpft</h2>
+          <p style="margin: 0; font-size: 0.84rem; color: #cbd5e1;">
             Die Datei <code>data/live_config.json</code> auf GitHub enthält aktuell noch keine Firebase-URL.<br><br>
-            <strong>So verbindest du es sofort:</strong> Auf dem Turnier-PC in Chrome auf <strong>🔥 Live ✓</strong> klicken → <strong>✓ Testen &amp; Aktivieren</strong> drücken (dann wird die URL automatisch wieder in GitHub gespeichert).
+            <strong>So verbindest du es sofort:</strong> Auf dem Turnier-PC in Chrome auf <strong>Live</strong> klicken → <strong>Testen &amp; Aktivieren</strong> drücken.
           </p>
         </div>
       `;
@@ -1071,13 +1103,13 @@
     const live = appState.liveState;
     if (!live || !live.tournamentActive) {
       return `
-        <div class="pwa-card" style="text-align: center; padding: 28px 16px;">
-          <div style="font-size: 2.2rem; margin-bottom: 8px;">🎯</div>
-          <h2 style="margin: 0 0 6px 0;">Aktuell kein Live-Turnier aktiv</h2>
-          <p style="margin: 0; font-size: 0.86rem; color: #94a3b8;">
+        <div class="pro-card" style="text-align: center; padding: 28px 16px;">
+          <div style="display:flex;justify-content:center;margin-bottom:10px;color:#60a5fa;">${proIcon('target', '#60a5fa', 28)}</div>
+          <h2 style="margin: 0 0 6px 0; font-size:1.1rem;">Aktuell kein Live-Turnier aktiv</h2>
+          <p style="margin: 0; font-size: 0.84rem; color: #94a3b8;">
             Sobald das nächste Turnier auf dem Garage-PC gestartet wird (Teilnehmer einchecken + erste 2v2-Runde oder K.O.-Baum starten), erscheinen hier in Echtzeit deine Scheiben-Aufrufe, alle 5 Boards und die Live-Turnier-Statistiken.
           </p>
-          ${appState.liveError ? `<p style="margin: 10px 0 0 0; font-size: 0.78rem; color: #fc8181;">Hinweis: ${escapeHtml(appState.liveError)}</p>` : ''}
+          ${appState.liveError ? `<p style="margin: 10px 0 0 0; font-size: 0.78rem; color: #ef4444;">Hinweis: ${escapeHtml(appState.liveError)}</p>` : ''}
         </div>
       `;
     }
@@ -1085,41 +1117,127 @@
     const mySid = String(Number(appState.loggedPlayer?.id));
     const myPs = live.playerStates?.[mySid];
     const phase = live.phase || 'dyp';
-    const boards = Array.isArray(live.boards) ? live.boards : [];
+    const liveScoresMap = live.liveMatchScores && typeof live.liveMatchScores === 'object' ? live.liveMatchScores : {};
+    const rawBoards = Array.isArray(live.boards) ? live.boards : [];
+    const boardsByNum = new Map();
+    rawBoards.forEach((b) => {
+      if (!b) return;
+      const num = Number(b.boardNumber || 0);
+      if (!num) return;
+      const scoreSnap = liveScoresMap[b.autodartsMatchId || b.matchId] || null;
+      const sideAName = b.sideAName || scoreSnap?.sideAName || '';
+      const sideBName = b.sideBName || scoreSnap?.sideBName || '';
+      const sA = b.scoreLeftA != null ? b.scoreLeftA : scoreSnap?.scoreLeftA;
+      const sB = b.scoreLeftB != null ? b.scoreLeftB : scoreSnap?.scoreLeftB;
+      const isBullOff = Boolean(b.isBullOff || scoreSnap?.isBullOff || b.bullOffText);
+      boardsByNum.set(num, {
+        ...b,
+        boardNumber: num,
+        sideAName,
+        sideBName,
+        scoreLeftA: sA != null && Number.isFinite(Number(sA)) ? Number(sA) : null,
+        scoreLeftB: sB != null && Number.isFinite(Number(sB)) ? Number(sB) : null,
+        isBullOff
+      });
+    });
 
-    let statusBannerColor = 'rgba(66,153,225,0.16)';
-    let statusBorder = 'rgba(66,153,225,0.45)';
-    if (myPs?.status === 'playing_now') {
-      statusBannerColor = 'rgba(56,178,172,0.22)';
-      statusBorder = '#38b2ac';
-    } else if (myPs?.status === 'freilos') {
-      statusBannerColor = 'rgba(246,173,85,0.2)';
-      statusBorder = '#f6ad55';
+    const orderedBoards = [1, 2, 3, 4, 5].map((num) => boardsByNum.get(num) || {
+      boardNumber: num,
+      status: 'offline',
+      mode: 'idle',
+      matchLabel: 'Offline',
+      sideAName: '',
+      sideBName: '',
+      scoreLeftA: null,
+      scoreLeftB: null,
+      isBullOff: false
+    });
+
+    // Prüfe ob der eingeloggte Spieler gerade live spielt -> große Hero-Karte oben anpinnen
+    const myBoard = orderedBoards.find((b) => {
+      if (b.status !== 'in_game') return false;
+      if (myPs?.boardNumber && Number(myPs.boardNumber) === b.boardNumber) return true;
+      return Array.isArray(b.playerIds) && b.playerIds.some(pid => Number(pid) === Number(mySid));
+    }) || null;
+    const secondaryBoards = myBoard
+      ? orderedBoards.filter(b => b.boardNumber !== myBoard.boardNumber)
+      : orderedBoards;
+
+    // 45-Sekunden-Stale-Hinweis wenn updatedAt älter als 45s
+    let staleNoticeHtml = '';
+    if (live.updatedAt) {
+      const updatedMs = Date.parse(live.updatedAt);
+      if (Number.isFinite(updatedMs) && (Date.now() - updatedMs) > 45000) {
+        const d = new Date(updatedMs);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        staleNoticeHtml = `<div class="live-stale-note">Live-Stand von ${hh}:${mm} (Verbindung pausiert)</div>`;
+      }
     }
+
+    const extractPairNames = (b) => {
+      if (b.sideAName && b.sideBName) return { a: b.sideAName, b: b.sideBName };
+      const lbl = String(b.matchLabel || '').trim();
+      const parts = lbl.split(/\s+vs\.?\s+/i);
+      if (parts.length >= 2) return { a: parts[0].trim(), b: parts.slice(1).join(' vs. ').trim() };
+      return { a: lbl || 'Match', b: '' };
+    };
+
+    const phaseLabel = phase === 'dyp'
+      ? `2v2 Vorrunde · Runde ${live.currentRound || 1}`
+      : '1v1 K.O.-Phase';
+
+    let heroMatchHtml = '';
+    if (myBoard) {
+      const names = extractPairNames(myBoard);
+      const hasScores = myBoard.scoreLeftA !== null && myBoard.scoreLeftB !== null;
+      heroMatchHtml = `
+        <div class="live-hero-pro">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:0.7rem;font-weight:800;letter-spacing:0.08em;color:#60a5fa;text-transform:uppercase;">${escapeHtml(phaseLabel)} · Dein Match</span>
+            <span style="font-size:0.72rem;font-weight:800;color:#4ade80;">Scheibe ${myBoard.boardNumber} · LIVE</span>
+          </div>
+          ${hasScores ? `
+            <div class="live-vs-grid">
+              <div><div class="live-name-top">${escapeHtml(names.a)}</div><div class="live-rem-big">${myBoard.scoreLeftA}</div></div>
+              <div style="color:var(--text-muted);font-weight:800;font-size:1.1rem;">:</div>
+              <div><div class="live-name-top">${escapeHtml(names.b)}</div><div class="live-rem-big">${myBoard.scoreLeftB}</div></div>
+            </div>
+          ` : `
+            <div style="font-size:1.12rem;font-weight:800;margin-top:8px;color:#f8fafc;">${escapeHtml(myBoard.matchLabel || myPs?.label || '')}</div>
+          `}
+          ${myBoard.bullOffText ? `<div class="bulloff-pill" style="margin-top:10px;margin-bottom:0;">${escapeHtml(myBoard.bullOffText)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    let statusAccent = 'var(--sec-blue)';
+    if (myPs?.status === 'playing_now') statusAccent = 'var(--sec-teal)';
+    else if (myPs?.status === 'freilos') statusAccent = 'var(--sec-gold)';
 
     // Live-Turnier-Statistik-Abteil: 2v2 Livetabelle ODER 1v1 Live-Stats sortiert nach Avg / CO%
     let liveStatsHtml = '';
     if (phase === 'dyp') {
       const rows = Array.isArray(live.dypStandings) ? live.dypStandings : [];
       liveStatsHtml = `
-        <div class="pwa-card">
-          <div class="pwa-card-title">
-            <span>📊 Live-Turnier-Statistik • 2v2 Livetabelle (Runde ${live.currentRound || 1})</span>
-          </div>
+        <div class="pro-sec-head-row">
+          <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-blue);"></span>2v2 Livetabelle (Runde ${live.currentRound || 1})</span>
+        </div>
+        <div class="pro-card">
           ${rows.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Noch keine 2v2-Ergebnisse eingetragen.</div>` : `
             <div class="table-scroll">
-              <table class="pwa-table">
+              <table class="pro-table pwa-table">
                 <thead>
-                  <tr><th>#</th><th>Spieler</th><th>Pkt</th><th>S / N</th><th>Legs</th></tr>
+                  <tr><th>#</th><th>Spieler</th><th style="text-align:right;">Pkt</th><th style="text-align:right;">S / N</th><th style="text-align:right;">Legs</th></tr>
                 </thead>
                 <tbody>
                   ${rows.map(r => `
-                    <tr style="${Number(r.playerId) === Number(mySid) ? 'background:rgba(56,178,172,0.18);font-weight:800;' : ''}">
+                    <tr style="${Number(r.playerId) === Number(mySid) ? 'background:rgba(37,99,235,0.18);font-weight:800;' : ''}">
                       <td>${r.rank}.</td>
                       <td>${escapeHtml(r.name)}</td>
-                      <td><strong>${r.points}</strong></td>
-                      <td>${r.wins} / ${r.losses}</td>
-                      <td>${r.legsWon}:${r.legsLost}</td>
+                      <td class="num">${r.points}</td>
+                      <td class="num">${r.wins} / ${r.losses}</td>
+                      <td class="num">${r.legsWon}:${r.legsLost}</td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -1134,44 +1252,44 @@
       koPlayers.sort((a, b) => Number(b[sortKey] || 0) - Number(a[sortKey] || 0));
 
       liveStatsHtml = `
-        <div class="pwa-card">
-          <div class="pwa-card-title">
-            <span>📊 Live-Turnier-Statistik • 1v1 K.O.</span>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn-pwa-outline ${sortKey === 'average' ? 'active' : ''}" data-live-sort="average">Nach Avg</button>
-              <button type="button" class="btn-pwa-outline ${sortKey === 'checkoutPercent' ? 'active' : ''}" data-live-sort="checkoutPercent">Nach CO-%</button>
-            </div>
+        <div class="pro-sec-head-row">
+          <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-teal);"></span>Live-Statistik • 1v1 K.O.</span>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn-pwa-outline ${sortKey === 'average' ? 'active' : ''}" data-live-sort="average">Avg</button>
+            <button type="button" class="btn-pwa-outline ${sortKey === 'checkoutPercent' ? 'active' : ''}" data-live-sort="checkoutPercent">CO-%</button>
           </div>
+        </div>
+        <div class="pro-card">
           ${koPlayers.length === 0 ? `
             <div style="color:#94a3b8;font-size:0.84rem;">
               Sobald das erste 1v1-Match mit Autodarts beendet ist, erscheinen hier Live-Average, Checkout-%, Waschmaschinen-Counter &amp; Leberhaken-Counter.
             </div>
           ` : `
             <div class="table-scroll">
-              <table class="pwa-table">
+              <table class="pro-table pwa-table">
                 <thead>
                   <tr>
                     <th>#</th>
                     <th>Spieler</th>
-                    <th>Avg</th>
-                    <th>CO-%</th>
-                    <th>180</th>
-                    <th>🧺 26er</th>
-                    <th>🥊 D1</th>
-                    <th>HF</th>
+                    <th style="text-align:right;">Avg</th>
+                    <th style="text-align:right;">CO-%</th>
+                    <th style="text-align:right;">180</th>
+                    <th style="text-align:right;">26er</th>
+                    <th style="text-align:right;">D1</th>
+                    <th style="text-align:right;">HF</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${koPlayers.map((p, idx) => `
-                    <tr style="${Number(p.playerId) === Number(mySid) ? 'background:rgba(56,178,172,0.18);font-weight:800;' : ''}">
+                    <tr style="${Number(p.playerId) === Number(mySid) ? 'background:rgba(20,184,166,0.16);font-weight:800;' : ''}">
                       <td>${idx + 1}.</td>
                       <td>${escapeHtml(p.name)}</td>
-                      <td><strong>${Number(p.average || 0).toFixed(2)}</strong></td>
-                      <td>${Number(p.checkoutPercent || 0).toFixed(1)}%</td>
-                      <td>${p.count180 || 0}</td>
-                      <td>${p.count26 || 0}</td>
-                      <td>${p.leberhaken || 0}</td>
-                      <td>${p.highestFinish || '—'}</td>
+                      <td class="num">${Number(p.average || 0).toFixed(2)}</td>
+                      <td class="num">${Number(p.checkoutPercent || 0).toFixed(1)}%</td>
+                      <td class="num">${p.count180 || 0}</td>
+                      <td class="num">${p.count26 || 0}</td>
+                      <td class="num">${p.leberhaken || 0}</td>
+                      <td class="num">${p.highestFinish || '—'}</td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -1183,37 +1301,60 @@
     }
 
     return `
-      <div class="pwa-card" style="background: ${statusBannerColor}; border-color: ${statusBorder};">
-        <div style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: #81e6d9;">
-          Dein aktueller Turnierstatus (${escapeHtml(appState.loggedPlayer?.name || '')})
+      ${heroMatchHtml || `
+        <div class="pro-card" style="border-left: 3px solid ${statusAccent};">
+          <div style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing:0.06em; color: #94a3b8;">
+            Dein Status (${escapeHtml(appState.loggedPlayer?.name || '')})
+          </div>
+          <div style="font-size: 1.15rem; font-weight: 800; margin-top: 4px; color:#f8fafc;">
+            ${escapeHtml(myPs?.label || 'Im aktuellen Turnier nicht eingecheckt')}
+          </div>
+          ${myPs?.bullOffText ? `<div class="bulloff-pill" style="margin-top:8px;margin-bottom:0;">${escapeHtml(myPs.bullOffText)}</div>` : ''}
         </div>
-        <div style="font-size: 1.25rem; font-weight: 900; margin-top: 4px;">
-          ${escapeHtml(myPs?.label || 'Im aktuellen Turnier nicht eingecheckt')}
-        </div>
-        ${myPs?.bullOffText ? `<div class="bulloff-pill" style="margin-top:8px;margin-bottom:0;">🎯 ${escapeHtml(myPs.bullOffText)}</div>` : ''}
-      </div>
+      `}
+      ${staleNoticeHtml}
 
-      <div class="pwa-card">
-        <div class="pwa-card-title"><span>🎯 Aktuelle Scheiben (Boards 1–5)</span></div>
-        <div class="boards-grid">
-          ${boards.map(b => `
-            <div class="board-card ${b.status === 'in_game' ? 'in-game' : ''}">
-              <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#94a3b8;font-weight:700;">
+      <div class="pro-sec-head-row">
+        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-purple);"></span>${myBoard ? 'Übrige Scheiben (Boards 1–5)' : 'Alle Scheiben (Boards 1–5)'}</span>
+      </div>
+      <div class="boards-grid" style="margin-bottom:12px;">
+        ${secondaryBoards.map((b) => {
+          const names = extractPairNames(b);
+          const hasScores = b.status === 'in_game' && b.scoreLeftA !== null && b.scoreLeftB !== null;
+          return `
+            <div class="board-card ${b.status === 'in_game' ? 'in-game' : ''}" style="${b.status === 'in_game' ? 'border-left:2.5px solid var(--sec-teal);' : ''}">
+              <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:#94a3b8;font-weight:700;">
                 <span>Scheibe ${b.boardNumber}</span>
-                <span>${b.status === 'in_game' ? '🟢 LIVE' : (b.status === 'online' ? '⚪ Frei' : '⚫ Offline')}</span>
+                <span style="color:${b.status === 'in_game' ? '#4ade80' : '#7c8aa1'};">${b.status === 'in_game' ? '● LIVE' : (b.status === 'online' ? 'Frei' : 'Offline')}</span>
               </div>
-              <div style="font-weight:800;margin-top:4px;font-size:0.9rem;">${escapeHtml(b.matchLabel || 'Frei')}</div>
-              ${b.bullOffText ? `<div style="font-size:0.74rem;color:#feebc8;margin-top:4px;font-weight:700;">🎯 ${escapeHtml(b.bullOffText)}</div>` : ''}
+              ${hasScores ? `
+                <div class="live-board-vs-row">
+                  <div>
+                    <div style="font-size:0.76rem;font-weight:700;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(names.a)}</div>
+                    <div class="live-board-rem">${b.scoreLeftA}</div>
+                  </div>
+                  <div style="color:#64748b;font-weight:800;">:</div>
+                  <div>
+                    <div style="font-size:0.76rem;font-weight:700;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(names.b)}</div>
+                    <div class="live-board-rem">${b.scoreLeftB}</div>
+                  </div>
+                </div>
+              ` : `
+                <div style="font-weight:800;margin-top:5px;font-size:0.86rem;color:${b.status === 'in_game' ? '#f8fafc' : '#7c8aa1'};">${escapeHtml(b.matchLabel || (b.status === 'online' ? 'Frei' : 'Offline'))}</div>
+              `}
+              ${b.bullOffText ? `<div style="font-size:0.72rem;color:#fde68a;margin-top:4px;font-weight:700;">${escapeHtml(b.bullOffText)}</div>` : ''}
             </div>
-          `).join('')}
-        </div>
+          `;
+        }).join('')}
       </div>
 
       ${liveStatsHtml}
 
       ${phase !== 'dyp' && live.koBracket && Object.keys(live.koBracket.matches || {}).length > 0 ? `
-        <div class="pwa-card">
-          <div class="pwa-card-title"><span>🏆 Live K.O.-Turnierbaum</span></div>
+        <div class="pro-sec-head-row">
+          <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Live K.O.-Turnierbaum</span>
+        </div>
+        <div class="pro-card">
           ${renderSimplifiedPwaBracketSvgHtml(live.koBracket)}
         </div>
       ` : ''}
@@ -1597,8 +1738,8 @@
     `;
   };
 
-  const renderPlayerBoardVisualsSectionHtml = (playerId, matchesScope = null, dypScope = null, gamedaysScope = null) => {
-    const mode = appState.boardModeFilter || 'all';
+  const renderScoringHeatmapCardHtml = (playerId, matchesScope = null, dypScope = null, gamedaysScope = null, { modeOverride = null } = {}) => {
+    const mode = modeOverride || appState.boardModeFilter || 'all';
     const scope = appState.heatmapScopeFilter === 'gameday' ? 'gameday' : 'all';
     const effMatches = matchesScope || getAllMatches();
     const effDyp = dypScope || getAllDypMatches();
@@ -1610,11 +1751,8 @@
 
     const heatmapGdFilter = scope === 'gameday' ? resolvedGdId : null;
     const heatmapVisuals = Engine.computePlayerBoardVisuals(playerId, effMatches, effDyp, mode, heatmapGdFilter);
-    const checkoutVisuals = Engine.computePlayerBoardVisuals(playerId, effMatches, effDyp, mode, null);
     const points = heatmapVisuals.scoringPoints || [];
     const compactDots = scope === 'all' || points.length > 35;
-    const top3 = checkoutVisuals.top3Checkouts || [];
-    const allCo = checkoutVisuals.checkoutByDouble || [];
 
     const scopeBarHtml = `
       <div class="heatmap-scope-bar">
@@ -1645,9 +1783,9 @@
     const selectedGdObj = heatmapGdFilter != null ? effGamedays.find(g => Number(g.id) === Number(heatmapGdFilter)) : null;
 
     return `
-      <div class="pwa-card">
-        <div class="pwa-card-title">
-          <span>🔥 Scoring-Heatmap (First 9 Darts)</span>
+      <div class="pro-card">
+        <div class="pwa-card-title" style="margin-bottom:8px;">
+          <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-teal);"></span>Scoring-Heatmap (First 9 Darts)</span>
           ${modeTabsHtml}
         </div>
         ${scopeBarHtml}
@@ -1676,10 +1814,21 @@
           </div>
         </div>
       </div>
+    `;
+  };
 
-      <div class="pwa-card">
-        <div class="pwa-card-title">
-          <span>🎯 Checkout-Scheibe (Top 3 Doppelfelder)</span>
+  const renderCheckoutBoardCardHtml = (playerId, matchesScope = null, dypScope = null, { modeOverride = null } = {}) => {
+    const mode = modeOverride || appState.boardModeFilter || 'all';
+    const effMatches = matchesScope || getAllMatches();
+    const effDyp = dypScope || getAllDypMatches();
+    const checkoutVisuals = Engine.computePlayerBoardVisuals(playerId, effMatches, effDyp, mode, null);
+    const top3 = checkoutVisuals.top3Checkouts || [];
+    const allCo = checkoutVisuals.checkoutByDouble || [];
+
+    return `
+      <div class="pro-card">
+        <div class="pwa-card-title" style="margin-bottom:8px;">
+          <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Checkout-Scheibe (Top 3 Doppelfelder)</span>
           <span style="font-size:0.74rem;color:#94a3b8;">${allCo.length} Felder geprüft</span>
         </div>
         <div class="checkout-board-layout">
@@ -1687,8 +1836,8 @@
             ${renderDartboardSvg({ mode: 'checkouts', top3Checkouts: top3 })}
           </div>
           <div class="checkout-board-stats">
-            <div style="font-size:0.74rem;font-weight:800;color:#4ade80;text-transform:uppercase;margin-bottom:8px;">
-              🟢 Beste 3 Checkout-Felder
+            <div style="font-size:0.72rem;font-weight:800;color:#4ade80;text-transform:uppercase;margin-bottom:8px;">
+              Beste 3 Checkout-Felder
             </div>
             ${top3.length === 0 ? `
               <div style="color:#94a3b8;font-size:0.84rem;">Noch keine einzelnen Doppel-Versuche aufgezeichnet — ab den nächsten Spielen erscheinen hier automatisch deine Top 3 Doppelfelder.</div>
@@ -1722,6 +1871,341 @@
     `;
   };
 
+  const renderPlayerBoardVisualsSectionHtml = (playerId, matchesScope = null, dypScope = null, gamedaysScope = null) => {
+    return `
+      ${renderScoringHeatmapCardHtml(playerId, matchesScope, dypScope, gamedaysScope)}
+      ${renderCheckoutBoardCardHtml(playerId, matchesScope, dypScope)}
+    `;
+  };
+
+  // ==========================================================================
+  // ORDEN-SVGs (inkl. Waschmaschine Bronze/Silber/Gold) & TROPHÄENSCHRANK
+  // ==========================================================================
+  const tierPalette = (tier) => {
+    if (tier === 'gold')   return { main: '#fde047', dark: '#92400e', trim: '#fef08a' };
+    if (tier === 'silver') return { main: '#e2e8f0', dark: '#475569', trim: '#ffffff' };
+    if (tier === 'bronze') return { main: '#e09f67', dark: '#6c3a12', trim: '#fed7aa' };
+    return { main: '#64748b', dark: '#1e293b', trim: '#94a3b8' };
+  };
+
+  const renderMedalIconSvg = (iconType, tier, size = 28) => {
+    const pal = tierPalette(tier);
+    if (iconType === 'washingMachine') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <rect x="6" y="4" width="24" height="28" rx="4" fill="${pal.main}" stroke="${pal.dark}" stroke-width="2" />
+          <line x1="6" y1="11" x2="30" y2="11" stroke="${pal.dark}" stroke-width="1.8" />
+          <rect x="9" y="6.2" width="6" height="2.6" rx="1" fill="${pal.dark}" />
+          <circle cx="24" cy="7.5" r="1.4" fill="${pal.dark}" />
+          <circle cx="27.2" cy="7.5" r="1.1" fill="${pal.dark}" />
+          <circle cx="18" cy="21" r="7.5" fill="${pal.dark}" stroke="${pal.trim}" stroke-width="1.8" />
+          <circle cx="18" cy="21" r="4.6" fill="#0f172a" />
+          <path d="M14.5 21.5 Q18 18.5 21.5 21.5" fill="none" stroke="${pal.trim}" stroke-width="1.6" stroke-linecap="round" />
+          <text x="18" y="24.2" font-size="4.8" font-weight="900" fill="${pal.trim}" text-anchor="middle">26</text>
+        </svg>
+      `;
+    }
+    if (iconType === 'bullseye') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="14" fill="${pal.dark}" stroke="${pal.main}" stroke-width="2.2" />
+          <circle cx="18" cy="18" r="9" fill="none" stroke="${pal.trim}" stroke-width="1.6" />
+          <circle cx="18" cy="18" r="4" fill="${pal.main}" />
+          <text x="18" y="33.5" font-size="6.5" font-weight="900" fill="${pal.trim}" text-anchor="middle">180</text>
+        </svg>
+      `;
+    }
+    if (iconType === 'crown') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <polygon points="5,26 7,12 13,18 18,9 23,18 29,12 31,26" fill="${pal.main}" stroke="${pal.dark}" stroke-width="1.8" stroke-linejoin="round" />
+          <rect x="6" y="27" width="24" height="3.5" rx="1.5" fill="${pal.trim}" />
+        </svg>
+      `;
+    }
+    if (iconType === 'trophy') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M10 7 H26 V15 C26 20 22.5 23 18 23 C13.5 23 10 20 10 15 Z" fill="${pal.main}" stroke="${pal.dark}" stroke-width="1.8" />
+          <path d="M10 9 H6 C6 14 8 16 10 16 M26 9 H30 C30 14 28 16 26 16" fill="none" stroke="${pal.trim}" stroke-width="1.8" />
+          <rect x="16" y="23" width="4" height="5" fill="${pal.main}" />
+          <rect x="11" y="28" width="14" height="3.5" rx="1.5" fill="${pal.trim}" />
+        </svg>
+      `;
+    }
+    if (iconType === 'footprints') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="14" fill="${pal.dark}" stroke="${pal.main}" stroke-width="2" />
+          <path d="M11 23 C13 18 16 18 18 14 C20 11 23 11 25 13" fill="none" stroke="${pal.trim}" stroke-width="2.4" stroke-linecap="round" />
+          <circle cx="25" cy="13" r="2.6" fill="${pal.main}" />
+          <circle cx="11" cy="23" r="2.4" fill="${pal.main}" />
+        </svg>
+      `;
+    }
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M18 4 L29 8.5 V17.5 C29 24.5 24 29.5 18 32 C12 29.5 7 24.5 7 17.5 V8.5 Z" fill="${pal.dark}" stroke="${pal.main}" stroke-width="2.2" />
+        <text x="18" y="21.5" font-size="10.5" font-weight="900" fill="${pal.trim}" text-anchor="middle">D1</text>
+      </svg>
+    `;
+  };
+
+  const getPlayerAchievements = (playerId) => {
+    if (Engine.computePlayerAchievements) {
+      return Engine.computePlayerAchievements(playerId, {
+        players: appState.players,
+        seasons: appState.seasons,
+        matchesBySeason: appState.matchesBySeason,
+        bracketsBySeason: appState.bracketsBySeason,
+        dypBySeason: appState.dypBySeason
+      });
+    }
+    return { items: [], totals: {} };
+  };
+
+  const renderTrophyCabinetHtml = (playerId) => {
+    const { items } = getPlayerAchievements(playerId);
+    const unlockedCount = items.filter(a => a.tier !== 'none').length;
+    return `
+      <div class="pro-sec-head-row">
+        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Trophäenschrank</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:700;">${unlockedCount} / 6 Orden · Gesamt (1v1 + 2v2)</span>
+      </div>
+      <div class="trophy-grid-2" style="margin-bottom:12px;">
+        ${items.map((a) => {
+          const pct = a.nextTarget ? Math.min(100, Math.round((Number(a.value) / Number(a.nextTarget)) * 100)) : 100;
+          const fillCls = a.tier === 'gold'
+            ? 'trophy-prog-gold'
+            : (a.tier === 'silver' ? 'trophy-prog-silver' : (a.tier === 'bronze' ? 'trophy-prog-bronze' : 'trophy-prog-none'));
+          const displayVal = a.key === 'marathon' ? Number(a.value).toFixed(2) : a.value;
+          return `
+            <div class="trophy-card medal-tier-${a.tier}" style="opacity:${a.tier === 'none' ? '0.68' : '1'};">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                ${renderMedalIconSvg(a.icon, a.tier, 32)}
+                <span class="tier-tag tier-tag-${a.tier}">${escapeHtml(a.label)}</span>
+              </div>
+              <div>
+                <div style="font-size:0.84rem;font-weight:800;line-height:1.2;">${escapeHtml(a.title)}</div>
+                <div style="font-size:0.72rem;color:#cbd5e1;margin-top:2px;">
+                  <strong>${displayVal}</strong> ${escapeHtml(a.unit)} ${a.nextTarget ? `· Ziel ${a.nextTarget}` : '· Max'}
+                </div>
+              </div>
+              <div class="trophy-prog-track"><div class="${fillCls}" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  };
+
+  // ==========================================================================
+  // PRO-DASHBOARD SVG VISUALISIERUNGEN (Form / Aktivität / Scoring / Checkouts)
+  // ==========================================================================
+  const renderBreakdownAvgSvg = (curAvg, prevAvg) => {
+    const c = Number(curAvg || 0);
+    const p = prevAvg != null ? Number(prevAvg || 0) : null;
+    const maxV = Math.max(60, c * 1.2, (p || 0) * 1.2);
+    const hCur = Math.max(6, Math.round((c / maxV) * 66));
+    const hPrev = p != null ? Math.max(6, Math.round((p / maxV) * 66)) : 0;
+    const yCur = 80 - hCur;
+    const yPrev = 80 - hPrev;
+    return `
+      <svg viewBox="0 0 140 90" width="100%" style="max-width:160px;display:block;margin:0 auto;">
+        ${p != null ? `
+          <line x1="16" y1="${yPrev}" x2="122" y2="${yPrev}" stroke="#64748b" stroke-dasharray="2.5,2.5" stroke-width="1" />
+          <rect x="34" y="${yCur}" width="26" height="${hCur}" rx="5" fill="#2563eb" />
+          <rect x="68" y="${yPrev}" width="26" height="${hPrev}" rx="5" fill="rgba(148,163,184,0.22)" stroke="#64748b" stroke-dasharray="3,2" />
+          <text x="100" y="${Math.max(12, yPrev - 3)}" fill="#94a3b8" font-size="7.5" font-weight="700">Prev. ${p.toFixed(1)}</text>
+        ` : `
+          <rect x="57" y="${yCur}" width="26" height="${hCur}" rx="5" fill="#2563eb" />
+        `}
+      </svg>
+    `;
+  };
+
+  const renderBreakdownDonutSvg = (curPct, prevPct, hit, att) => {
+    const c = Math.max(0, Math.min(100, Number(curPct || 0)));
+    const r = 30;
+    const circ = 2 * Math.PI * r;
+    const dash = (c / 100) * circ;
+    const prevAngle = prevPct != null ? ((-90 + (Math.max(0, Math.min(100, prevPct)) / 100) * 360) * Math.PI) / 180 : null;
+    const mx1 = prevAngle != null ? (60 + 23 * Math.cos(prevAngle)).toFixed(1) : null;
+    const my1 = prevAngle != null ? (46 + 23 * Math.sin(prevAngle)).toFixed(1) : null;
+    const mx2 = prevAngle != null ? (60 + 37 * Math.cos(prevAngle)).toFixed(1) : null;
+    const my2 = prevAngle != null ? (46 + 37 * Math.sin(prevAngle)).toFixed(1) : null;
+    return `
+      <svg viewBox="0 0 130 90" width="100%" style="max-width:150px;display:block;margin:0 auto;">
+        <circle cx="60" cy="46" r="${r}" fill="none" stroke="#1e293b" stroke-width="8.5" />
+        <circle cx="60" cy="46" r="${r}" fill="none" stroke="#2563eb" stroke-width="8.5"
+                stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 60 46)" stroke-linecap="round" />
+        ${prevAngle != null ? `<line x1="${mx1}" y1="${my1}" x2="${mx2}" y2="${my2}" stroke="#e2e8f0" stroke-width="1.8" />` : ''}
+        <text x="60" y="50" fill="#f8fafc" font-size="12.5" font-weight="800" text-anchor="middle">${c.toFixed(1)}%</text>
+        ${prevPct != null ? `<text x="96" y="13" fill="#94a3b8" font-size="7.2" font-weight="700">Prev. ${Number(prevPct).toFixed(1)}%</text>` : ''}
+      </svg>
+    `;
+  };
+
+  const renderActivityDartsBarSvg = (series = [], avgVal = 0) => {
+    if (!series || series.length === 0) {
+      return `<div style="color:#94a3b8;font-size:0.82rem;">Noch keine Wurfdaten pro Spieltag gespeichert.</div>`;
+    }
+    const maxV = Math.max(50, avgVal * 1.2, ...series.map(s => s.darts * 1.12));
+    const barW = 24;
+    const gap = 12;
+    const padL = 32;
+    const padR = 44;
+    const padT = 16;
+    const padB = 28;
+    const chartH = 92;
+    const svgW = Math.max(300, padL + padR + series.length * (barW + gap));
+    const svgH = padT + chartH + padB;
+    const yFor = (v) => padT + chartH - (Math.min(maxV, Math.max(0, v)) / maxV) * chartH;
+    const avgY = yFor(avgVal);
+    return `
+      <div class="avg-chart-scroll">
+        <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="display:block;max-width:none;">
+          <defs>
+            <linearGradient id="jdgPurpGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c084fc" />
+              <stop offset="100%" stop-color="#7e22ce" />
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT + chartH}" x2="${svgW - padR + 8}" y2="${padT + chartH}" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+          ${series.map((s, i) => {
+            const x = padL + i * (barW + gap);
+            const y = yFor(s.darts);
+            const h = Math.max(3, (padT + chartH) - y);
+            return `
+              <rect x="${x}" y="${y.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" rx="3.5" fill="url(#jdgPurpGrad)" />
+              <text x="${x + barW / 2}" y="${(y - 4).toFixed(1)}" fill="#e9d5ff" font-size="8" font-weight="700" text-anchor="middle">${s.darts}</text>
+              <text x="${x + barW / 2}" y="${padT + chartH + 15}" fill="#7c8aa1" font-size="8" text-anchor="middle">${escapeHtml(s.shortLabel)}</text>
+            `;
+          }).join('')}
+          ${avgVal > 0 ? `
+            <line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${svgW - padR + 8}" y2="${avgY.toFixed(1)}" stroke="#cbd5e1" stroke-dasharray="3,3" stroke-width="1" />
+            <text x="${svgW - padR + 12}" y="${(avgY + 3).toFixed(1)}" fill="#cbd5e1" font-size="8.5" font-weight="700">Ø ${avgVal}</text>
+          ` : ''}
+        </svg>
+      </div>
+    `;
+  };
+
+  const renderScoringTrendSvg = (series = []) => {
+    if (!series || series.length === 0) {
+      return `<div style="color:#94a3b8;font-size:0.82rem;">Noch zu wenige Einzelmatches für die Formkurve.</div>`;
+    }
+    const maxV = Math.max(80, ...series.map(p => Math.max(p.avg || 0, p.first9 || 0) * 1.15));
+    const svgW = 360;
+    const svgH = 148;
+    const padL = 28;
+    const padR = 14;
+    const padT = 14;
+    const padB = 26;
+    const plotW = svgW - padL - padR;
+    const plotH = svgH - padT - padB;
+    const xAt = (i) => series.length === 1 ? padL + plotW / 2 : padL + (i / (series.length - 1)) * plotW;
+    const yAt = (v) => padT + plotH - (Math.min(maxV, Math.max(0, v)) / maxV) * plotH;
+    const avgPts = series.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.avg).toFixed(1)}`).join(' ');
+    const f9Pts = series.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.first9).toFixed(1)}`).join(' ');
+    return `
+      <div style="display:flex;gap:14px;font-size:0.72rem;color:#cbd5e1;margin-bottom:6px;">
+        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#2dd4bf;display:inline-block;"></span>Durchschnitt</span>
+        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#60a5fa;display:inline-block;"></span>First 9</span>
+      </div>
+      <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="display:block;">
+        ${[0, 40, 80].filter(v => v <= maxV).map(v => `
+          <line x1="${padL}" y1="${yAt(v).toFixed(1)}" x2="${svgW - padR}" y2="${yAt(v).toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+          <text x="${padL - 5}" y="${(yAt(v) + 3).toFixed(1)}" fill="#7c8aa1" font-size="8" text-anchor="end">${v}</text>
+        `).join('')}
+        ${series.length >= 2 ? `<polyline points="${f9Pts}" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="3,2" />` : ''}
+        ${series.length >= 2 ? `<polyline points="${avgPts}" fill="none" stroke="#2dd4bf" stroke-width="2.2" />` : ''}
+        ${series.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.avg).toFixed(1)}" r="2.6" fill="#2dd4bf" />`).join('')}
+        ${series.length > 0 ? `<text x="${padL}" y="${svgH - 6}" fill="#7c8aa1" font-size="8">${escapeHtml(series[0].label)}</text>` : ''}
+        ${series.length > 1 ? `<text x="${svgW - padR}" y="${svgH - 6}" fill="#7c8aa1" font-size="8" text-anchor="end">${escapeHtml(series[series.length - 1].label)}</text>` : ''}
+      </svg>
+    `;
+  };
+
+  const renderCheckoutTrendSvg = (series = []) => {
+    if (!series || series.length === 0) return '';
+    const maxV = Math.max(40, ...series.map(p => Number(p.coPct || 0) * 1.1));
+    const svgW = 360;
+    const svgH = 128;
+    const padL = 28;
+    const padR = 14;
+    const padT = 12;
+    const padB = 24;
+    const plotW = svgW - padL - padR;
+    const plotH = svgH - padT - padB;
+    const xAt = (i) => series.length === 1 ? padL + plotW / 2 : padL + (i / (series.length - 1)) * plotW;
+    const yAt = (v) => padT + plotH - (Math.min(100, Math.max(0, v)) / Math.min(100, maxV)) * plotH;
+    const pts = series.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.coPct).toFixed(1)}`).join(' ');
+    return `
+      <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="display:block;">
+        ${[0, 25, 50, 75].filter(v => v <= maxV).map(v => `
+          <line x1="${padL}" y1="${yAt(v).toFixed(1)}" x2="${svgW - padR}" y2="${yAt(v).toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+          <text x="${padL - 5}" y="${(yAt(v) + 3).toFixed(1)}" fill="#7c8aa1" font-size="8" text-anchor="end">${v}%</text>
+        `).join('')}
+        ${series.length >= 2 ? `<polyline points="${pts}" fill="none" stroke="#f59e0b" stroke-width="2.2" />` : ''}
+        ${series.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.coPct).toFixed(1)}" r="2.6" fill="#fbbf24" />`).join('')}
+      </svg>
+    `;
+  };
+
+  const renderRadialDoubleChartSvg = (doublePerf = [], bestDouble = null, worstDouble = null) => {
+    const cx = 140;
+    const cy = 135;
+    const rOuter = 90;
+    const rInner = 16;
+    const maxPct = Math.max(25, ...doublePerf.map(d => Number(d.pct || 0)));
+    const polar = (r, deg) => {
+      const rad = (deg * Math.PI) / 180;
+      return [(cx + r * Math.cos(rad)).toFixed(1), (cy + r * Math.sin(rad)).toFixed(1)];
+    };
+    const wedges = (doublePerf || []).map((d, i) => {
+      const a0 = -99 + i * 18;
+      const a1 = -81 + i * 18;
+      const amid = -90 + i * 18;
+      const pct = Number(d.pct || 0);
+      const rVal = pct > 0 ? (rInner + 6 + (pct / maxPct) * (rOuter - rInner - 6)) : rInner + 2;
+      const [x1, y1] = polar(rVal, a0);
+      const [x2, y2] = polar(rVal, a1);
+      const [x3, y3] = polar(rInner, a1);
+      const [x4, y4] = polar(rInner, a0);
+      const [lx, ly] = polar(rOuter + 12, amid);
+      const [ox, oy] = polar(rOuter, a0);
+      const isBest = bestDouble && bestDouble.n === d.n;
+      const fillCol = pct <= 0
+        ? 'rgba(255,255,255,0.06)'
+        : (isBest ? '#fbbf24' : (pct >= 16 ? '#f59e0b' : 'rgba(245, 158, 11, 0.7)'));
+      return `
+        <line x1="${cx}" y1="${cy}" x2="${ox}" y2="${oy}" stroke="rgba(255,255,255,0.08)" stroke-width="0.7" />
+        <path d="M ${x1} ${y1} A ${rVal.toFixed(1)} ${rVal.toFixed(1)} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${rInner} ${rInner} 0 0 0 ${x4} ${y4} Z"
+              fill="${fillCol}" stroke="#080c14" stroke-width="0.8" />
+        <text x="${lx}" y="${(Number(ly) + 3).toFixed(1)}" fill="${isBest ? '#fbbf24' : '#94a3b8'}" font-size="8.5" font-weight="700" text-anchor="middle">${d.n}</text>
+      `;
+    }).join('');
+
+    return `
+      <svg viewBox="0 0 280 272" width="100%" style="max-width:280px;display:block;margin:0 auto;" role="img" aria-label="Radiale Doppel-Leistung">
+        <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+        <circle cx="${cx}" cy="${cy}" r="${(rOuter * 0.65).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="0.7" />
+        ${wedges}
+        <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#0c121e" stroke="#3b82f6" stroke-width="1.5" />
+        <circle cx="${cx}" cy="${cy}" r="5.5" fill="#2563eb" />
+        ${bestDouble ? `
+          <text x="8" y="16" fill="#94a3b8" font-size="7.5" font-weight="700">Beste</text>
+          <text x="8" y="27" fill="#fbbf24" font-size="8.5" font-weight="800">${escapeHtml(bestDouble.field)} · ${formatCheckoutPctDe(bestDouble.pct)}</text>
+        ` : ''}
+        ${worstDouble ? `
+          <text x="272" y="256" fill="#94a3b8" font-size="7.5" font-weight="700" text-anchor="end">Schlechteste</text>
+          <text x="272" y="267" fill="#cbd5e1" font-size="8.5" font-weight="800" text-anchor="end">${escapeHtml(worstDouble.field)} · ${formatCheckoutPctDe(worstDouble.pct)}</text>
+        ` : ''}
+      </svg>
+    `;
+  };
+
   const renderDypPartnerOpponentGridHtml = (dypInsights, { isSelf = true } = {}) => {
     const formatTiedList = (list, fallbackSingle, prefix = '') => {
       const items = (Array.isArray(list) && list.length > 0)
@@ -1748,23 +2232,23 @@
 
     return `
       <div class="insight-grid-4">
-        <div class="insight-box" style="border-color:rgba(104,211,145,0.45);">
-          <div style="font-size:0.7rem;font-weight:800;color:#68d391;text-transform:uppercase;">🥇 Bester Mitspieler</div>
+        <div class="insight-box" style="border-left:2.5px solid #22c55e;">
+          <div style="font-size:0.68rem;font-weight:800;color:#4ade80;text-transform:uppercase;">Bester Mitspieler</div>
           <div class="insight-names">${escapeHtml(bestP.names)}</div>
           <div style="font-size:0.74rem;color:#cbd5e1;">${escapeHtml(bestP.sub)}</div>
         </div>
-        <div class="insight-box" style="border-color:rgba(246,173,85,0.45);">
-          <div style="font-size:0.7rem;font-weight:800;color:#f6ad55;text-transform:uppercase;">🫣 Schlechtester Mitspieler</div>
+        <div class="insight-box" style="border-left:2.5px solid #f59e0b;">
+          <div style="font-size:0.68rem;font-weight:800;color:#fbbf24;text-transform:uppercase;">Schlechtester Mitspieler</div>
           <div class="insight-names">${escapeHtml(worstP.names)}</div>
           <div style="font-size:0.74rem;color:#cbd5e1;">${escapeHtml(worstP.sub)}</div>
         </div>
-        <div class="insight-box" style="border-color:rgba(252,129,129,0.5);">
-          <div style="font-size:0.7rem;font-weight:800;color:#fc8181;text-transform:uppercase;">🧱 Härtester Gegner</div>
+        <div class="insight-box" style="border-left:2.5px solid #ef4444;">
+          <div style="font-size:0.68rem;font-weight:800;color:#f87171;text-transform:uppercase;">Härtester Gegner</div>
           <div class="insight-names">${escapeHtml(toughO.names)}</div>
           <div style="font-size:0.74rem;color:#cbd5e1;">${escapeHtml(toughO.sub)}</div>
         </div>
-        <div class="insight-box" style="border-color:rgba(56,178,172,0.5);">
-          <div style="font-size:0.7rem;font-weight:800;color:#38b2ac;text-transform:uppercase;">🍀 Einfachster Gegner</div>
+        <div class="insight-box" style="border-left:2.5px solid #14b8a6;">
+          <div style="font-size:0.68rem;font-weight:800;color:#2dd4bf;text-transform:uppercase;">Einfachster Gegner</div>
           <div class="insight-names">${escapeHtml(easyO.names)}</div>
           <div style="font-size:0.74rem;color:#cbd5e1;">${escapeHtml(easyO.sub)}</div>
         </div>
@@ -1779,6 +2263,16 @@
     const allDyp = filtered.dypMatches;
     const myId = Number(appState.loggedPlayer?.id);
 
+    const activeTab = ['form', 'activity', 'scoring', 'checkouts'].includes(appState.statsActiveTab)
+      ? appState.statsActiveTab
+      : 'form';
+    const modeFilter = ['all', '1v1', '2v2'].includes(appState.statsModeFilter)
+      ? appState.statsModeFilter
+      : 'all';
+    const windowFilter = ['last10', 'last25', 'last50', 'season'].includes(appState.statsWindowFilter)
+      ? appState.statsWindowFilter
+      : 'last25';
+
     const agg = Engine.aggregatePlayers({
       players: appState.players,
       matches: allMatches,
@@ -1788,234 +2282,533 @@
     });
     const me = agg.find(p => Number(p.playerId) === myId) || getEmptyPlayerAggregate(appState.loggedPlayer?.name || '—');
 
-    const chartGdId = appState.statsChartGamedayFilter === 'all' ? null : Number(appState.statsChartGamedayFilter);
-    const chartSeries = Engine.computeGamedayAverageSeries(myId, appState.players, allMatches, allGamedays, chartGdId);
-    const trendSeasons = appState.statsYearFilter === 'all'
-      ? appState.seasons
-      : appState.seasons.filter(s => String(s.id) === String(appState.statsYearFilter));
-    const multiYearTrend = Engine.computeMultiYearAverageTrendSeries
-      ? Engine.computeMultiYearAverageTrendSeries(myId, trendSeasons, appState.matchesBySeason, appState.players)
-      : [];
+    const dash = Engine.computePlayerProDashboard
+      ? Engine.computePlayerProDashboard(myId, {
+          players: appState.players,
+          matches: allMatches,
+          gamedays: allGamedays,
+          bracketsByGameday: filtered.bracketsByGameday,
+          dypMatches: allDyp,
+          modeFilter,
+          windowFilter
+        })
+      : null;
 
-    const { top10Legs, worstMatchEver } = Engine.computeMyTop10LegsAndWorstMatch(myId, allMatches, allGamedays);
-    const dypInsights = Engine.computeDypPartnerAndOpponentInsights(myId, allDyp);
-    const dypWinrates = dypInsights.partners;
-    const modeCompare = Engine.computeMy2v2Vs1v1Comparison(myId, appState.players, allMatches, allDyp);
-    const { best2v2Match, worst2v2Match, allMyDypMatches } = Engine.computeBestAndWorst2v2Matches(myId, allDyp, allGamedays);
-    const allMyMatches = Engine.computeMyPlayedMatches(myId, allMatches, allGamedays);
-    const matchesFilterGdId = appState.statsMatchesGamedayFilter === 'all' ? null : Number(appState.statsMatchesGamedayFilter);
-    const visibleMyMatches = matchesFilterGdId
-      ? allMyMatches.filter(m => Number(m.gamedayId) === matchesFilterGdId)
-      : allMyMatches;
-    const dypFilterGdId = appState.statsDypMatchesGamedayFilter === 'all' ? null : Number(appState.statsDypMatchesGamedayFilter);
-    const orderedMyDypMatches = [...(allMyDypMatches || [])].sort((a, b) => {
-      if (b.gamedayId !== a.gamedayId) return b.gamedayId - a.gamedayId;
-      return b.round - a.round;
-    });
-    const visibleMyDypMatches = dypFilterGdId
-      ? orderedMyDypMatches.filter(m => Number(m.gamedayId) === dypFilterGdId)
-      : orderedMyDypMatches;
-
-    // Abnehmend Grün zu Grau für Platz 1 bis 10
-    const top10Colors = [
-      '#22c55e', '#2dd470', '#3dd180', '#4fc48e', '#61b598',
-      '#71a69e', '#7e999e', '#848f9e', '#868a98', '#64748b'
+    const tabDefs = [
+      { k: 'form', lbl: 'Form', col: 'var(--sec-blue)' },
+      { k: 'activity', lbl: 'Aktivität', col: 'var(--sec-purple)' },
+      { k: 'scoring', lbl: 'Scoring', col: 'var(--sec-teal)' },
+      { k: 'checkouts', lbl: 'Checkouts', col: 'var(--sec-gold)' }
     ];
 
-    const avgChartCardHtml = `
-      <div class="pwa-card">
-        <div class="pwa-card-title">
-          <span>📈 Teilnehmer-Averages &amp; Ø Spieltag-Average</span>
-          <select id="stats-chart-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
-            <option value="all" ${appState.statsChartGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
-            ${allGamedays.filter(g => !g.isExcelArchive && !g.isEmptySlot).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsChartGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
-          </select>
-        </div>
-        ${renderAverageBarChartSvg(chartSeries)}
-      </div>
-
-      <div class="pwa-card">
-        <div class="pwa-card-title">
-          <span>📆 Average-Entwicklung pro Jahr (Spieltag 1–12)</span>
-        </div>
-        ${renderMultiYearTrendChartSvg(multiYearTrend)}
+    const tabsHtml = `
+      <div class="pro-tab-bar" role="tablist" aria-label="Statistik-Bereiche">
+        ${tabDefs.map(t => `
+          <button type="button" class="pro-tab-btn ${activeTab === t.k ? 'active' : ''}" data-stats-tab="${t.k}" role="tab" aria-selected="${activeTab === t.k ? 'true' : 'false'}">
+            <span class="pro-tab-dot" style="background:${t.col};"></span>
+            <span>${t.lbl}</span>
+          </button>
+        `).join('')}
       </div>
     `;
 
-    return `
-      ${renderStatsYearFilterBarHtml()}
-      ${renderCoreStatsCardsHtml(me, { extraAfterKpiHtml: avgChartCardHtml })}
+    const summary = dash?.summary || { totalLegsPlayed: me.legsWon + me.legsLost, totalLegsWon: me.legsWon, totalMatchesPlayed: me.matchesPlayed };
+    const x01HeaderHtml = `
+      <div class="pro-sec-head-row">
+        <span class="pro-sec-label">X01-Leistung (${escapeHtml(me.name)})</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:700;">${modeFilter === 'all' ? '1v1 + 2v2' : modeFilter}</span>
+      </div>
+      <div class="pro-grid-3">
+        <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric"><div class="pro-metric-big">${summary.totalLegsPlayed}</div><div class="pro-metric-lbl">Gespielte Legs</div></div></div>
+        <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric"><div class="pro-metric-big">${summary.totalLegsWon}</div><div class="pro-metric-lbl">Gewonnene Legs</div></div></div>
+        <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric"><div class="pro-metric-big">${summary.totalMatchesPlayed}</div><div class="pro-metric-lbl">Matches</div></div></div>
+      </div>
+    `;
 
-      <div class="pwa-card">
-        <div class="pwa-card-title">
-          <span>⚡ All-Time Top 10 Beste Legs (1v1)</span>
-          <span style="font-size:0.72rem;color:#94a3b8;">Antippen für Pfeile</span>
-        </div>
-        ${top10Legs.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Noch keine gewonnenen 1v1-Legs gespeichert.</div>` : `
-          <div class="record-list">
-            ${top10Legs.map((item, idx) => {
-              const col = top10Colors[idx] || '#64748b';
-              return `
-                <div class="top10-row ${item.rank === 1 ? 'rank-1-hero' : ''}" data-match-detail-id="${escapeHtml(item.matchId)}" style="${item.rank > 1 ? `border-color:${col}55;` : ''}">
-                  <div>
-                    <div style="font-weight:800;color:${col};font-size:${item.rank === 1 ? '1rem' : '0.86rem'};">
-                      #${item.rank} ${item.rank === 1 ? '🏆 BESTES LEG' : ''} · vs. ${escapeHtml(item.opponentName)} (${escapeHtml(item.scoreText)})
-                    </div>
-                    <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(item.gamedayName)} · ${escapeHtml(item.date)} · Avg ${item.average.toFixed(2)}</div>
-                  </div>
-                  <div class="top10-darts" style="font-weight:900;color:${col};white-space:nowrap;">${item.darts} Darts</div>
-                </div>
-              `;
-            }).join('')}
+    let tabBodyHtml = '';
+
+    if (activeTab === 'form') {
+      const chartGdId = appState.statsChartGamedayFilter === 'all' ? null : Number(appState.statsChartGamedayFilter);
+      const chartSeries = Engine.computeGamedayAverageSeries(myId, appState.players, allMatches, allGamedays, chartGdId);
+      const trendSeasons = appState.statsYearFilter === 'all'
+        ? appState.seasons
+        : appState.seasons.filter(s => String(s.id) === String(appState.statsYearFilter));
+      const multiYearTrend = Engine.computeMultiYearAverageTrendSeries
+        ? Engine.computeMultiYearAverageTrendSeries(myId, trendSeasons, appState.matchesBySeason, appState.players)
+        : [];
+      const modeCompare = Engine.computeMy2v2Vs1v1Comparison(myId, appState.players, allMatches, allDyp);
+      const dypInsights = Engine.computeDypPartnerAndOpponentInsights(myId, allDyp);
+      const dypWinrates = dypInsights.partners;
+      const { best2v2Match, worst2v2Match } = Engine.computeBestAndWorst2v2Matches(myId, allDyp, allGamedays);
+
+      const curB = dash?.breakdown?.cur || {
+        legsCount: me.legsWon + me.legsLost,
+        legsWon: me.legsWon,
+        average: me.average,
+        first9Average: me.first9Average,
+        checkoutPercent: me.checkoutPercent,
+        checkoutsHit: me.checkoutsHit,
+        checkoutsAttempts: me.checkoutsAttempts,
+        avgCheckoutPts: 0,
+        count60: me.count60,
+        count100: me.count100,
+        count140: me.count140,
+        count170: 0,
+        count180: me.count180,
+        perLeg: { c60: '0.00', c100: '0.00', c140: '0.00', c170: '0.00', c180: '0.00' }
+      };
+      const prevB = dash?.breakdown?.prev || null;
+      const windowLbl = windowFilter === 'last10' ? 'Letzte 10 Legs' : (windowFilter === 'last25' ? 'Letzte 25 Legs' : (windowFilter === 'last50' ? 'Letzte 50 Legs' : 'Aktuelle Auswahl'));
+      const f9DeltaUp = prevB ? (curB.first9Average >= prevB.first9Average) : true;
+      const coPtsDeltaUp = prevB ? (curB.avgCheckoutPts >= prevB.avgCheckoutPts) : true;
+      const f9Max = Math.max(85, curB.first9Average * 1.15, (prevB?.first9Average || 0) * 1.15);
+      const coPtsMax = Math.max(50, curB.avgCheckoutPts * 1.2, (prevB?.avgCheckoutPts || 0) * 1.2);
+
+      tabBodyHtml = `
+        <div class="pro-sec-head-row">
+          <div>
+            <div class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-blue);"></span>Aufschlüsselung</div>
+            <div class="pro-sec-sub">${prevB ? `Verglichen mit deinen vorherigen ${curB.legsCount} Legs` : windowLbl}</div>
           </div>
-        `}
-        ${worstMatchEver ? `
-          <div class="worst-match-box" data-match-detail-id="${escapeHtml(worstMatchEver.matchId)}">
-            <div>
-              <div style="font-size:0.74rem;font-weight:800;color:#fca5a5;text-transform:uppercase;">💀 Worst Match Ever (Antippen für Pfeile)</div>
-              <div style="font-weight:800;color:#fecaca;margin-top:2px;">vs. ${escapeHtml(worstMatchEver.opponentName)} (${escapeHtml(worstMatchEver.scoreText)})</div>
-              <div style="font-size:0.74rem;color:#fca5a5;">${escapeHtml(worstMatchEver.gamedayName)} · ${escapeHtml(worstMatchEver.gamedayDate)}</div>
+          <select id="stats-window-select" class="pwa-select" style="width:auto;min-width:136px;padding:5px 8px;font-size:0.74rem;" aria-label="Leg-Zeitraum">
+            <option value="last10" ${windowFilter === 'last10' ? 'selected' : ''}>Letzte 10 Legs</option>
+            <option value="last25" ${windowFilter === 'last25' ? 'selected' : ''}>Letzte 25 Legs</option>
+            <option value="last50" ${windowFilter === 'last50' ? 'selected' : ''}>Letzte 50 Legs</option>
+            <option value="season" ${windowFilter === 'season' ? 'selected' : ''}>Gesamter Zeitraum</option>
+          </select>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <span style="font-size:0.72rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Modus-Filter</span>
+          <div class="board-mode-tabs">
+            ${[
+              { k: 'all', lbl: 'Alle (1v1+2v2)' },
+              { k: '1v1', lbl: '1v1' },
+              { k: '2v2', lbl: '2v2' }
+            ].map(m => `<button type="button" class="btn-pwa-outline ${modeFilter === m.k ? 'active' : ''}" data-stats-mode="${m.k}">${m.lbl}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="pro-grid-2">
+          <div class="pro-card" style="text-align:center;margin-bottom:0;">
+            ${renderBreakdownAvgSvg(curB.average, prevB ? prevB.average : null)}
+            <div class="pro-metric-big">${curB.average.toFixed(2)}</div>
+            <div class="pro-metric-lbl">3-Dart-Average</div>
+          </div>
+          <div class="pro-card" style="text-align:center;margin-bottom:0;">
+            ${renderBreakdownDonutSvg(curB.checkoutPercent, prevB ? prevB.checkoutPercent : null, curB.checkoutsHit, curB.checkoutsAttempts)}
+            <div class="pro-metric-lbl">(${curB.checkoutsHit} / ${curB.checkoutsAttempts} Darts) · Checkout %</div>
+          </div>
+        </div>
+
+        <div class="pro-card">
+          <table class="pro-table">
+            <thead><tr><th>Aus ${curB.legsCount} Legs (${curB.legsWon} Siege)</th><th style="text-align:right;">Gesamt</th><th style="text-align:right;">Pro Leg</th></tr></thead>
+            <tbody>
+              <tr><td>60+</td><td class="num">${curB.count60}</td><td class="num">${curB.perLeg.c60}</td></tr>
+              <tr><td>100+</td><td class="num">${curB.count100}</td><td class="num">${curB.perLeg.c100}</td></tr>
+              <tr><td>140+</td><td class="num">${curB.count140}</td><td class="num">${curB.perLeg.c140}</td></tr>
+              <tr><td>170+</td><td class="num">${curB.count170}</td><td class="num">${curB.perLeg.c170}</td></tr>
+              <tr><td>180</td><td class="num">${curB.count180}</td><td class="num">${curB.perLeg.c180}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pro-card">
+          <div class="pro-delta-row">
+            <div class="pro-delta-top">
+              <span>Durchschnitt erste 9</span>
+              <span class="pro-delta-val">${prevB ? `<span style="color:${f9DeltaUp ? '#22c55e' : '#ef4444'};font-size:0.65rem;margin-right:3px;">${f9DeltaUp ? '▲' : '▼'}</span>` : ''}${curB.first9Average.toFixed(1)}</span>
             </div>
-            <div class="worst-red-num">${worstMatchEver.myAvg.toFixed(2)} Avg</div>
+            <div class="pro-delta-track">
+              ${prevB ? `<div class="pro-delta-fill-prev" style="width:${Math.min(100, (prevB.first9Average / f9Max) * 100).toFixed(1)}%;"></div>` : ''}
+              <div class="pro-delta-fill-cur" style="width:${Math.min(100, (curB.first9Average / f9Max) * 100).toFixed(1)}%;"></div>
+            </div>
+            ${prevB ? `<div class="pro-delta-prev-txt">Prev. ${prevB.first9Average.toFixed(1)}</div>` : ''}
+          </div>
+          <div class="pro-delta-row">
+            <div class="pro-delta-top">
+              <span>Durchschnittliche Checkout-Punkte</span>
+              <span class="pro-delta-val">${prevB ? `<span style="color:${coPtsDeltaUp ? '#22c55e' : '#ef4444'};font-size:0.65rem;margin-right:3px;">${coPtsDeltaUp ? '▲' : '▼'}</span>` : ''}${curB.avgCheckoutPts.toFixed(1)}</span>
+            </div>
+            <div class="pro-delta-track">
+              ${prevB ? `<div class="pro-delta-fill-prev" style="width:${Math.min(100, (prevB.avgCheckoutPts / coPtsMax) * 100).toFixed(1)}%;"></div>` : ''}
+              <div class="pro-delta-fill-cur" style="width:${Math.min(100, (curB.avgCheckoutPts / coPtsMax) * 100).toFixed(1)}%;"></div>
+            </div>
+            ${prevB ? `<div class="pro-delta-prev-txt">Prev. ${prevB.avgCheckoutPts.toFixed(1)}</div>` : ''}
+          </div>
+        </div>
+
+        <div class="pro-card">
+          <div class="pwa-card-title" style="margin-bottom:8px;">
+            <span class="pro-sec-label">Waschmaschinen &amp; Leberhaken</span>
+            <span style="font-size:0.72rem;color:var(--text-muted);">1v1-Matches: ${me.matchesPlayed}</span>
+          </div>
+          <div class="pro-grid-2" style="margin-bottom:0;">
+            <div class="pro-accent-metric gold"><div class="pro-metric-big">${me.count26}×</div><div class="pro-metric-lbl">Waschmaschinen-Counter</div></div>
+            <div class="pro-accent-metric red"><div class="pro-metric-big">${me.leberhaken}</div><div class="pro-metric-lbl">Leberhaken-Counter (D1)</div></div>
+          </div>
+        </div>
+
+        ${render2v2Vs1v1CardHtml(modeCompare)}
+
+        <div class="pro-card">
+          <div class="pwa-card-title">
+            <span class="pro-sec-label">Teilnehmer-Averages &amp; Ø Spieltag-Average</span>
+            <select id="stats-chart-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
+              <option value="all" ${appState.statsChartGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
+              ${allGamedays.filter(g => !g.isExcelArchive && !g.isEmptySlot).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsChartGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+            </select>
+          </div>
+          ${renderAverageBarChartSvg(chartSeries)}
+        </div>
+
+        <div class="pro-card">
+          <div class="pwa-card-title">
+            <span class="pro-sec-label">Average-Entwicklung pro Jahr (Spieltag 1–12)</span>
+          </div>
+          ${renderMultiYearTrendChartSvg(multiYearTrend)}
+        </div>
+
+        <div class="pro-card">
+          <div class="pwa-card-title">
+            <span class="pro-sec-label">Erreichte Platzierungen (1–8)</span>
+            <span style="font-size:0.78rem;color:#fbbf24;font-weight:800;">${me.grandChampionTitles}× Grand Champion</span>
+          </div>
+          <div class="placements-grid">
+            ${[1, 2, 3, 4, 5, 6, 7, 8].map(r => `
+              <div class="placement-box rank-${r}">
+                <div class="placement-rank">${r}. Platz</div>
+                <div class="placement-count">${me.placements?.[r] || 0}×</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        ${renderTrophyCabinetHtml(myId)}
+
+        ${(best2v2Match || worst2v2Match) ? `
+          <div class="pro-card">
+            <div class="pwa-card-title">
+              <span class="pro-sec-label">Bestes &amp; Schlechtestes 2v2-Match</span>
+              <span style="font-size:0.72rem;color:#94a3b8;">Antippen für farbige Pfeile</span>
+            </div>
+            ${best2v2Match ? `
+              <div class="best-2v2-box" data-dyp-detail-id="${escapeHtml(best2v2Match.key)}">
+                <div>
+                  <div style="font-size:0.74rem;font-weight:800;color:#86efac;text-transform:uppercase;">Bestes 2v2-Match (${escapeHtml(best2v2Match.scoreText)})</div>
+                  <div style="font-weight:800;color:#f0fdf4;margin-top:2px;">
+                    mit ${escapeHtml(best2v2Match.partnerNames.join(', ') || '—')} vs. ${escapeHtml(best2v2Match.oppNames.join(' & ') || '—')}
+                  </div>
+                  <div style="font-size:0.74rem;color:#bbf7d0;">${escapeHtml(best2v2Match.gamedayName)} · Runde ${best2v2Match.round}</div>
+                </div>
+                <div class="best-green-num">${best2v2Match.myAvg > 0 ? `${best2v2Match.myAvg.toFixed(2)} Avg` : (best2v2Match.won ? 'Sieg' : '—')}</div>
+              </div>
+            ` : ''}
+            ${worst2v2Match ? `
+              <div class="worst-match-box" style="margin-top:0;" data-dyp-detail-id="${escapeHtml(worst2v2Match.key)}">
+                <div>
+                  <div style="font-size:0.74rem;font-weight:800;color:#fca5a5;text-transform:uppercase;">Schlechtestes 2v2-Match (${escapeHtml(worst2v2Match.scoreText)})</div>
+                  <div style="font-weight:800;color:#fecaca;margin-top:2px;">
+                    mit ${escapeHtml(worst2v2Match.partnerNames.join(', ') || '—')} vs. ${escapeHtml(worst2v2Match.oppNames.join(' & ') || '—')}
+                  </div>
+                  <div style="font-size:0.74rem;color:#fca5a5;">${escapeHtml(worst2v2Match.gamedayName)} · Runde ${worst2v2Match.round}</div>
+                </div>
+                <div class="worst-red-num">${worst2v2Match.myAvg > 0 ? `${worst2v2Match.myAvg.toFixed(2)} Avg` : (worst2v2Match.won ? 'Sieg' : 'Niederlage')}</div>
+              </div>
+            ` : ''}
           </div>
         ` : ''}
-      </div>
 
-      ${render2v2Vs1v1CardHtml(modeCompare)}
+        <div class="pro-card">
+          <div class="pwa-card-title"><span class="pro-sec-label">2v2 Mitspieler- &amp; Einzel-Gegner-Bilanz</span></div>
+          ${dypWinrates.length === 0 && dypInsights.opponents.length === 0 ? `
+            <div style="color:#94a3b8;font-size:0.84rem;">Noch keine 2v2-Matches ausgewertet.</div>
+          ` : `
+            ${renderDypPartnerOpponentGridHtml(dypInsights, { isSelf: true })}
+            ${dypWinrates.length > 0 ? `
+              <div style="font-size:0.74rem;font-weight:800;color:#94a3b8;margin:4px 0;">MITSPIELER-WINRATE (2v2)</div>
+              <div class="table-scroll" style="margin-bottom:10px;">
+                <table class="pro-table pwa-table">
+                  <thead><tr><th>Mitspieler</th><th>Spiele</th><th>S : N</th><th style="text-align:right;">Winrate</th></tr></thead>
+                  <tbody>
+                    ${dypWinrates.map(w => `
+                      <tr>
+                        <td><strong>${escapeHtml(w.partnerName)}</strong></td>
+                        <td>${w.games}</td>
+                        <td>${w.wins} : ${w.losses}</td>
+                        <td class="num" style="color:${w.winRate >= 50 ? '#4ade80' : '#fbbf24'};">${w.winRate.toFixed(1)}%</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
+            ${dypInsights.opponents.length > 0 ? `
+              <div style="font-size:0.74rem;font-weight:800;color:#94a3b8;margin:4px 0;">EINZEL-GEGNER-WINRATE (2v2)</div>
+              <div class="table-scroll">
+                <table class="pro-table pwa-table">
+                  <thead><tr><th>Gegner</th><th>Spiele</th><th>S : N</th><th style="text-align:right;">Winrate</th></tr></thead>
+                  <tbody>
+                    ${dypInsights.opponents.map(o => `
+                      <tr>
+                        <td><strong>${escapeHtml(o.name)}</strong></td>
+                        <td>${o.games}</td>
+                        <td>${o.wins} : ${o.losses}</td>
+                        <td class="num" style="color:${o.winRate >= 50 ? '#4ade80' : '#f87171'};">${o.winRate.toFixed(1)}%</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
+          `}
+        </div>
+      `;
+    } else if (activeTab === 'activity') {
+      const act = dash?.activity || {
+        totalDarts: me.walkedDarts, oneVoneDarts: me.oneVoneDarts, dypDarts: me.dypDarts,
+        walkVisits: me.walkVisits, walkedMeters: me.walkedMeters, walkedKm: me.walkedKm,
+        matchesPlayed: me.matchesPlayed, wins: me.wins, dartsPerGameday: [], avgDartsPerGameday: 0
+      };
+      const allMyMatches = Engine.computeMyPlayedMatches(myId, allMatches, allGamedays);
+      const matchesFilterGdId = appState.statsMatchesGamedayFilter === 'all' ? null : Number(appState.statsMatchesGamedayFilter);
+      const visibleMyMatches = matchesFilterGdId ? allMyMatches.filter(m => Number(m.gamedayId) === matchesFilterGdId) : allMyMatches;
 
-      ${renderPlayerBoardVisualsSectionHtml(myId, allMatches, allDyp, allGamedays)}
+      const { allMyDypMatches } = Engine.computeBestAndWorst2v2Matches(myId, allDyp, allGamedays);
+      const dypFilterGdId = appState.statsDypMatchesGamedayFilter === 'all' ? null : Number(appState.statsDypMatchesGamedayFilter);
+      const orderedMyDypMatches = [...(allMyDypMatches || [])].sort((a, b) => (b.gamedayId !== a.gamedayId ? b.gamedayId - a.gamedayId : b.round - a.round));
+      const visibleMyDypMatches = dypFilterGdId ? orderedMyDypMatches.filter(m => Number(m.gamedayId) === dypFilterGdId) : orderedMyDypMatches;
 
-      ${(best2v2Match || worst2v2Match) ? `
-        <div class="pwa-card">
+      tabBodyHtml = `
+        <div class="pro-sec-head-row">
+          <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-purple);"></span>Aktivität &amp; Laufstrecke</span>
+        </div>
+        <div class="pro-card">
+          <div class="pro-grid-2" style="margin-bottom:10px;">
+            <div class="pro-accent-metric purple"><div class="pro-metric-big">${act.totalDarts}</div><div class="pro-metric-lbl">Geworfene Darts</div></div>
+            <div class="pro-accent-metric purple"><div class="pro-metric-big">${act.wins} / ${act.matchesPlayed}</div><div class="pro-metric-lbl">Siege / Spiele</div></div>
+          </div>
+          <div class="pro-accent-metric purple" style="padding-top:4px;border-top:1px solid var(--border-1);">
+            <div class="pro-metric-big" style="font-size:1.45rem;">${me.walkedKm.toFixed(2)} km <span style="font-size:0.9rem;color:#c084fc;">(${Math.round(me.walkedMeters)} m)</span></div>
+            <div class="pro-metric-lbl">${me.walkedDarts} Darts (1v1: ${me.oneVoneDarts} · 2v2: ${me.dypDarts}) = ${me.walkVisits} Gänge × 4,74 m</div>
+          </div>
+        </div>
+
+        <div class="pro-card">
+          <div class="pwa-card-title" style="margin-bottom:8px;"><span class="pro-sec-label">Geworfene Darts je Spieltag</span></div>
+          ${renderActivityDartsBarSvg(act.dartsPerGameday, act.avgDartsPerGameday)}
+        </div>
+
+        <div class="pro-card">
           <div class="pwa-card-title">
-            <span>🏅 Bestes &amp; Schlechtestes 2v2-Match</span>
-            <span style="font-size:0.72rem;color:#94a3b8;">Antippen für farbige Pfeile</span>
+            <span class="pro-sec-label">Meine gespielten 1v1-Matches</span>
+            <select id="stats-matches-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
+              <option value="all" ${appState.statsMatchesGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
+              ${allGamedays.filter(g => !g.isExcelArchive && !g.isEmptySlot).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsMatchesGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+            </select>
           </div>
-          ${best2v2Match ? `
-            <div class="best-2v2-box" data-dyp-detail-id="${escapeHtml(best2v2Match.key)}">
-              <div>
-                <div style="font-size:0.74rem;font-weight:800;color:#86efac;text-transform:uppercase;">🏆 Bestes 2v2-Match (${escapeHtml(best2v2Match.scoreText)})</div>
-                <div style="font-weight:800;color:#f0fdf4;margin-top:2px;">
-                  mit ${escapeHtml(best2v2Match.partnerNames.join(', ') || '—')} vs. ${escapeHtml(best2v2Match.oppNames.join(' & ') || '—')}
+          ${visibleMyMatches.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Keine eigenen 1v1-Matches in diesem Spieltag gefunden.</div>` : `
+            <div class="record-list">
+              ${visibleMyMatches.map(m => `
+                <div class="record-row" data-match-detail-id="${escapeHtml(m.matchId)}" style="cursor:pointer;border-left:3px solid ${m.won ? 'var(--sec-teal)' : 'var(--red)'};">
+                  <div>
+                    <div class="record-label">${m.won ? 'Sieg' : 'Niederlage'} vs. ${escapeHtml(m.opponentName)} (${escapeHtml(m.scoreText)})</div>
+                    <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(m.gamedayName)} · ${escapeHtml(m.gamedayDate)} · Tippen für Pfeile</div>
+                  </div>
+                  <div class="record-val" style="font-size:0.95rem;">
+                    <div>${m.myAvg.toFixed(2)} Avg</div>
+                    <div style="font-size:0.72rem;color:#94a3b8;">CO ${m.myCo.toFixed(1)}%</div>
+                  </div>
                 </div>
-                <div style="font-size:0.74rem;color:#bbf7d0;">${escapeHtml(best2v2Match.gamedayName)} · Runde ${best2v2Match.round}</div>
-              </div>
-              <div class="best-green-num">${best2v2Match.myAvg > 0 ? `${best2v2Match.myAvg.toFixed(2)} Avg` : (best2v2Match.won ? 'Sieg' : '—')}</div>
+              `).join('')}
             </div>
-          ` : ''}
-          ${worst2v2Match ? `
-            <div class="worst-match-box" style="margin-top:0;" data-dyp-detail-id="${escapeHtml(worst2v2Match.key)}">
-              <div>
-                <div style="font-size:0.74rem;font-weight:800;color:#fca5a5;text-transform:uppercase;">💀 Schlechtestes 2v2-Match (${escapeHtml(worst2v2Match.scoreText)})</div>
-                <div style="font-weight:800;color:#fecaca;margin-top:2px;">
-                  mit ${escapeHtml(worst2v2Match.partnerNames.join(', ') || '—')} vs. ${escapeHtml(worst2v2Match.oppNames.join(' & ') || '—')}
+          `}
+        </div>
+
+        <div class="pro-card">
+          <div class="pwa-card-title">
+            <span class="pro-sec-label">Meine gespielten 2v2-Matches</span>
+            <select id="stats-dyp-matches-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
+              <option value="all" ${appState.statsDypMatchesGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
+              ${allGamedays.filter(g => !g.isExcelArchive && !g.isEmptySlot).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsDypMatchesGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+            </select>
+          </div>
+          ${visibleMyDypMatches.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Keine eigenen 2v2-Matches in diesem Spieltag gefunden.</div>` : `
+            <div class="record-list">
+              ${visibleMyDypMatches.map(m => `
+                <div class="record-row" data-dyp-detail-id="${escapeHtml(m.key)}" style="cursor:pointer;border-left:3px solid ${m.won ? 'var(--sec-purple)' : 'var(--red)'};">
+                  <div>
+                    <div class="record-label">${m.won ? 'Sieg' : 'Niederlage'} mit ${escapeHtml(m.partnerNames.join(', ') || '—')} vs. ${escapeHtml(m.oppNames.join(' & ') || '—')} (${escapeHtml(m.scoreText)})</div>
+                    <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(m.gamedayName)} · Runde ${m.round}${m.myWalkedMeters > 0 ? ` · ${Math.round(m.myWalkedMeters)} m` : ''} · Tippen für Pfeile</div>
+                  </div>
+                  <div class="record-val" style="font-size:0.95rem;">
+                    <div>${m.myAvg > 0 ? `${m.myAvg.toFixed(2)} Avg` : (m.won ? 'Sieg' : 'Nied.')}</div>
+                    <div style="font-size:0.72rem;color:#94a3b8;">CO ${m.myCo.toFixed(1)}%</div>
+                  </div>
                 </div>
-                <div style="font-size:0.74rem;color:#fca5a5;">${escapeHtml(worst2v2Match.gamedayName)} · Runde ${worst2v2Match.round}</div>
-              </div>
-              <div class="worst-red-num">${worst2v2Match.myAvg > 0 ? `${worst2v2Match.myAvg.toFixed(2)} Avg` : (worst2v2Match.won ? 'Sieg' : 'Niederlage')}</div>
+              `).join('')}
             </div>
-          ` : ''}
+          `}
         </div>
-      ` : ''}
+      `;
+    } else if (activeTab === 'scoring') {
+      const sc = dash?.scoring || { bestMatchAvg: 0, total180: me.count180, buckets: { b0_59: 0, b60_99: 0, b100_139: 0, b140_169: 0, b170_179: 0, b180: 0 }, matchTrendSeries: [], worst3Legs: [] };
+      const { top10Legs } = Engine.computeMyTop10LegsAndWorstMatch(myId, allMatches, allGamedays);
+      const top10Colors = ['#22c55e', '#2dd470', '#3dd180', '#4fc48e', '#61b598', '#71a69e', '#7e999e', '#848f9e', '#868a98', '#64748b'];
+      const bucketRows = [
+        { l: '0–59', c: sc.buckets.b0_59 },
+        { l: '60–99', c: sc.buckets.b60_99 },
+        { l: '100–139', c: sc.buckets.b100_139 },
+        { l: '140–169', c: sc.buckets.b140_169 },
+        { l: '170–179', c: sc.buckets.b170_179 },
+        { l: '180', c: sc.buckets.b180 }
+      ];
+      const maxBucket = Math.max(1, ...bucketRows.map(r => r.c));
 
-      <div class="pwa-card">
-        <div class="pwa-card-title"><span>🤝 2v2 Mitspieler- &amp; Einzel-Gegner-Bilanz</span></div>
-        ${dypWinrates.length === 0 && dypInsights.opponents.length === 0 ? `
-          <div style="color:#94a3b8;font-size:0.84rem;">Noch keine 2v2-Matches ausgewertet — ab dem nächsten Turnier erscheinen hier deine Siegquoten mit jedem Mitspieler und gegen jeden einzelnen Gegner.</div>
-        ` : `
-          ${renderDypPartnerOpponentGridHtml(dypInsights, { isSelf: true })}
-
-          ${dypWinrates.length > 0 ? `
-            <div style="font-size:0.76rem;font-weight:800;color:#94a3b8;margin:4px 0;">MITSPIELER-WINRATE (2v2)</div>
-            <div class="table-scroll" style="margin-bottom:10px;">
-              <table class="pwa-table">
-                <thead><tr><th>Mitspieler</th><th>Spiele</th><th>S : N</th><th>Winrate</th></tr></thead>
-                <tbody>
-                  ${dypWinrates.map(w => `
-                    <tr>
-                      <td><strong>${escapeHtml(w.partnerName)}</strong></td>
-                      <td>${w.games}</td>
-                      <td>${w.wins} : ${w.losses}</td>
-                      <td style="color:${w.winRate >= 50 ? '#68d391' : '#f6ad55'};font-weight:800;">${w.winRate.toFixed(1)}%</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          ` : ''}
-
-          ${dypInsights.opponents.length > 0 ? `
-            <div style="font-size:0.76rem;font-weight:800;color:#94a3b8;margin:4px 0;">EINZEL-GEGNER-WINRATE (2v2)</div>
-            <div class="table-scroll">
-              <table class="pwa-table">
-                <thead><tr><th>Gegner</th><th>Spiele</th><th>S : N</th><th>Deine Winrate</th></tr></thead>
-                <tbody>
-                  ${dypInsights.opponents.map(o => `
-                    <tr>
-                      <td><strong>${escapeHtml(o.name)}</strong></td>
-                      <td>${o.games}</td>
-                      <td>${o.wins} : ${o.losses}</td>
-                      <td style="color:${o.winRate >= 50 ? '#68d391' : '#fc8181'};font-weight:800;">${o.winRate.toFixed(1)}%</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          ` : ''}
-        `}
-      </div>
-
-      <div class="pwa-card">
-        <div class="pwa-card-title">
-          <span>🎯 Meine gespielten 1v1-Matches</span>
-          <select id="stats-matches-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
-            <option value="all" ${appState.statsMatchesGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
-            ${allGamedays.filter(g => !g.isExcelArchive && !g.isEmptySlot).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsMatchesGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
-          </select>
+      tabBodyHtml = `
+        <div class="pro-sec-head-row">
+          <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-teal);"></span>Scoring &amp; Konstanz</span>
         </div>
-        ${visibleMyMatches.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Keine eigenen 1v1-Matches in diesem Spieltag gefunden.</div>` : `
-          <div class="record-list">
-            ${visibleMyMatches.map(m => `
-              <div class="record-row" data-match-detail-id="${escapeHtml(m.matchId)}" style="cursor:pointer;border-left:3px solid ${m.won ? '#38b2ac' : '#fc8181'};">
+        <div class="pro-card pro-grid-2">
+          <div class="pro-accent-metric teal"><div class="pro-metric-big">${sc.bestMatchAvg.toFixed(2)}</div><div class="pro-metric-lbl">Bester Match-Durchschnitt</div></div>
+          <div class="pro-accent-metric teal"><div class="pro-metric-big">${sc.total180}</div><div class="pro-metric-lbl">180er gesamt</div></div>
+        </div>
+
+        <div class="pro-card">
+          <div style="font-size:0.74rem;font-weight:700;color:var(--text-mid);margin-bottom:9px;">Scoring-Aufschlüsselung</div>
+          ${bucketRows.map(r => `
+            <div class="pro-score-bar-row">
+              <span style="color:var(--text-muted);">${r.l}</span>
+              <div class="pro-score-bar-track"><div class="pro-score-bar-fill" style="width:${Math.max(r.c > 0 ? 3 : 0, Math.round((r.c / maxBucket) * 100))}%;"></div></div>
+              <span style="text-align:right;font-weight:700;">${r.c}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="pro-card">
+          <div style="font-size:0.74rem;font-weight:700;color:var(--text-mid);margin-bottom:8px;">Form-Verlauf (Durchschnitt &amp; First 9)</div>
+          ${renderScoringTrendSvg(sc.matchTrendSeries)}
+        </div>
+
+        ${renderScoringHeatmapCardHtml(myId, allMatches, allDyp, allGamedays)}
+
+        <div class="pro-card">
+          <div class="pwa-card-title">
+            <span class="pro-sec-label">All-Time Top 10 Beste Legs (1v1)</span>
+            <span style="font-size:0.72rem;color:#94a3b8;">Antippen für Pfeile</span>
+          </div>
+          ${top10Legs.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Noch keine gewonnenen 1v1-Legs gespeichert.</div>` : `
+            <div class="record-list">
+              ${top10Legs.map((item, idx) => {
+                const col = top10Colors[idx] || '#64748b';
+                return `
+                  <div class="top10-row ${item.rank === 1 ? 'rank-1-hero' : ''}" data-match-detail-id="${escapeHtml(item.matchId)}" style="${item.rank > 1 ? `border-color:${col}55;` : ''}">
+                    <div>
+                      <div style="font-weight:800;color:${col};font-size:${item.rank === 1 ? '1rem' : '0.86rem'};">
+                        #${item.rank} ${item.rank === 1 ? 'BESTES LEG · ' : ''}vs. ${escapeHtml(item.opponentName)} (${escapeHtml(item.scoreText)})
+                      </div>
+                      <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(item.gamedayName)} · ${escapeHtml(item.date)} · Avg ${item.average.toFixed(2)}</div>
+                    </div>
+                    <div class="top10-darts" style="font-weight:900;color:${col};white-space:nowrap;">${item.darts} Darts</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+          ${sc.worst3Legs.length > 0 ? `
+            <div style="margin-top:12px;font-size:0.72rem;font-weight:800;color:#f87171;text-transform:uppercase;letter-spacing:0.06em;">Worst 3 Legs (Antippen für Pfeile)</div>
+            ${sc.worst3Legs.map((w, idx) => `
+              <div class="worst-match-box" style="margin-top:7px;" data-match-detail-id="${escapeHtml(w.matchId)}">
                 <div>
-                  <div class="record-label">${m.won ? '✅ Sieg' : '❌ Niederlage'} vs. ${escapeHtml(m.opponentName)} (${escapeHtml(m.scoreText)})</div>
-                  <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(m.gamedayName)} · ${escapeHtml(m.gamedayDate)} · Tippen für Pfeile</div>
+                  <div style="font-size:0.72rem;font-weight:800;color:#fca5a5;text-transform:uppercase;">#${idx + 1} Worst Leg · vs. ${escapeHtml(w.opponentName)} (${escapeHtml(w.scoreText)})</div>
+                  <div style="font-size:0.74rem;color:#fca5a5;margin-top:2px;">${escapeHtml(w.gamedayName)} · ${escapeHtml(w.date)}</div>
                 </div>
-                <div class="record-val" style="font-size:0.95rem;">
-                  <div>${m.myAvg.toFixed(2)} Avg</div>
-                  <div style="font-size:0.72rem;color:#94a3b8;">CO ${m.myCo.toFixed(1)}%</div>
-                </div>
+                <div class="worst-red-num">${w.darts && !w.isMatchFallback ? `${w.darts} Darts` : `${w.average.toFixed(2)} Avg`}</div>
               </div>
             `).join('')}
-          </div>
-        `}
-      </div>
-
-      <div class="pwa-card">
-        <div class="pwa-card-title">
-          <span>🎲 Meine gespielten 2v2-Matches</span>
-          <select id="stats-dyp-matches-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
-            <option value="all" ${appState.statsDypMatchesGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
-            ${allGamedays.filter(g => !g.isExcelArchive && !g.isEmptySlot).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsDypMatchesGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
-          </select>
+          ` : ''}
         </div>
-        ${visibleMyDypMatches.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Keine eigenen 2v2-Matches in diesem Spieltag gefunden.</div>` : `
-          <div class="record-list">
-            ${visibleMyDypMatches.map(m => `
-              <div class="record-row" data-dyp-detail-id="${escapeHtml(m.key)}" style="cursor:pointer;border-left:3px solid ${m.won ? '#38b2ac' : '#fc8181'};">
-                <div>
-                  <div class="record-label">${m.won ? '✅ Sieg' : '❌ Niederlage'} mit ${escapeHtml(m.partnerNames.join(', ') || '—')} vs. ${escapeHtml(m.oppNames.join(' & ') || '—')} (${escapeHtml(m.scoreText)})</div>
-                  <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(m.gamedayName)} · Runde ${m.round}${m.myWalkedMeters > 0 ? ` · ${Math.round(m.myWalkedMeters)} m` : ''} · Tippen für Pfeile</div>
-                </div>
-                <div class="record-val" style="font-size:0.95rem;">
-                  <div>${m.myAvg > 0 ? `${m.myAvg.toFixed(2)} Avg` : (m.won ? 'Sieg' : 'Nied.')}</div>
-                  <div style="font-size:0.72rem;color:#94a3b8;">CO ${m.myCo.toFixed(1)}%</div>
-                </div>
-              </div>
-            `).join('')}
+      `;
+    } else {
+      const co = dash?.checkouts || { highestFinish: me.highestFinish, highFinishCount: 0, checkoutPercent: me.checkoutPercent, checkoutsHit: me.checkoutsHit, checkoutsAttempts: me.checkoutsAttempts, doublePerf: [], bestDouble: null, worstDouble: null, top3Checkouts: [], allAttemptedDoubles: [], checkoutTrendSeries: [], top5Checkouts: [] };
+      const allDbls = co.allAttemptedDoubles || [];
+
+      tabBodyHtml = `
+        <div class="pro-sec-head-row">
+          <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Checkouts &amp; Doppel-Leistung</span>
+        </div>
+
+        <div class="pro-grid-3">
+          <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric gold"><div class="pro-metric-big">${co.highestFinish || '—'}</div><div class="pro-metric-lbl">Bestes Checkout</div></div></div>
+          <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric gold"><div class="pro-metric-big">${co.highFinishCount}</div><div class="pro-metric-lbl">High-Finishes (100+)</div></div></div>
+          <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric gold"><div class="pro-metric-big">${co.checkoutPercent.toFixed(1)}%</div><div class="pro-metric-lbl">${co.checkoutsHit}/${co.checkoutsAttempts} Darts</div></div></div>
+        </div>
+
+        <div class="pro-card">
+          <div class="pwa-card-title" style="margin-bottom:6px;">
+            <span class="pro-sec-label">Radiale Doppel-Leistung</span>
+            <span style="font-size:0.72rem;color:#94a3b8;">${allDbls.length} Felder</span>
           </div>
-        `}
-      </div>
+          ${renderRadialDoubleChartSvg(co.doublePerf, co.bestDouble, co.worstDouble)}
+          ${co.top3Checkouts.length > 0 ? `
+            <div class="checkout-top3-list" style="margin-top:10px;">
+              ${co.top3Checkouts.map((item, idx) => `
+                <div class="checkout-top3-row">
+                  <div>
+                    <span class="checkout-rank-pill">#${idx + 1}</span>
+                    <strong>${escapeHtml(formatDoubleDisplayLabel(item.field))}</strong>
+                    <span class="checkout-pct-text">${formatCheckoutPctDe(item.checkoutPercent)} Checkout</span>
+                  </div>
+                  <span class="checkout-ratio-text">(${item.hits}/${item.attempts})</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+          ${allDbls.length > 3 ? `
+            <div class="checkout-other-chips" style="margin-top:8px;">
+              ${allDbls.slice(3).map(item => `<span class="checkout-mini-chip">${escapeHtml(formatDoubleDisplayLabel(item.field))}: ${formatCheckoutPctDe(item.checkoutPercent)} (${item.hits}/${item.attempts})</span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        ${co.checkoutTrendSeries.length > 0 ? `
+          <div class="pro-card">
+            <div style="font-size:0.74rem;font-weight:700;color:var(--text-mid);margin-bottom:8px;">Checkout-Quote Verlauf</div>
+            ${renderCheckoutTrendSvg(co.checkoutTrendSeries)}
+          </div>
+        ` : ''}
+
+        <div class="pro-card">
+          <div class="pwa-card-title">
+            <span class="pro-sec-label">Top 5 Checkouts</span>
+            <span style="font-size:0.72rem;color:#94a3b8;">Antippen für Match</span>
+          </div>
+          ${co.top5Checkouts.length === 0 ? `<div style="color:#94a3b8;font-size:0.84rem;">Noch keine Checkouts gespeichert.</div>` : `
+            <div class="record-list">
+              ${co.top5Checkouts.map((item, idx) => `
+                <div class="record-row" ${item.matchId ? `data-match-detail-id="${escapeHtml(item.matchId)}"` : `data-dyp-detail-id="${escapeHtml(item.dypKey)}"`} style="cursor:pointer;border-left:2.5px solid var(--sec-gold);">
+                  <div>
+                    <div class="record-label">#${idx + 1} · ${escapeHtml(item.gamedayName)} ${item.date ? `(${escapeHtml(item.date)})` : ''}</div>
+                    <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(item.opponentLabel)}</div>
+                  </div>
+                  <div class="record-val">
+                    <div style="color:#fbbf24;">${item.finish}</div>
+                    <div style="font-size:0.68rem;color:#94a3b8;">${escapeHtml(item.routeText)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    return `
+      ${renderStatsYearFilterBarHtml()}
+      ${tabsHtml}
+      ${x01HeaderHtml}
+      ${tabBodyHtml}
     `;
   };
 
@@ -2031,20 +2824,22 @@
     });
     const { bestStats, worstStats } = Engine.computeBestAndWorstRecords(agg, allMatches);
     const list = mode === 'best' ? bestStats : worstStats;
+    const isBest = mode === 'best';
+    const dotCol = isBest ? 'var(--sec-teal)' : 'var(--red)';
 
     return `
       ${renderStatsYearFilterBarHtml()}
-      <div class="pwa-card">
-        <div class="pwa-card-title">
-          <span>${mode === 'best' ? '🏆 Aktuelle Best-Rekorde' : '🧼 Aktuelle Worst-Rekorde'}</span>
-          <span style="font-size:0.74rem;color:#94a3b8;">${mode === 'worst' ? 'Saisonschnitte ab 3 Matches' : 'Saison- & Allzeit-Werte'}</span>
-        </div>
+      <div class="pro-sec-head-row">
+        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:${dotCol};"></span>${isBest ? 'Aktuelle Best-Rekorde' : 'Aktuelle Worst-Rekorde'}</span>
+        <span style="font-size:0.72rem;color:#94a3b8;">${isBest ? 'Saison- & Allzeit-Werte' : 'Ab 3 Matches'}</span>
+      </div>
+      <div class="pro-card">
         <div class="record-list">
           ${list.map(item => `
-            <div class="record-row">
+            <div class="record-row" style="border-left:2.5px solid ${dotCol};">
               <div>
                 <div class="record-label">${escapeHtml(item.label)}</div>
-                <div class="record-holder">${item.rec ? escapeHtml(item.rec.playerName) : 'Noch kein Eintrag'}</div>
+                <div class="record-holder" style="color:${isBest ? '#2dd4bf' : '#fca5a5'};">${item.rec ? escapeHtml(item.rec.playerName) : 'Noch kein Eintrag'}</div>
               </div>
               <div class="record-val">
                 ${item.rec ? `${Number.isInteger(item.rec.value) ? item.rec.value : Number(item.rec.value).toFixed(2)} ${escapeHtml(item.unit)}` : '—'}
@@ -2056,29 +2851,35 @@
     `;
   };
 
-  const renderComparePage = () => {
+  const getCompareOthersList = () => {
     const filtered = getFilteredDataForStats();
-    const allMatches = filtered.matches;
     const agg = Engine.aggregatePlayers({
       players: appState.players,
-      matches: allMatches,
+      matches: filtered.matches,
       gamedays: filtered.gamedays,
       bracketsByGameday: filtered.bracketsByGameday,
       dypMatches: filtered.dypMatches
     });
-
     const myId = Number(appState.loggedPlayer?.id);
-    const me = agg.find(p => Number(p.playerId) === myId) || agg[0];
-    const others = agg.filter(p => Number(p.playerId) !== myId);
+    return {
+      filtered,
+      me: agg.find(p => Number(p.playerId) === myId) || agg[0],
+      others: agg.filter(p => Number(p.playerId) !== myId)
+    };
+  };
+
+  const renderComparePage = () => {
+    const { filtered, me, others } = getCompareOthersList();
+    const myId = Number(appState.loggedPlayer?.id);
 
     if (others.length === 0) {
-      return `<div class="pwa-card">Keine weiteren Spieler zum Vergleichen vorhanden.</div>`;
+      return `<div class="pro-card">Keine weiteren Spieler zum Vergleichen vorhanden.</div>`;
     }
 
     if (appState.comparePlayerIndex >= others.length) appState.comparePlayerIndex = 0;
     if (appState.comparePlayerIndex < 0) appState.comparePlayerIndex = others.length - 1;
     const other = others[appState.comparePlayerIndex];
-    const h2h = Engine.computeHeadToHead(myId, other.playerId, allMatches);
+    const h2h = Engine.computeHeadToHead(myId, other.playerId, filtered.matches);
 
     const rows = [
       { label: '3-Dart Avg', v1: me.average, v2: other.average, fmt: v => v.toFixed(2), higherBetter: true },
@@ -2096,7 +2897,7 @@
 
     return `
       ${renderStatsYearFilterBarHtml()}
-      <div class="pwa-card">
+      <div class="pro-card">
         <div class="compare-switcher">
           <button type="button" class="nav-arrow-btn" id="btn-compare-prev" title="Vorheriger Spieler">◀</button>
           <div style="flex:1;min-width:0;">
@@ -2106,18 +2907,24 @@
           </div>
           <button type="button" class="nav-arrow-btn" id="btn-compare-next" title="Nächster Spieler">▶</button>
         </div>
-
-        <div class="kpi-tile highlight" style="text-align:center;margin-bottom:12px;">
-          <div class="kpi-label">Direktes Head-to-Head (${h2h.total} Duelle)</div>
-          <div class="kpi-value" style="font-size:1.5rem;">
-            ${escapeHtml(me.name)} &nbsp; ${h2h.myWins} : ${h2h.otherWins} &nbsp; ${escapeHtml(other.name)}
-          </div>
-          <div class="kpi-sub">Legs: ${h2h.myLegs} : ${h2h.otherLegs}</div>
+        <div style="display:flex;justify-content:center;margin-bottom:12px;">
+          <button type="button" id="btn-open-compare-list" class="btn-pwa-outline" style="display:inline-flex;align-items:center;gap:6px;border-color:rgba(96,165,250,0.45);color:#93c5fd;">
+            ${proIcon('users', '#93c5fd', 14)}
+            <span>Spielerliste öffnen (Alle ${others.length})</span>
+          </button>
         </div>
 
-        <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;margin-bottom:6px;padding:0 6px;">
-          <span style="color:#81e6d9;">${escapeHtml(me.name)}</span>
-          <span style="color:#feebc8;">${escapeHtml(other.name)}</span>
+        <div class="pro-card" style="background:var(--bg-inset);border-left:3px solid var(--sec-blue);text-align:center;margin-bottom:12px;">
+          <div style="font-size:0.7rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">Head-to-Head (1v1 · ${h2h.total} Duelle)</div>
+          <div style="font-size:1.35rem;font-weight:900;margin:6px 0 2px 0;color:var(--text-main);">
+            ${escapeHtml(me.name)} &nbsp; ${h2h.myWins} : ${h2h.otherWins} &nbsp; ${escapeHtml(other.name)}
+          </div>
+          <div style="font-size:0.74rem;color:var(--text-muted);">Legs: ${h2h.myLegs} : ${h2h.otherLegs}</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;margin-bottom:6px;padding:0 6px;">
+          <span style="color:#2dd4bf;">${escapeHtml(me.name)}</span>
+          <span style="color:#fbbf24;">${escapeHtml(other.name)}</span>
         </div>
 
         ${rows.map((r) => {
@@ -2307,22 +3114,24 @@
         }
 
         return `
-          <div class="pwa-card">
+          <div class="pro-card" style="border-left:3px solid var(--sec-gold);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
               <button type="button" class="btn-pwa-outline" id="btn-back-to-gamedays">← Alle 12 Spieltage</button>
-              <span style="font-size:0.8rem;color:#94a3b8;">${escapeHtml(gd.date || '')}</span>
+              <span style="font-size:0.78rem;color:#94a3b8;font-weight:700;">${escapeHtml(gd.date || '')}</span>
             </div>
-            <h2 style="margin:0 0 4px 0;font-size:1.15rem;">${escapeHtml(gd.name)}</h2>
-            <div style="font-size:0.86rem;color:#feebc8;font-weight:700;margin-bottom:12px;">
-              👑 Grand Champion: ${escapeHtml(gd.championName || effectiveStandings[0]?.name || '—')}
+            <h2 style="margin:0 0 6px 0;font-size:1.15rem;">${escapeHtml(gd.name)}</h2>
+            <div style="font-size:0.84rem;color:#fde047;font-weight:800;margin-bottom:12px;">
+              Grand Champion: ${escapeHtml(gd.championName || effectiveStandings[0]?.name || '—')}
             </div>
 
-            <div class="pwa-card-title"><span>📋 Spieltags-Tabelle &amp; Spieler-Statistiken</span></div>
+            <div class="pro-sec-head-row" style="margin-top:0;">
+              <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-blue);"></span>Spieltags-Tabelle &amp; Spieler-Statistiken</span>
+            </div>
             <div class="table-scroll">
-              <table class="pwa-table">
+              <table class="pro-table pwa-table">
                 <thead>
                   <tr>
-                    <th>Platz</th><th>Spieler</th><th>S:N</th><th>Avg</th><th>F9</th><th>CO-%</th><th>HF</th><th>Best</th><th>Meter</th><th>180</th><th>🧺 26</th><th>🥊 D1</th>
+                    <th>Platz</th><th>Spieler</th><th>S:N</th><th>Avg</th><th>F9</th><th>CO-%</th><th>HF</th><th>Best</th><th>Meter</th><th>180</th><th>26</th><th>D1</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2351,8 +3160,10 @@
             </div>
           </div>
 
-          <div class="pwa-card">
-            <div class="pwa-card-title"><span>🏆 Gespielter Turnierbaum / Ergebnisse</span></div>
+          <div class="pro-card">
+            <div class="pro-sec-head-row" style="margin-top:0;">
+              <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-teal);"></span>Gespielter Turnierbaum / Ergebnisse</span>
+            </div>
             ${detailBodyHtml}
           </div>
         `;
@@ -2362,7 +3173,7 @@
     const slots12 = Engine.buildGameday12Slots(season, sMatches, sBrackets, appState.playersById);
 
     return `
-      <div class="pwa-card">
+      <div class="pro-card">
         <div style="margin-bottom: 12px;">
           <label class="pwa-label" for="gamedays-season-select">Jahr / Saison auswählen</label>
           <select id="gamedays-season-select" class="pwa-select">
@@ -2374,6 +3185,7 @@
           ${slots12.map(sl => `
             <button type="button"
                     class="gameday-tile ${sl.played ? '' : 'is-empty'}"
+                    style="border-left:2.5px solid ${sl.played ? 'var(--sec-gold)' : 'transparent'};"
                     ${sl.played ? `data-gameday-id="${sl.gameday.id}"` : 'disabled'}>
               <div class="gameday-tile-num">Spieltag ${sl.slotNumber}</div>
               <div class="gameday-tile-date">${escapeHtml(sl.dateLabel)}</div>
@@ -2430,10 +3242,10 @@
 
         return `
           ${renderStatsYearFilterBarHtml()}
-          <div class="pwa-card member-detail-header-card">
+          <div class="pro-card member-detail-header-card" style="border-left:3px solid var(--sec-blue);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
               <button type="button" class="btn-pwa-outline" id="btn-back-to-members">← Alle Mitglieder</button>
-              <span style="font-size:0.78rem;color:#f6ad55;font-weight:800;">👑 ${memberStats.grandChampionTitles}× Grand Champion</span>
+              <span style="font-size:0.78rem;color:#fbbf24;font-weight:800;">${memberStats.grandChampionTitles}× Grand Champion</span>
             </div>
             <div style="display:flex;align-items:center;gap:14px;">
               ${candidates[0] ? `
@@ -2444,9 +3256,9 @@
                      data-fallback-id="member-thumb-fb-${targetPlayer.id}"
                      alt="${escapeHtml(targetPlayer.name)}" />
               ` : ''}
-              <div id="member-thumb-fb-${targetPlayer.id}" class="member-thumb-fallback" style="display:${candidates[0] ? 'none' : 'flex'};">🎯</div>
+              <div id="member-thumb-fb-${targetPlayer.id}" class="member-thumb-fallback" style="display:${candidates[0] ? 'none' : 'flex'};">${proIcon('target', '#94a3b8', 24)}</div>
               <div>
-                <div style="font-size:0.72rem;text-transform:uppercase;color:#38b2ac;font-weight:800;">Mitglieds-Profil &amp; Haupt-Statistiken</div>
+                <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--sec-teal-hi);font-weight:800;">Mitglieds-Profil &amp; Haupt-Statistiken</div>
                 <h2 style="margin:2px 0 4px 0;font-size:1.3rem;">${escapeHtml(targetPlayer.name)}</h2>
                 <div style="font-size:0.8rem;color:#94a3b8;">
                   ${memberStats.matchesPlayed} 1v1-Matches · Avg ${memberStats.average.toFixed(2)} · Winrate ${memberStats.winRate.toFixed(1)}%
@@ -2455,13 +3267,14 @@
             </div>
           </div>
 
-          ${renderCoreStatsCardsHtml(memberStats, { titlePrefix: '📊 Haupt-Statistiken' })}
+          ${renderTrophyCabinetHtml(selectedId)}
+          ${renderCoreStatsCardsHtml(memberStats, { titlePrefix: 'Haupt-Statistiken' })}
           ${render2v2Vs1v1CardHtml(modeCompare)}
           ${renderPlayerBoardVisualsSectionHtml(selectedId, allMatches, allDyp, allGamedays)}
 
           ${(dypInsights.partners.length > 0 || dypInsights.opponents.length > 0) ? `
-            <div class="pwa-card">
-              <div class="pwa-card-title"><span>🤝 2v2 Partner- &amp; Gegner-Highlights</span></div>
+            <div class="pro-card">
+              <div class="pro-sec-head-row" style="margin-top:0;"><span class="pro-sec-label">2v2 Partner- &amp; Gegner-Highlights</span></div>
               ${renderDypPartnerOpponentGridHtml(dypInsights, { isSelf: false })}
             </div>
           ` : ''}
@@ -2483,7 +3296,6 @@
       return `
         <div class="champion-fullscreen">
           <div class="champion-fullscreen-fallback">
-            <div style="font-size: 3.5rem; margin-bottom: 10px;">👥</div>
             <div style="font-size: 1.3rem; font-weight: 900; color: #feebc8;">Keine Mitglieder gefunden</div>
           </div>
         </div>
@@ -2497,6 +3309,8 @@
             const isCurrentChamp = champInfo.champId != null && Number(p.id) === Number(champInfo.champId);
             const candidates = getPhotoCandidates(p.id, p.name);
             const initialSrc = candidates[0] || '';
+            const achs = getPlayerAchievements(p.id).items || [];
+            const earnedMedals = achs.filter(a => a.tier !== 'none');
             const mediaHtml = `
               ${initialSrc ? `
                 <img class="member-card-img"
@@ -2508,24 +3322,44 @@
                      alt="Spielerkarte ${escapeHtml(p.name)}" />
               ` : ''}
               <div id="member-card-fb-${p.id}" class="member-card-fallback" style="display: ${initialSrc ? 'none' : 'flex'};">
-                <div style="font-size: 4rem; margin-bottom: 12px;">${isCurrentChamp ? '👑' : '🎯'}</div>
+                <div style="margin-bottom: 12px;color:#fbbf24;">${proIcon(isCurrentChamp ? 'trophy' : 'target', '#fbbf24', 44)}</div>
                 <div style="font-size: 1.8rem; font-weight: 900; color: #feebc8;">${escapeHtml(p.name)}</div>
                 <div style="font-size: 0.88rem; color: #94a3b8; margin-top: 8px;">Noch keine Spielerkarte hinterlegt</div>
               </div>
             `;
+            const railHtml = earnedMedals.length > 0 ? `
+              <div class="member-rail-col" aria-label="Verdiente Orden">
+                ${earnedMedals.map((a) => {
+                  const valTxt = a.key === 'marathon' ? `${Number(a.value).toFixed(1)}` : `${a.value}`;
+                  return `
+                    <div class="member-rail-medal medal-tier-${a.tier}" title="${escapeHtml(a.title)} (${escapeHtml(a.label)})">
+                      ${renderMedalIconSvg(a.icon, a.tier, 26)}
+                      <div class="member-rail-val">${escapeHtml(valTxt)}</div>
+                      <span class="tier-tag tier-tag-${a.tier}">${escapeHtml(a.label)}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : '';
             return `
               <button type="button" class="member-card-slide ${isCurrentChamp ? 'is-current-champion' : ''}" data-member-id="${p.id}" aria-label="Spielerkarte ${escapeHtml(p.name)} öffnen">
-                ${isCurrentChamp ? `<div class="champ-shimmer-frame">${mediaHtml}</div>` : mediaHtml}
+                <div class="member-stage-row">
+                  <div class="member-photo-slot">
+                    ${isCurrentChamp ? `<div class="champ-shimmer-frame">${mediaHtml}</div>` : mediaHtml}
+                    <div class="hint-3s-banner">Klicke hier für Spielerstatistik</div>
+                  </div>
+                  ${railHtml}
+                </div>
                 ${isCurrentChamp ? `
                   <div class="member-champ-bottom-banner">
-                    <div class="member-champ-banner-title">👑 AKTUELLER GRAND CHAMPION</div>
+                    <div class="member-champ-banner-title">AKTUELLER GRAND CHAMPION</div>
                     <div class="member-champ-banner-sub"><strong>${escapeHtml(p.name)}</strong>${champInfo.gamedayLabel ? ` · ${escapeHtml(champInfo.gamedayLabel)}` : ''}</div>
-                    <div class="member-champ-banner-hint">1 / ${sortedPlayers.length} · 📊 Antippen für Stats ${idx < sortedPlayers.length - 1 ? '· ⬇ Weiter wischen' : ''}</div>
+                    <div class="member-champ-banner-hint">1 / ${sortedPlayers.length} · Tippen für Stats ${idx < sortedPlayers.length - 1 ? '· Nach unten wischen' : ''}</div>
                   </div>
                 ` : `
                   <div class="member-card-hint">
                     <span>${idx + 1} / ${sortedPlayers.length} · <strong>${escapeHtml(p.name)}</strong></span>
-                    <span style="color:#81e6d9;">📊 Antippen für Stats ${idx < sortedPlayers.length - 1 ? '· ⬇ Weiter' : ''}</span>
+                    <span style="color:#81e6d9;">Tippen für Stats ${idx < sortedPlayers.length - 1 ? '· Weiter' : ''}</span>
                   </div>
                 `}
               </button>
@@ -2536,13 +3370,24 @@
     `;
   };
 
+  let memberHintTimer = null;
+  const startMemberHintBannerTimer = () => {
+    if (memberHintTimer) clearTimeout(memberHintTimer);
+    document.querySelectorAll('.hint-3s-banner').forEach(el => el.classList.remove('is-faded'));
+    memberHintTimer = setTimeout(() => {
+      document.querySelectorAll('.hint-3s-banner').forEach(el => el.classList.add('is-faded'));
+    }, 3000);
+  };
+
   const renderMembersSearchList = (queryText = '') => {
     const listEl = document.getElementById('members-search-list');
     if (!listEl) return;
     const champInfo = getCurrentGrandChampionInfo();
+    const myId = Number(appState.loggedPlayer?.id);
+    const isCompare = appState.searchModalMode === 'compare';
     const q = String(queryText || '').trim().toLowerCase();
     const alphaPlayers = [...appState.players]
-      .filter(p => !q || String(p.name || '').toLowerCase().includes(q))
+      .filter(p => (!isCompare || Number(p.id) !== myId) && (!q || String(p.name || '').toLowerCase().includes(q)))
       .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'de', { sensitivity: 'base' }));
 
     if (alphaPlayers.length === 0) {
@@ -2555,16 +3400,23 @@
       return `
         <button type="button" class="members-search-row ${isChamp ? 'is-champ' : ''}" data-jump-member-id="${p.id}">
           <span>${isChamp ? '👑 ' : ''}${escapeHtml(p.name)}</span>
-          <span style="font-size:0.75rem;color:#81e6d9;font-weight:800;">Zur Karte →</span>
+          <span style="font-size:0.75rem;color:#81e6d9;font-weight:800;">${isCompare ? 'Vergleichen →' : 'Zur Karte →'}</span>
         </button>
       `;
     }).join('');
   };
 
-  const openMembersSearchModal = () => {
+  const openMembersSearchModal = (mode = 'members') => {
     const modal = document.getElementById('members-search-modal');
     const inp = document.getElementById('members-search-input');
+    const titleEl = document.getElementById('members-search-modal-title');
+    const subEl = document.getElementById('members-search-modal-sub');
     if (!modal || !inp) return;
+    appState.searchModalMode = mode === 'compare' ? 'compare' : 'members';
+    if (titleEl) titleEl.textContent = appState.searchModalMode === 'compare' ? 'Spieler für Vergleich wählen' : 'Mitglied suchen';
+    if (subEl) subEl.textContent = appState.searchModalMode === 'compare'
+      ? 'Alphabetische Liste — antippen zum direkten Vergleich'
+      : 'Alphabetische Liste — antippen zum direkten Sprung auf die Karte';
     inp.value = '';
     renderMembersSearchList('');
     modal.style.display = 'flex';
@@ -2594,12 +3446,14 @@
       initPwaPanZoomShell(shell);
     });
 
-    // Gespeicherte Scroll-Position im Mitglieder-Kartenfeed wiederherstellen & live mittracken
+    // Gespeicherte Scroll-Position im Mitglieder-Kartenfeed wiederherstellen & live mittracken + 3s-Banner Timer
     if (page.id === 'members' && !appState.selectedMemberId) {
+      startMemberHintBannerTimer();
       const feed = document.getElementById('members-fullscreen-feed');
       if (feed) {
         const savedTop = Number(appState.membersFeedScrollTop) || 0;
         let isRestoringScroll = savedTop > 0;
+        let scrollReplayTimer = null;
         if (savedTop > 0) {
           feed.style.scrollSnapType = 'none';
           feed.scrollTop = savedTop;
@@ -2612,6 +3466,10 @@
         feed.addEventListener('scroll', () => {
           if (isRestoringScroll || !feed.isConnected || appState.selectedMemberId != null) return;
           appState.membersFeedScrollTop = feed.scrollTop;
+          if (scrollReplayTimer) clearTimeout(scrollReplayTimer);
+          scrollReplayTimer = setTimeout(() => {
+            if (feed.isConnected && appState.selectedMemberId == null) startMemberHintBannerTimer();
+          }, 180);
         }, { passive: true });
       }
     }
@@ -3128,7 +3986,7 @@
 
     const btnMembersSearch = document.getElementById('btn-members-search');
     if (btnMembersSearch) {
-      btnMembersSearch.addEventListener('click', openMembersSearchModal);
+      btnMembersSearch.addEventListener('click', () => openMembersSearchModal('members'));
     }
 
     const membersSearchModal = document.getElementById('members-search-modal');
@@ -3149,6 +4007,15 @@
         if (jumpBtn) {
           const targetId = Number(jumpBtn.getAttribute('data-jump-member-id'));
           membersSearchModal.style.display = 'none';
+          if (appState.searchModalMode === 'compare') {
+            const { others } = getCompareOthersList();
+            const foundIdx = others.findIndex(o => Number(o.playerId) === targetId);
+            if (foundIdx >= 0) {
+              appState.comparePlayerIndex = foundIdx;
+              renderCurrentPage();
+            }
+            return;
+          }
           const feed = document.getElementById('members-fullscreen-feed');
           const targetSlide = feed?.querySelector(`.member-card-slide[data-member-id="${targetId}"]`);
           if (feed && targetSlide) {
@@ -3159,6 +4026,7 @@
             requestAnimationFrame(() => {
               feed.scrollTop = topPos;
               feed.style.scrollSnapType = '';
+              startMemberHintBannerTimer();
             });
             persistViewState('replace');
           }
@@ -3173,6 +4041,25 @@
 
     const content = document.getElementById('pwa-content');
     content.addEventListener('click', (e) => {
+      const statsTabBtn = e.target.closest('[data-stats-tab]');
+      if (statsTabBtn) {
+        appState.statsActiveTab = statsTabBtn.getAttribute('data-stats-tab') || 'form';
+        renderCurrentPage();
+        return;
+      }
+
+      const statsModeBtn = e.target.closest('[data-stats-mode]');
+      if (statsModeBtn) {
+        appState.statsModeFilter = statsModeBtn.getAttribute('data-stats-mode') || 'all';
+        renderCurrentPage();
+        return;
+      }
+
+      if (e.target.closest('#btn-open-compare-list')) {
+        openMembersSearchModal('compare');
+        return;
+      }
+
       const sortBtn = e.target.closest('[data-live-sort]');
       if (sortBtn) {
         appState.liveStatsSortBy = sortBtn.getAttribute('data-live-sort') || 'average';
@@ -3260,6 +4147,9 @@
     content.addEventListener('change', (e) => {
       if (e.target.id === 'compare-player-select') {
         appState.comparePlayerIndex = Number(e.target.value) || 0;
+        renderCurrentPage();
+      } else if (e.target.id === 'stats-window-select') {
+        appState.statsWindowFilter = e.target.value || 'last25';
         renderCurrentPage();
       } else if (e.target.id === 'gamedays-season-select') {
         appState.selectedSeasonId = Number(e.target.value);

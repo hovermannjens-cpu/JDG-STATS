@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#141821" />
+  <meta name="theme-color" content="#080c14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="JDG Darts" />
@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=8" />
   <link rel="icon" type="image/png" href="icons/app-icon-192.png?v=8" />
   <link rel="apple-touch-icon" href="icons/app-icon-180.png?v=8" />
-  <link rel="stylesheet" href="style.css?v=18" />
+  <link rel="stylesheet" href="style.css?v=19" />
 </head>
 <body>
   <!-- LADEBILDSCHIRM / SPLASH-SCREEN VOR SCHWARZEM HINTERGRUND (nur beim App-Start) -->
@@ -51,7 +51,10 @@
       <!-- Große Kopfzeile mit Pfeil-Navigation -->
       <header id="pwa-header" class="pwa-header">
         <div class="header-top-meta">
-          <span class="user-pill" id="header-user-pill" title="Tippen zum Abmelden / Spieler wechseln">👤 <span id="header-user-name">—</span> · Wechseln</span>
+          <span class="user-pill" id="header-user-pill" title="Tippen zum Abmelden / Spieler wechseln">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:3px;" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span id="header-user-name">—</span> · Wechseln
+          </span>
           <span class="live-dot-badge" id="header-live-badge" style="display: none;">● LIVE</span>
         </div>
 
@@ -101,13 +104,13 @@
       </div>
     </div>
 
-    <!-- MITGLIEDER-SUCHE MODAL (alphabetische Liste zum direkten Anspringen einer Spielerkarte) -->
+    <!-- MITGLIEDER-SUCHE / SPIELERLISTE MODAL -->
     <div id="members-search-modal" class="alarm-overlay" style="display: none;">
       <div class="throws-modal-card">
         <div class="throws-modal-header">
           <div>
-            <h3 style="margin:0;font-size:1.05rem;">🔍 Mitglied suchen</h3>
-            <div style="font-size:0.78rem;color:#94a3b8;margin-top:2px;">Alphabetische Liste — antippen zum direkten Sprung auf die Karte</div>
+            <h3 id="members-search-modal-title" style="margin:0;font-size:1.05rem;">Mitglied suchen</h3>
+            <div id="members-search-modal-sub" style="font-size:0.78rem;color:#94a3b8;margin-top:2px;">Alphabetische Liste — antippen zum direkten Sprung auf die Karte</div>
           </div>
           <button type="button" id="btn-close-members-search" class="btn-pwa-outline">✕</button>
         </div>
@@ -133,7 +136,7 @@
     </div>
   </div>
 
-  <script src="stats-engine.js?v=15"></script>
-  <script src="app.js?v=26"></script>
+  <script src="stats-engine.js?v=16"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>
