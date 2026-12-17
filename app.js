@@ -1980,7 +1980,7 @@
             : (a.tier === 'silver' ? 'trophy-prog-silver' : (a.tier === 'bronze' ? 'trophy-prog-bronze' : 'trophy-prog-none'));
           const displayVal = a.key === 'marathon' ? Number(a.value).toFixed(2) : a.value;
           return `
-            <div class="trophy-card medal-tier-${a.tier}" style="opacity:${a.tier === 'none' ? '0.68' : '1'};">
+            <div class="trophy-card medal-tier-${a.tier}" style="opacity:1;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 ${renderMedalIconSvg(a.icon, a.tier, 32)}
                 <span class="tier-tag tier-tag-${a.tier}">${escapeHtml(a.label)}</span>
@@ -2110,8 +2110,8 @@
     const f9Pts = series.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.first9).toFixed(1)}`).join(' ');
     return `
       <div style="display:flex;gap:14px;font-size:0.72rem;color:#cbd5e1;margin-bottom:6px;">
-        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#2dd4bf;display:inline-block;"></span>Durchschnitt</span>
-        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#60a5fa;display:inline-block;"></span>First 9</span>
+        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#2dd4bf;display:inline-block;"></span>AVG</span>
+        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#60a5fa;display:inline-block;"></span>First 9 (Scoring)</span>
       </div>
       <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="display:block;">
         ${[0, 40, 80].filter(v => v <= maxV).map(v => `
@@ -2127,11 +2127,13 @@
     `;
   };
 
-  const renderCheckoutTrendSvg = (series = []) => {
+  const renderCheckoutTrendSvg = (series = [], overallCoPct = null) => {
     if (!series || series.length === 0) return '';
-    const maxV = Math.max(40, ...series.map(p => Number(p.coPct || 0) * 1.1));
+    const ov = (overallCoPct != null && Number.isFinite(Number(overallCoPct))) ? Number(overallCoPct) : null;
+    const maxV = Math.max(40, (ov || 0) * 1.15, ...series.map(p => Number(p.coPct || 0) * 1.15));
+    const cappedMax = Math.min(100, maxV);
     const svgW = 360;
-    const svgH = 128;
+    const svgH = 132;
     const padL = 28;
     const padR = 14;
     const padT = 12;
@@ -2139,14 +2141,25 @@
     const plotW = svgW - padL - padR;
     const plotH = svgH - padT - padB;
     const xAt = (i) => series.length === 1 ? padL + plotW / 2 : padL + (i / (series.length - 1)) * plotW;
-    const yAt = (v) => padT + plotH - (Math.min(100, Math.max(0, v)) / Math.min(100, maxV)) * plotH;
+    const yAt = (v) => padT + plotH - (Math.min(cappedMax, Math.max(0, v)) / cappedMax) * plotH;
     const pts = series.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.coPct).toFixed(1)}`).join(' ');
+    const avgY = ov !== null ? yAt(ov) : null;
+    const avgLabelY = avgY !== null ? Math.max(padT + 10, avgY - 4) : 0;
     return `
-      <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="display:block;">
-        ${[0, 25, 50, 75].filter(v => v <= maxV).map(v => `
+      <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:0.72rem;color:#cbd5e1;margin-bottom:6px;">
+        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#f59e0b;display:inline-block;"></span>Checkout-% pro Spiel</span>
+        ${ov !== null ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:12px;height:0;border-top:2px dashed #38bdf8;display:inline-block;"></span>Gesamt-Ø (${ov.toFixed(1)}%)</span>` : ''}
+      </div>
+      <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="display:block;" role="img" aria-label="Checkout-Quote Verlauf">
+        ${[0, 25, 50, 75].filter(v => v <= cappedMax).map(v => `
           <line x1="${padL}" y1="${yAt(v).toFixed(1)}" x2="${svgW - padR}" y2="${yAt(v).toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
           <text x="${padL - 5}" y="${(yAt(v) + 3).toFixed(1)}" fill="#7c8aa1" font-size="8" text-anchor="end">${v}%</text>
         `).join('')}
+        ${avgY !== null ? `
+          <line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${svgW - padR}" y2="${avgY.toFixed(1)}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3" class="checkout-avg-line" />
+          <rect x="${svgW - padR - 54}" y="${(avgLabelY - 8.5).toFixed(1)}" width="54" height="12" rx="3" fill="rgba(8,12,20,0.9)" stroke="#38bdf8" stroke-width="0.7" />
+          <text x="${svgW - padR - 27}" y="${avgLabelY.toFixed(1)}" fill="#bae6fd" font-size="7.5" font-weight="800" text-anchor="middle">Ø ${ov.toFixed(1)}%</text>
+        ` : ''}
         ${series.length >= 2 ? `<polyline points="${pts}" fill="none" stroke="#f59e0b" stroke-width="2.2" />` : ''}
         ${series.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.coPct).toFixed(1)}" r="2.6" fill="#fbbf24" />`).join('')}
       </svg>
@@ -2686,8 +2699,8 @@
           `).join('')}
         </div>
 
-        <div class="pro-card">
-          <div style="font-size:0.74rem;font-weight:700;color:var(--text-mid);margin-bottom:8px;">Form-Verlauf (Durchschnitt &amp; First 9)</div>
+        <div class="pro-card" style="margin-bottom:8px;">
+          <div style="font-size:0.74rem;font-weight:700;color:var(--text-mid);margin-bottom:8px;">Scoring-Verlauf (AVG &amp; First 9 (Scoring))</div>
           ${renderScoringTrendSvg(sc.matchTrendSeries)}
         </div>
 
@@ -2745,37 +2758,12 @@
           <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric gold"><div class="pro-metric-big">${co.checkoutPercent.toFixed(1)}%</div><div class="pro-metric-lbl">${co.checkoutsHit}/${co.checkoutsAttempts} Darts</div></div></div>
         </div>
 
-        <div class="pro-card">
-          <div class="pwa-card-title" style="margin-bottom:6px;">
-            <span class="pro-sec-label">Radiale Doppel-Leistung</span>
-            <span style="font-size:0.72rem;color:#94a3b8;">${allDbls.length} Felder</span>
-          </div>
-          ${renderRadialDoubleChartSvg(co.doublePerf, co.bestDouble, co.worstDouble)}
-          ${co.top3Checkouts.length > 0 ? `
-            <div class="checkout-top3-list" style="margin-top:10px;">
-              ${co.top3Checkouts.map((item, idx) => `
-                <div class="checkout-top3-row">
-                  <div>
-                    <span class="checkout-rank-pill">#${idx + 1}</span>
-                    <strong>${escapeHtml(formatDoubleDisplayLabel(item.field))}</strong>
-                    <span class="checkout-pct-text">${formatCheckoutPctDe(item.checkoutPercent)} Checkout</span>
-                  </div>
-                  <span class="checkout-ratio-text">(${item.hits}/${item.attempts})</span>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-          ${allDbls.length > 3 ? `
-            <div class="checkout-other-chips" style="margin-top:8px;">
-              ${allDbls.slice(3).map(item => `<span class="checkout-mini-chip">${escapeHtml(formatDoubleDisplayLabel(item.field))}: ${formatCheckoutPctDe(item.checkoutPercent)} (${item.hits}/${item.attempts})</span>`).join('')}
-            </div>
-          ` : ''}
-        </div>
+        ${renderCheckoutBoardCardHtml(myId, allMatches, allDyp, { modeOverride: modeFilter })}
 
         ${co.checkoutTrendSeries.length > 0 ? `
           <div class="pro-card">
             <div style="font-size:0.74rem;font-weight:700;color:var(--text-mid);margin-bottom:8px;">Checkout-Quote Verlauf</div>
-            ${renderCheckoutTrendSvg(co.checkoutTrendSeries)}
+            ${renderCheckoutTrendSvg(co.checkoutTrendSeries, co.checkoutPercent)}
           </div>
         ` : ''}
 
