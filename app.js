@@ -2105,15 +2105,15 @@
     const historyCount = Number(ach.earnedHistoryCount || 0);
     return `
       <div class="pro-sec-head-row">
-        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Trophäenschrank · ${escapeHtml(curYear)}</span>
+        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:#ec4899;"></span>Trophäenschrank · ${escapeHtml(curYear)}</span>
         <span style="font-size:0.72rem;color:var(--text-muted);font-weight:700;">${unlockedCount} / ${items.length} Orden · Laufendes Jahr (${escapeHtml(curYear)})</span>
       </div>
       <div class="trophy-grid-2" style="margin-bottom:10px;">
         ${items.map(a => renderAchievementCardHtml(a, { isHistoryView: false })).join('')}
       </div>
       <button type="button" class="btn-pwa-outline trophy-history-btn" id="btn-open-trophy-history" data-trophy-player-id="${playerId}" style="margin-bottom:14px;">
-        <span style="display:inline-flex;align-items:center;gap:7px;">${proIcon('trophy', 'var(--sec-gold-hi)', 15)}<span>Trophäenschrank-Historie</span></span>
-        <span style="font-size:0.75rem;color:#fde047;">${historyCount} erspielte Awards →</span>
+        <span style="display:inline-flex;align-items:center;gap:7px;">${proIcon('trophy', '#f472b6', 15)}<span>Trophäenschrank-Historie</span></span>
+        <span style="font-size:0.75rem;color:#f472b6;">${historyCount} erspielte Awards →</span>
       </button>
     `;
   };
@@ -2127,21 +2127,21 @@
 
     return `
       <div class="pro-sec-head-row" style="margin-top:2px;">
-        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>${escapeHtml(playerName)} · Orden nach Jahren</span>
+        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:#ec4899;"></span>${escapeHtml(playerName)} · Orden nach Jahren</span>
         <button type="button" class="btn-pwa-outline" id="btn-back-from-trophy-history">← Zurück</button>
       </div>
 
       ${groups.length === 0 ? `
         <div class="pro-card" style="text-align:center;padding:24px 14px;">
-          <div style="display:flex;justify-content:center;margin-bottom:8px;">${proIcon('trophy', 'var(--sec-gold-hi)', 28)}</div>
+          <div style="display:flex;justify-content:center;margin-bottom:8px;">${proIcon('trophy', '#f472b6', 28)}</div>
           <div style="font-weight:800;color:var(--text-main);margin-bottom:4px;">Noch keine Awards erspielt</div>
           <div style="font-size:0.82rem;color:var(--text-muted);">Sobald du Bronze, Silber, Gold oder einen Sonder-Award erreichst, wird er hier dauerhaft mit Jahreszahl gespeichert.</div>
         </div>
       ` : groups.map(yg => `
         <div class="trophy-history-year-block">
           <div class="pro-sec-head-row" style="margin-top:6px;">
-            <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Jahr ${escapeHtml(yg.year)}${yg.seasonNames?.length ? ` · ${escapeHtml(yg.seasonNames.join(', '))}` : ''}</span>
-            <span style="font-size:0.74rem;color:var(--sec-gold-hi);font-weight:800;">${yg.items.length} ${yg.items.length === 1 ? 'Award' : 'Awards'}</span>
+            <span class="pro-sec-label"><span class="pro-sec-dot" style="background:#ec4899;"></span>Jahr ${escapeHtml(yg.year)}${yg.seasonNames?.length ? ` · ${escapeHtml(yg.seasonNames.join(', '))}` : ''}</span>
+            <span style="font-size:0.74rem;color:#f472b6;font-weight:800;">${yg.items.length} ${yg.items.length === 1 ? 'Award' : 'Awards'}</span>
           </div>
           <div class="trophy-grid-2" style="margin-bottom:14px;">
             ${yg.items.map(a => renderAchievementCardHtml(a, { isHistoryView: true })).join('')}

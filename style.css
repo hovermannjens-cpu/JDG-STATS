@@ -2006,10 +2006,10 @@ html, body {
   overflow: hidden;
 }
 
-.trophy-prog-gold   { height: 100%; background: linear-gradient(90deg, #eab308, #fde047); border-radius: 999px; }
-.trophy-prog-silver { height: 100%; background: linear-gradient(90deg, #38bdf8, #e0f2fe); border-radius: 999px; }
-.trophy-prog-bronze { height: 100%; background: linear-gradient(90deg, #d97706, #fbbf24); border-radius: 999px; }
-.trophy-prog-none   { height: 100%; background: linear-gradient(90deg, #ea580c, #f59e0b); border-radius: 999px; }
+.trophy-prog-gold   { height: 100%; background: linear-gradient(90deg, #db2777, #f472b6); border-radius: 999px; }
+.trophy-prog-silver { height: 100%; background: linear-gradient(90deg, #db2777, #f472b6); border-radius: 999px; }
+.trophy-prog-bronze { height: 100%; background: linear-gradient(90deg, #db2777, #f472b6); border-radius: 999px; }
+.trophy-prog-none   { height: 100%; background: linear-gradient(90deg, #be185d, #ec4899); border-radius: 999px; }
 
 .trophy-history-btn {
   width: 100%;
@@ -2020,7 +2020,7 @@ html, body {
   padding: 11px 13px;
   border-radius: 12px;
   border: 1px solid var(--border-1);
-  border-left: 3px solid var(--sec-gold);
+  border-left: 3px solid #ec4899;
   background: var(--bg-card);
   color: var(--text-main);
   font-size: 0.84rem;
