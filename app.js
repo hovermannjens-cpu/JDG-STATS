@@ -1201,21 +1201,37 @@
       });
     });
 
-    const orderedBoards = [1, 2, 3, 4, 5].map((num) => boardsByNum.get(num) || {
-      boardNumber: num,
-      status: 'offline',
-      mode: 'idle',
-      matchLabel: 'Offline',
-      sideAName: '',
-      sideBName: '',
-      scoreLeftA: null,
-      scoreLeftB: null,
-      isBullOff: false
+    const getLiveBoardStatusKind = (b) => {
+      if (!b) return 'offline';
+      const st = String(b.status || '').trim().toLowerCase();
+      if (['in_game', 'throwing', 'takeout', 'calibrating', 'playing', 'game', 'match'].includes(st) || Boolean(getBoardLiveMatchUrl(b))) {
+        return 'in_game';
+      }
+      if (['online', 'running', 'connected', 'ready', 'idle', 'standby'].includes(st)) {
+        return 'online';
+      }
+      return 'offline';
+    };
+
+    const orderedBoards = [1, 2, 3, 4, 5].map((num) => {
+      const b = boardsByNum.get(num) || {
+        boardNumber: num,
+        status: 'offline',
+        mode: 'idle',
+        matchLabel: 'Offline',
+        sideAName: '',
+        sideBName: '',
+        scoreLeftA: null,
+        scoreLeftB: null,
+        isBullOff: false
+      };
+      const kind = getLiveBoardStatusKind(b);
+      return { ...b, _kind: kind };
     });
 
     // Prüfe ob der eingeloggte Spieler gerade live spielt -> große Hero-Karte oben anpinnen
     const myBoard = orderedBoards.find((b) => {
-      if (b.status !== 'in_game') return false;
+      if (b._kind !== 'in_game') return false;
       if (myPs?.boardNumber && Number(myPs.boardNumber) === b.boardNumber) return true;
       return Array.isArray(b.playerIds) && b.playerIds.some(pid => Number(pid) === Number(mySid));
     }) || null;
@@ -1373,18 +1389,24 @@
       <div class="boards-grid" style="margin-bottom:12px;">
         ${secondaryBoards.map((b) => {
           const matchUrl = getBoardLiveMatchUrl(b);
+          const isLive = b._kind === 'in_game';
+          const isOnline = b._kind === 'online';
+          const statusLabel = isLive ? '● LIVE' : (isOnline ? 'Frei' : 'Offline');
+          const statusColor = isLive ? '#4ade80' : (isOnline ? '#93c5fd' : '#7c8aa1');
+          const fallbackLabel = isLive ? 'Match aktiv' : (isOnline ? 'Frei' : 'Offline');
+          const labelText = (b.matchLabel && b.matchLabel !== 'Offline') ? b.matchLabel : fallbackLabel;
           const cardInnerHtml = `
               <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:#94a3b8;font-weight:700;">
                 <span>Scheibe ${b.boardNumber}</span>
-                <span style="color:${b.status === 'in_game' ? '#4ade80' : '#7c8aa1'};">${b.status === 'in_game' ? '● LIVE' : (b.status === 'online' ? 'Frei' : 'Offline')}</span>
+                <span style="color:${statusColor};">${statusLabel}</span>
               </div>
-              <div style="font-weight:800;margin-top:5px;font-size:0.86rem;color:${b.status === 'in_game' ? '#f8fafc' : '#7c8aa1'};">${escapeHtml(b.matchLabel || (b.status === 'online' ? 'Frei' : 'Offline'))}</div>
+              <div style="font-weight:800;margin-top:5px;font-size:0.86rem;color:${isLive ? '#f8fafc' : (isOnline ? '#cbd5e1' : '#7c8aa1')};">${escapeHtml(labelText)}</div>
               ${b.bullOffText ? `<div style="font-size:0.72rem;color:#fde68a;margin-top:4px;font-weight:700;">${escapeHtml(b.bullOffText)}</div>` : ''}
               ${matchUrl ? `<div style="font-size:0.68rem;font-weight:700;color:var(--sec-blue-hi);margin-top:6px;display:inline-flex;align-items:center;gap:4px;">${proIcon('bolt', '#60a5fa', 12)}<span>Live-Match öffnen ↗</span></div>` : ''}
           `;
           return matchUrl
-            ? `<a href="${escapeHtml(matchUrl)}" target="_blank" rel="noopener" class="board-card live-board-follow-link live-board-match-link ${b.status === 'in_game' ? 'in-game' : ''}" style="${b.status === 'in_game' ? 'border-left:2.5px solid var(--sec-teal);' : ''}">${cardInnerHtml}</a>`
-            : `<div class="board-card ${b.status === 'in_game' ? 'in-game' : ''}" style="${b.status === 'in_game' ? 'border-left:2.5px solid var(--sec-teal);' : ''}">${cardInnerHtml}</div>`;
+            ? `<a href="${escapeHtml(matchUrl)}" target="_blank" rel="noopener" class="board-card live-board-follow-link live-board-match-link ${isLive ? 'in-game' : ''}" style="${isLive ? 'border-left:2.5px solid var(--sec-teal);' : ''}">${cardInnerHtml}</a>`
+            : `<div class="board-card ${isLive ? 'in-game' : ''}" style="${isLive ? 'border-left:2.5px solid var(--sec-teal);' : ''}">${cardInnerHtml}</div>`;
         }).join('')}
       </div>
 
