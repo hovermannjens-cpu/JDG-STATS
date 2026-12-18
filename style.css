@@ -478,7 +478,7 @@ html, body {
 /* Platzierungen 1–8 Grid */
 .placements-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
   gap: 8px;
 }
 
@@ -1583,11 +1583,11 @@ html, body {
   line-height: 1.25;
 }
 
-/* Vergrößerte 4-Farb-Sektions-Tabs ganz oben (Variante B) */
+/* Vergrößerte 5-Farb-Sektions-Tabs ganz oben */
 .pro-tab-bar {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
   margin-bottom: 12px;
 }
 
@@ -1595,9 +1595,9 @@ html, body {
   background: var(--bg-card);
   border: 1px solid var(--border-1);
   border-radius: 11px;
-  padding: 10px 4px;
+  padding: 9px 2px;
   color: var(--text-muted);
-  font-size: 0.84rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.01em;
   cursor: pointer;
@@ -1607,6 +1607,23 @@ html, body {
   justify-content: center;
   gap: 5px;
   transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.matches-collapse-btn {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  color: var(--text-main);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
 }
 
 .pro-tab-btn.active {
