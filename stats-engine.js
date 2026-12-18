@@ -1336,8 +1336,8 @@
     { key: 'marathon',        title: 'Dartgarage-Marathon', icon: 'footprints',     tiers: [1, 5, 10],     unit: 'km',        desc: 'Laufstrecke am Oche im Jahr (1v1 + 2v2)' },
     { key: 'wasch26',         title: 'Schleudergang',       icon: 'washingMachine', tiers: [10, 25, 50],   unit: '× 26',      desc: 'Echte 26er im Jahr (S1+S5+S20)' },
     { key: 'leberhaken',      title: 'Leberhaken-Veteran',  icon: 'shieldD1',       tiers: [5, 10, 15],    unit: '× D1',      desc: 'Matches auf Doppel 1 im Jahr' },
-    { key: 'dartsThrown',     title: 'Geworfene Pfeile',    icon: 'darts',          tiers: [300, 800, 1500], unit: 'Darts',   desc: 'Geworfene Darts im Jahr (1v1 + 2v2)' },
-    { key: 'failedCheckouts', title: 'Failed Checkouts',    icon: 'doubleMiss',     tiers: [25, 60, 120],  unit: '× vorbei',  desc: 'Verfehlte Checkout-Versuche im Jahr (1v1 + 2v2)' },
+    { key: 'dartsThrown',     title: 'Geworfene Pfeile',    icon: 'darts',          tiers: [800, 1600, 3000], unit: 'Darts',  desc: 'Geworfene Darts im Jahr (1v1 + 2v2)' },
+    { key: 'failedCheckouts', title: 'Failed Checkouts',    icon: 'doubleMiss',     tiers: [140, 300, 500], unit: '× vorbei', desc: 'Verfehlte Checkout-Versuche im Jahr (1v1 + 2v2)' },
     { key: 'bullHits',        title: 'Bull-Treffer',        icon: 'bullEye',        tiers: [2, 5, 10],     unit: '× Bull',    desc: 'Treffer auf Single- & Double-Bull im Jahr (1v1 + 2v2)' }
   ];
 
