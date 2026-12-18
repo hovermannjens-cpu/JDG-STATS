@@ -1253,7 +1253,7 @@
           </div>
           <div style="font-size:1.12rem;font-weight:800;margin-top:8px;color:#f8fafc;">${escapeHtml(myBoard.matchLabel || myPs?.label || '')}</div>
           ${myBoard.bullOffText ? `<div class="bulloff-pill" style="margin-top:10px;margin-bottom:0;">${escapeHtml(myBoard.bullOffText)}</div>` : ''}
-          <div style="font-size:0.72rem;font-weight:700;color:#93c5fd;margin-top:10px;">📺 Follow-Seite öffnen ↗</div>
+          <div style="font-size:0.72rem;font-weight:700;color:var(--sec-blue-hi);margin-top:10px;display:inline-flex;align-items:center;gap:5px;">${proIcon('bolt', '#60a5fa', 13)}<span>Follow-Seite öffnen ↗</span></div>
         </a>
       `;
     }
@@ -1375,7 +1375,7 @@
               </div>
               <div style="font-weight:800;margin-top:5px;font-size:0.86rem;color:${b.status === 'in_game' ? '#f8fafc' : '#7c8aa1'};">${escapeHtml(b.matchLabel || (b.status === 'online' ? 'Frei' : 'Offline'))}</div>
               ${b.bullOffText ? `<div style="font-size:0.72rem;color:#fde68a;margin-top:4px;font-weight:700;">${escapeHtml(b.bullOffText)}</div>` : ''}
-              <div style="font-size:0.68rem;font-weight:700;color:#60a5fa;margin-top:6px;">📺 Follow öffnen ↗</div>
+              <div style="font-size:0.68rem;font-weight:700;color:var(--sec-blue-hi);margin-top:6px;display:inline-flex;align-items:center;gap:4px;">${proIcon('bolt', '#60a5fa', 12)}<span>Follow öffnen ↗</span></div>
             </a>
           `;
         }).join('')}
@@ -1532,77 +1532,66 @@
     const dypDarts = Number(me.dypDarts || 0);
     const walkedDarts = Number(me.walkedDarts ?? (oneVoneDarts + dypDarts));
     const walkedMeters = Number(me.walkedMeters ?? Engine.calcWalkedMeters?.(visitsCount, true) ?? (me.walkedKm * 1000));
-    const titlePrefix = opts.titlePrefix || '🎯 Alle Statistiken';
+    const titlePrefix = opts.titlePrefix || 'X01-Leistung & Haupt-Statistiken';
     const modeLabel = opts.modeLabel || '1v1+2v2';
     return `
-      <div class="pwa-card">
-        <div class="pwa-card-title">
-          <span>${titlePrefix} • ${escapeHtml(me.name)}</span>
-          <span style="font-size:0.76rem;color:#94a3b8;">${me.matchesPlayed} ${escapeHtml(modeLabel)}-Matches</span>
-        </div>
-        <div class="kpi-grid">
-          <div class="kpi-tile highlight">
-            <div class="kpi-label">3-Dart Average</div>
-            <div class="kpi-value">${me.average.toFixed(2)}</div>
-            <div class="kpi-sub">First-9: ${me.first9Average.toFixed(2)}</div>
+      <div class="pro-sec-head-row">
+        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-blue);"></span>${escapeHtml(titlePrefix)} (${escapeHtml(me.name)})</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:700;">${me.matchesPlayed} ${escapeHtml(modeLabel)}-Matches</span>
+      </div>
+      <div class="pro-card">
+        <div class="pro-grid-2" style="margin-bottom:0;">
+          <div class="pro-accent-metric">
+            <div class="pro-metric-big">${me.average.toFixed(2)}</div>
+            <div class="pro-metric-lbl">3-Dart Average · First-9: ${me.first9Average.toFixed(2)}</div>
           </div>
-          <div class="kpi-tile highlight">
-            <div class="kpi-label">Checkout-Quote</div>
-            <div class="kpi-value">${me.checkoutPercent.toFixed(1)}%</div>
-            <div class="kpi-sub">${me.checkoutsHit} / ${me.checkoutsAttempts} Darts</div>
+          <div class="pro-accent-metric gold">
+            <div class="pro-metric-big">${me.checkoutPercent.toFixed(1)}%</div>
+            <div class="pro-metric-lbl">Checkout-Quote (${me.checkoutsHit} / ${me.checkoutsAttempts} Darts)</div>
           </div>
-          <div class="kpi-tile">
-            <div class="kpi-label">Siege / Niederlagen</div>
-            <div class="kpi-value">${me.wins} : ${me.losses}</div>
-            <div class="kpi-sub">Siegrate ${me.winRate.toFixed(1)}%</div>
+          <div class="pro-accent-metric teal">
+            <div class="pro-metric-big">${me.wins} : ${me.losses}</div>
+            <div class="pro-metric-lbl">Siege / Niederlagen (${me.winRate.toFixed(1)}%)</div>
           </div>
-          <div class="kpi-tile">
-            <div class="kpi-label">Legs (+/-)</div>
-            <div class="kpi-value">${me.legsWon}:${me.legsLost}</div>
-            <div class="kpi-sub">Diff ${me.legDiff >= 0 ? '+' : ''}${me.legDiff}</div>
+          <div class="pro-accent-metric">
+            <div class="pro-metric-big">${me.legsWon}:${me.legsLost}</div>
+            <div class="pro-metric-lbl">Legs (+/-) · Diff ${me.legDiff >= 0 ? '+' : ''}${me.legDiff}</div>
           </div>
-
-          <div class="kpi-tile">
-            <div class="kpi-label">High Finish</div>
-            <div class="kpi-value">${me.highestFinish || '—'}</div>
-            <div class="kpi-sub">Best Leg: ${me.bestLegDarts ? `${me.bestLegDarts} Darts` : '—'}</div>
+          <div class="pro-accent-metric gold">
+            <div class="pro-metric-big">${me.highestFinish || '—'}</div>
+            <div class="pro-metric-lbl">High Finish · Best Leg: ${me.bestLegDarts ? `${me.bestLegDarts} Darts` : '—'}</div>
           </div>
-          <div class="kpi-tile">
-            <div class="kpi-label">180er / 140+ / 100+</div>
-            <div class="kpi-value">${me.count180} / ${me.count140} / ${me.count100}</div>
-            <div class="kpi-sub">60+: ${me.count60}×</div>
+          <div class="pro-accent-metric teal">
+            <div class="pro-metric-big">${me.count180} / ${me.count140} / ${me.count100}</div>
+            <div class="pro-metric-lbl">180er / 140+ / 100+ (60+: ${me.count60}×)</div>
           </div>
-          <div class="kpi-tile warn">
-            <div class="kpi-label">🧺 Waschmaschinen-Counter</div>
-            <div class="kpi-value">${me.count26}×</div>
-            <div class="kpi-sub">Nur S1 + S5 + S20</div>
+          <div class="pro-accent-metric gold">
+            <div class="pro-metric-big">${me.count26}×</div>
+            <div class="pro-metric-lbl">Waschmaschinen-Counter (S1+S5+S20)</div>
           </div>
-          <div class="kpi-tile warn">
-            <div class="kpi-label">🥊 Leberhaken-Counter</div>
-            <div class="kpi-value">${me.leberhaken}</div>
-            <div class="kpi-sub">Matches auf Doppel 1</div>
+          <div class="pro-accent-metric red">
+            <div class="pro-metric-big">${me.leberhaken}</div>
+            <div class="pro-metric-lbl">Leberhaken-Counter (D1)</div>
           </div>
         </div>
       </div>
 
       ${opts.extraAfterKpiHtml || ''}
 
-      <div class="pwa-card">
-        <div class="pwa-card-title"><span>🚶 Gelaufene Strecke in der Dartgarage</span></div>
-        <div class="kpi-tile highlight" style="display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div class="kpi-label">Zurückgelegte Distanz (1v1 + 2v2, Hin &amp; Zurück)</div>
-            <div class="kpi-value" style="font-size:1.55rem;">${me.walkedKm.toFixed(2)} km <span style="font-size:0.95rem;color:#81e6d9;font-weight:800;">(${Math.round(walkedMeters)} m)</span></div>
-            <div class="kpi-sub">${walkedDarts} Darts (1v1: ${oneVoneDarts} · 2v2: ${dypDarts}) = ${visitsCount} Gänge × 4,74 m</div>
-          </div>
-          <div style="font-size:2rem;">👟</div>
+      <div class="pro-sec-head-row">
+        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-purple);"></span>Aktivität &amp; Laufstrecke</span>
+      </div>
+      <div class="pro-card">
+        <div class="pro-accent-metric purple">
+          <div class="pro-metric-big" style="font-size:1.45rem;">${me.walkedKm.toFixed(2)} km <span style="font-size:0.9rem;color:#c084fc;">(${Math.round(walkedMeters)} m)</span></div>
+          <div class="pro-metric-lbl">${walkedDarts} Darts (1v1: ${oneVoneDarts} · 2v2: ${dypDarts}) = ${visitsCount} Gänge × 4,74 m</div>
         </div>
       </div>
 
-      <div class="pwa-card">
+      <div class="pro-card">
         <div class="pwa-card-title">
-          <span>🏅 Erreichte Platzierungen (1–8)</span>
-          <span style="font-size:0.78rem;color:#f6ad55;">👑 ${me.grandChampionTitles}× Grand Champion</span>
+          <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Erreichte Platzierungen (1–8)</span>
+          <span style="font-size:0.78rem;color:#fbbf24;font-weight:800;">${me.grandChampionTitles}× Grand Champion</span>
         </div>
         <div class="placements-grid">
           ${[1, 2, 3, 4, 5, 6, 7, 8].map(r => `
@@ -1617,10 +1606,10 @@
   };
 
   const render2v2Vs1v1CardHtml = (modeCompare) => `
-    <div class="pwa-card">
+    <div class="pro-card">
       <div class="pwa-card-title">
-        <span>⚔️ Vergleich: 2v2 vs. 1v1</span>
-        <span style="font-size:0.74rem;color:#94a3b8;">${modeCompare.twoVtwo.matchesPlayed}× 2v2 · ${modeCompare.oneVone.matchesPlayed}× 1v1</span>
+        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-blue);"></span>Vergleich: 2v2 vs. 1v1</span>
+        <span style="font-size:0.74rem;color:var(--text-muted);">${modeCompare.twoVtwo.matchesPlayed}× 2v2 · ${modeCompare.oneVone.matchesPlayed}× 1v1</span>
       </div>
       <div class="mode-compare-grid">
         <div class="mode-compare-tile">
@@ -2121,7 +2110,7 @@
         ${items.map(a => renderAchievementCardHtml(a, { isHistoryView: false })).join('')}
       </div>
       <button type="button" class="btn-pwa-outline trophy-history-btn" id="btn-open-trophy-history" data-trophy-player-id="${playerId}" style="margin-bottom:14px;">
-        <span>🏆 Trophäenschrank-Historie</span>
+        <span style="display:inline-flex;align-items:center;gap:7px;">${proIcon('trophy', 'var(--sec-gold-hi)', 15)}<span>Trophäenschrank-Historie</span></span>
         <span style="font-size:0.75rem;color:#fde047;">${historyCount} erspielte Awards →</span>
       </button>
     `;
@@ -3112,7 +3101,7 @@
   const renderGamedaysPage = () => {
     const season = appState.seasons.find(s => Number(s.id) === Number(appState.selectedSeasonId)) || appState.seasons[0];
     if (!season) {
-      return `<div class="pwa-card">Noch keine Saison vorhanden.</div>`;
+      return `<div class="pro-card">Noch keine Saison vorhanden.</div>`;
     }
 
     const sMatches = getSeasonMatches(season.id);
