@@ -2128,31 +2128,35 @@
     const bronzeCnt = allEarned.filter(a => a.tier === 'bronze').length;
 
     return `
-      <div class="pro-card" style="border-left:3px solid var(--sec-gold);">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-          <button type="button" class="btn-pwa-outline" id="btn-back-from-trophy-history">← Zurück</button>
-          <span style="font-size:0.78rem;color:#fde047;font-weight:800;">${allEarned.length} Awards gesamt</span>
+      <div class="pro-sec-head-row" style="margin-top:2px;">
+        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Ewige Bestenliste · Alle Jahre</span>
+        <button type="button" class="btn-pwa-outline" id="btn-back-from-trophy-history">← Zurück</button>
+      </div>
+      <div class="pro-card" style="border-left:2.5px solid var(--sec-gold);">
+        <div class="pwa-card-title" style="margin-bottom:4px;">
+          <span style="font-size:1.08rem;font-weight:800;">Trophäenschrank-Historie (${escapeHtml(playerName)})</span>
+          <span style="font-size:0.74rem;color:var(--sec-gold-hi);font-weight:800;">${allEarned.length} Gesamt</span>
         </div>
-        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--sec-gold);font-weight:800;">Ewige Bestenliste · Alle Jahre</div>
-        <h2 style="margin:2px 0 6px 0;font-size:1.25rem;">Trophäenschrank-Historie (${escapeHtml(playerName)})</h2>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
-          <span class="tier-tag tier-tag-gold" style="padding:4px 8px;font-size:0.7rem;">🥇 Gold: ${goldCnt}</span>
-          <span class="tier-tag tier-tag-silver" style="padding:4px 8px;font-size:0.7rem;">🥈 Silber: ${silverCnt}</span>
-          <span class="tier-tag tier-tag-bronze" style="padding:4px 8px;font-size:0.7rem;">🥉 Bronze: ${bronzeCnt}</span>
-        </div>
+        <div style="font-size:0.74rem;color:var(--text-muted);">Alle dauerhaft erspielten Saison-Orden &amp; Sonder-Awards mit Jahreszahl</div>
+      </div>
+
+      <div class="pro-grid-3">
+        <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric gold"><div class="pro-metric-big">${goldCnt}</div><div class="pro-metric-lbl">Gold-Orden</div></div></div>
+        <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric" style="border-left-color:#cbd5e1;"><div class="pro-metric-big">${silverCnt}</div><div class="pro-metric-lbl">Silber-Orden</div></div></div>
+        <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric" style="border-left-color:#e09f67;"><div class="pro-metric-big">${bronzeCnt}</div><div class="pro-metric-lbl">Bronze-Orden</div></div></div>
       </div>
 
       ${groups.length === 0 ? `
         <div class="pro-card" style="text-align:center;padding:24px 14px;">
-          <div style="font-size:1.6rem;margin-bottom:8px;">🏆</div>
-          <div style="font-weight:800;color:#e2e8f0;margin-bottom:4px;">Noch keine Awards erspielt</div>
-          <div style="font-size:0.82rem;color:#94a3b8;">Sobald du Bronze, Silber, Gold oder einen Sonder-Award erreichst, wird er hier dauerhaft mit Jahreszahl gespeichert.</div>
+          <div style="display:flex;justify-content:center;margin-bottom:8px;">${proIcon('trophy', 'var(--sec-gold-hi)', 28)}</div>
+          <div style="font-weight:800;color:var(--text-main);margin-bottom:4px;">Noch keine Awards erspielt</div>
+          <div style="font-size:0.82rem;color:var(--text-muted);">Sobald du Bronze, Silber, Gold oder einen Sonder-Award erreichst, wird er hier dauerhaft mit Jahreszahl gespeichert.</div>
         </div>
       ` : groups.map(yg => `
         <div class="trophy-history-year-block">
-          <div class="pro-sec-head-row" style="margin-top:4px;">
+          <div class="pro-sec-head-row" style="margin-top:6px;">
             <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Jahr ${escapeHtml(yg.year)}${yg.seasonNames?.length ? ` · ${escapeHtml(yg.seasonNames.join(', '))}` : ''}</span>
-            <span style="font-size:0.74rem;color:#fde047;font-weight:800;">${yg.items.length} ${yg.items.length === 1 ? 'Award' : 'Awards'}</span>
+            <span style="font-size:0.74rem;color:var(--sec-gold-hi);font-weight:800;">${yg.items.length} ${yg.items.length === 1 ? 'Award' : 'Awards'}</span>
           </div>
           <div class="trophy-grid-2" style="margin-bottom:14px;">
             ${yg.items.map(a => renderAchievementCardHtml(a, { isHistoryView: true })).join('')}
