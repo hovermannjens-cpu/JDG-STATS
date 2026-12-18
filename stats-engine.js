@@ -1326,16 +1326,38 @@
   };
 
   // ==========================================================================
-  // V3: MEHRSTUFIGE ORDEN (JAHRESÜBERGREIFEND) & PRO-DASHBOARD-METRIKEN
+  // V3: MEHRSTUFIGE ORDEN PRO JAHR/SAISON & TROPHÄEN-HISTORIE
   // ==========================================================================
   const ACHIEVEMENT_DEFS = [
-    { key: 'max180',     title: 'Maximum!',            icon: 'bullseye',       tiers: [1, 3, 6],   unit: '× 180', desc: '180er gesamt (1v1 + 2v2)' },
-    { key: 'highFinish', title: 'High-Finisher',       icon: 'crown',          tiers: [1, 3, 5],   unit: '× 100+', desc: '100+ Checkouts (1v1 + 2v2)' },
-    { key: 'grandChamp', title: 'Grand Champion',      icon: 'trophy',         tiers: [1, 3, 5],   unit: '× Sieg', desc: 'Turniersiege über alle Jahre' },
-    { key: 'marathon',   title: 'Dartgarage-Marathon', icon: 'footprints',     tiers: [1, 5, 10],  unit: 'km', desc: 'Laufstrecke am Oche (1v1 + 2v2)' },
-    { key: 'wasch26',    title: 'Schleudergang',       icon: 'washingMachine', tiers: [10, 25, 50],unit: '× 26', desc: 'Echte 26er (S1+S5+S20)' },
-    { key: 'leberhaken', title: 'Leberhaken-Veteran',  icon: 'shieldD1',       tiers: [5, 10, 15], unit: '× D1', desc: 'Matches auf Doppel 1' }
+    { key: 'gamedaysPlayed',  title: 'Gespielte Spieltage', icon: 'calendar',       tiers: [4, 7, 10],     unit: 'Spieltage', desc: 'Teilgenommene Spieltage im Jahr (1v1 + 2v2)' },
+    { key: 'max180',          title: 'Maximum!',            icon: 'bullseye',       tiers: [1, 3, 6],      unit: '× 180',     desc: '180er im Jahr (1v1 + 2v2)' },
+    { key: 'highFinish',      title: 'High-Finisher',       icon: 'crown',          tiers: [1, 3, 5],      unit: '× 100+',    desc: '100+ Checkouts im Jahr (1v1 + 2v2)' },
+    { key: 'grandChamp',      title: 'Grand Champion',      icon: 'trophy',         tiers: [1, 3, 5],      unit: '× Sieg',    desc: 'Turniersiege im Jahr' },
+    { key: 'marathon',        title: 'Dartgarage-Marathon', icon: 'footprints',     tiers: [1, 5, 10],     unit: 'km',        desc: 'Laufstrecke am Oche im Jahr (1v1 + 2v2)' },
+    { key: 'wasch26',         title: 'Schleudergang',       icon: 'washingMachine', tiers: [10, 25, 50],   unit: '× 26',      desc: 'Echte 26er im Jahr (S1+S5+S20)' },
+    { key: 'leberhaken',      title: 'Leberhaken-Veteran',  icon: 'shieldD1',       tiers: [5, 10, 15],    unit: '× D1',      desc: 'Matches auf Doppel 1 im Jahr' },
+    { key: 'dartsThrown',     title: 'Geworfene Pfeile',    icon: 'darts',          tiers: [300, 800, 1500], unit: 'Darts',   desc: 'Geworfene Darts im Jahr (1v1 + 2v2)' },
+    { key: 'failedCheckouts', title: 'Failed Checkouts',    icon: 'doubleMiss',     tiers: [25, 60, 120],  unit: '× vorbei',  desc: 'Verfehlte Checkout-Versuche im Jahr (1v1 + 2v2)' },
+    { key: 'bullHits',        title: 'Bull-Treffer',        icon: 'bullEye',        tiers: [2, 5, 10],     unit: '× Bull',    desc: 'Treffer auf Single- & Double-Bull im Jahr (1v1 + 2v2)' }
   ];
+
+  const SPECIAL_AWARDS_BY_PLAYER_ID = {
+    19: [
+      {
+        key: 'tippspielWm26',
+        title: 'Tipp-Spiel WM 26',
+        icon: 'wmTrophy',
+        tier: 'gold',
+        label: 'Sieger',
+        value: 1,
+        unit: 'WM-Tipp-Sieg',
+        year: 2026,
+        nextTarget: null,
+        desc: 'Gewinner des JDG Tipp-Spiels zur Dart-WM 2026',
+        isSpecial: true
+      }
+    ]
+  };
 
   const evaluateAchievementTier = (val, tiers) => {
     const v = Number(val || 0);
@@ -1353,40 +1375,122 @@
     return vals[0] === 'S1' && vals[1] === 'S20' && vals[2] === 'S5';
   };
 
-  const computePlayerAchievements = (targetPlayerId, {
-    players = [],
-    seasons = [],
-    matchesBySeason = {},
-    bracketsBySeason = {},
-    dypBySeason = {}
-  } = {}) => {
-    const pid = Number(targetPlayerId);
-    const allMatches = Object.values(matchesBySeason || {}).flat();
-    const allDyp = Object.values(dypBySeason || {}).flat();
-    const allGamedays = (seasons || []).flatMap(s => s?.gamedays || []);
-    const allBrackets = Object.assign({}, ...Object.values(bracketsBySeason || {}));
+  const resolveSeasonYear = (season) => {
+    if (!season || typeof season !== 'object') return 'Aktuell';
+    if (season.year != null && String(season.year).trim()) return String(season.year).trim();
+    const nameStr = String(season.name || '');
+    const mName = /\b(20\d{2})\b/.exec(nameStr);
+    if (mName) return mName[1];
+    const gds = Array.isArray(season.gamedays) ? season.gamedays : [];
+    for (const gd of gds) {
+      if (!gd || gd.isEmptySlot) continue;
+      const mGd = /\b(20\d{2})\b/.exec(String(gd.date || gd.createdAt || gd.name || ''));
+      if (mGd) return mGd[1];
+    }
+    const mCreated = /\b(20\d{2})\b/.exec(String(season.createdAt || ''));
+    if (mCreated) return mCreated[1];
+    return nameStr.trim() || (season.id != null ? `Saison ${season.id}` : 'Aktuell');
+  };
 
-    const aggAll = aggregatePlayers({
+  const resolveSpecialAwardYear = (sa, fallbackYear) => {
+    if (sa?.year != null && String(sa.year).trim()) return String(sa.year).trim();
+    const txt = `${sa?.title || ''} ${sa?.desc || ''}`;
+    const mFull = /\b(20\d{2})\b/.exec(txt);
+    if (mFull) return mFull[1];
+    const mShort = /\bWM\s*(\d{2})\b/i.exec(txt);
+    if (mShort) return `20${mShort[1]}`;
+    return String(fallbackYear || 'Sonder');
+  };
+
+  const computeSingleSeasonAchievements = (pid, {
+    players = [],
+    season = null,
+    seasonMatches = [],
+    seasonBrackets = {},
+    seasonDyp = []
+  } = {}) => {
+    const seasonGamedays = Array.isArray(season?.gamedays) ? season.gamedays : [];
+    const gdById = new Map(seasonGamedays.map(g => [Number(g?.id), g]));
+    const yearLabel = resolveSeasonYear(season);
+    const seasonId = season?.id != null ? season.id : null;
+    const seasonName = String(season?.name || yearLabel || 'Saison');
+
+    const aggSeason = aggregatePlayers({
       players,
-      matches: allMatches,
-      gamedays: allGamedays,
-      bracketsByGameday: allBrackets,
-      dypMatches: allDyp
+      matches: seasonMatches,
+      gamedays: seasonGamedays,
+      bracketsByGameday: seasonBrackets,
+      dypMatches: seasonDyp
     });
-    const base = aggAll.find(p => Number(p.playerId) === pid) || createEmptyPlayerStats({ id: pid, name: '' });
+    const base = aggSeason.find(p => Number(p.playerId) === pid) || createEmptyPlayerStats({ id: pid, name: '' });
+
+    // Gespielte Spieltage in dieser Saison/diesem Jahr (1v1 + 2v2 + Bracket + Champion)
+    const playedGamedayIds = new Set();
+    const markGamedayPlayed = (gdId) => {
+      const idNum = Number(gdId);
+      if (!Number.isFinite(idNum) || idNum <= 0) return;
+      const gdObj = gdById.get(idNum);
+      if (gdObj?.isEmptySlot) return;
+      playedGamedayIds.add(idNum);
+    };
+
+    seasonMatches.forEach((m) => {
+      if (!m || !Array.isArray(m.players)) return;
+      if (m.players.some(p => Number(p?.playerId) === pid)) {
+        markGamedayPlayed(m.gamedayId);
+      }
+    });
+    seasonDyp.forEach((dm) => {
+      if (!dm) return;
+      const inA = (dm.teamA || []).some(p => Number(p?.playerId || p?.statsPlayerId) === pid);
+      const inB = (dm.teamB || []).some(p => Number(p?.playerId || p?.statsPlayerId) === pid);
+      const inPs = (dm.playerStats || []).some(ps => Number(ps?.playerId) === pid);
+      if (inA || inB || inPs) markGamedayPlayed(dm.gamedayId);
+    });
+    Object.entries(seasonBrackets || {}).forEach(([gdIdKey, br]) => {
+      const stList = Array.isArray(br?.standings) ? br.standings : [];
+      if (stList.some(s => Number(s?.playerId) === pid)) markGamedayPlayed(gdIdKey);
+    });
+    seasonGamedays.forEach((gd) => {
+      if (gd && !gd.isEmptySlot && Number(gd.championPlayerId) === pid) {
+        markGamedayPlayed(gd.id);
+      }
+    });
 
     let total180 = Number(base.count180 || 0);
     let totalHighFinishes = 0;
     let total26 = Number(base.count26 || 0);
     let totalLeberhaken = Number(base.leberhaken || 0);
+    let totalFailedCheckouts = Math.max(0, Number(base.checkoutsAttempts || 0) - Number(base.checkoutsHit || 0));
+    let totalBullHits = 0;
 
-    // 1v1 High Finishes (100+) exakt aus gewonnenen Legs / Check-Aufnahmen zählen
-    allMatches.forEach((m) => {
+    const countBullDarts = (dartsArr) => {
+      if (!Array.isArray(dartsArr)) return 0;
+      let cnt = 0;
+      dartsArr.forEach((lbl) => {
+        const parsed = parseCompactDartLabel(lbl);
+        if (parsed.num === 25 && (parsed.mult === 1 || parsed.mult === 2)) cnt += 1;
+      });
+      return cnt;
+    };
+
+    // 1v1 High Finishes (100+) & Bull-Treffer exakt aus gewonnenen Legs / Wurfwegen zählen
+    seasonMatches.forEach((m) => {
       if (!m) return;
       const psList = Array.isArray(m.players) ? m.players : [];
       const myIdx = psList.findIndex(p => Number(p?.playerId) === pid);
       if (myIdx < 0) return;
       const me = psList[myIdx];
+
+      if (me.bullHits != null) {
+        totalBullHits += Number(me.bullHits || 0);
+      } else if (Array.isArray(m.legs) && m.legs.length > 0) {
+        m.legs.forEach((legObj) => {
+          (legObj?.turns || []).forEach((t) => {
+            if (Number(t?.p) === myIdx) totalBullHits += countBullDarts(t.darts);
+          });
+        });
+      }
 
       if (m.isArchiveAggregate) {
         if (Number(me.highFinishes || 0) > 0) totalHighFinishes += Number(me.highFinishes);
@@ -1414,20 +1518,22 @@
       }
     });
 
-    // 2v2 DYP-Matches ebenfalls für Maximum!, High-Finisher, Schleudergang & Leberhaken mitzählen
-    allDyp.forEach((dm) => {
+    // 2v2 DYP-Matches in dieser Saison für Maximum!, High-Finisher, Schleudergang, Leberhaken, Failed Checkouts & Bull-Treffer
+    seasonDyp.forEach((dm) => {
       if (!dm) return;
       const myStat = (dm.playerStats || []).find(ps => Number(ps?.playerId) === pid) || null;
       let match180 = myStat && myStat.count180 != null ? Number(myStat.count180) : null;
       let matchHf = myStat && myStat.highFinishes != null ? Number(myStat.highFinishes) : null;
       let match26 = myStat && myStat.count26 != null ? Number(myStat.count26) : null;
       let matchLh = myStat && myStat.leberhaken != null ? Math.min(1, Number(myStat.leberhaken)) : null;
+      let matchBulls = myStat && myStat.bullHits != null ? Number(myStat.bullHits) : null;
 
       if (Array.isArray(dm.legs) && dm.legs.length > 0) {
         let leg180 = 0;
         let legHf = 0;
         let leg26 = 0;
         let legLh = 0;
+        let legBulls = 0;
         dm.legs.forEach((legObj) => {
           (legObj?.turns || []).forEach((t) => {
             if (Number(t?.pid) !== pid) return;
@@ -1435,40 +1541,189 @@
             if (!t.bust && Number(t.rem) === 0 && Number(t.pts) >= 100) legHf += 1;
             if (isTrue26Turn(t)) leg26 += 1;
             if (!t.bust && Number(t.rem) === 2) legLh = 1;
+            legBulls += countBullDarts(t.darts);
           });
         });
         if (match180 === null) match180 = leg180;
         if (matchHf === null) matchHf = legHf;
         if (match26 === null) match26 = leg26;
         if (matchLh === null) matchLh = legLh;
+        if (matchBulls === null) matchBulls = legBulls;
       }
 
       if (matchHf === null && myStat && Number(myStat.highestFinish || 0) >= 100) {
         matchHf = 1;
+      }
+      if (myStat) {
+        totalFailedCheckouts += Math.max(0, Number(myStat.checkoutsAttempts || 0) - Number(myStat.checkoutsHit || 0));
       }
 
       total180 += Number(match180 || 0);
       totalHighFinishes += Number(matchHf || 0);
       total26 += Number(match26 || 0);
       totalLeberhaken += Number(matchLh || 0);
+      totalBullHits += Number(matchBulls || 0);
     });
 
     const valuesByKey = {
+      gamedaysPlayed: playedGamedayIds.size,
       max180: total180,
       highFinish: totalHighFinishes,
       grandChamp: Number(base.grandChampionTitles || 0),
       marathon: Number((base.walkedKm || 0).toFixed(2)),
       wasch26: total26,
-      leberhaken: totalLeberhaken
+      leberhaken: totalLeberhaken,
+      dartsThrown: Number(base.walkedDarts || (Number(base.oneVoneDarts || 0) + Number(base.dypDarts || 0)) || 0),
+      failedCheckouts: totalFailedCheckouts,
+      bullHits: totalBullHits
     };
 
-    const items = ACHIEVEMENT_DEFS.map((def) => {
+    const tieredItems = ACHIEVEMENT_DEFS.map((def) => {
       const value = valuesByKey[def.key] ?? 0;
       const tierRes = evaluateAchievementTier(value, def.tiers);
-      return { ...def, value, ...tierRes };
+      return {
+        ...def,
+        value,
+        ...tierRes,
+        year: yearLabel,
+        seasonId,
+        seasonName
+      };
     });
 
-    return { items, totals: valuesByKey };
+    return {
+      seasonId,
+      seasonName,
+      year: yearLabel,
+      isActive: Boolean(season?.isActive),
+      tieredItems,
+      totals: valuesByKey
+    };
+  };
+
+  const computePlayerAchievements = (targetPlayerId, {
+    players = [],
+    seasons = [],
+    matchesBySeason = {},
+    bracketsBySeason = {},
+    dypBySeason = {},
+    seasonId = null
+  } = {}) => {
+    const pid = Number(targetPlayerId);
+    let seasonsList = Array.isArray(seasons) && seasons.length > 0 ? [...seasons] : [];
+    if (seasonsList.length === 0) {
+      const fallbackKeys = new Set([
+        ...Object.keys(matchesBySeason || {}),
+        ...Object.keys(bracketsBySeason || {}),
+        ...Object.keys(dypBySeason || {})
+      ]);
+      if (fallbackKeys.size === 0) fallbackKeys.add('1');
+      seasonsList = Array.from(fallbackKeys).map((k, idx) => ({
+        id: Number(k) || (idx + 1),
+        name: `Saison ${k}`,
+        isActive: idx === fallbackKeys.size - 1,
+        gamedays: []
+      }));
+    }
+
+    const seasonResults = seasonsList.map((s) => {
+      const sKey = String(s?.id != null ? s.id : '1');
+      return computeSingleSeasonAchievements(pid, {
+        players,
+        season: s,
+        seasonMatches: Array.isArray(matchesBySeason?.[sKey]) ? matchesBySeason[sKey] : [],
+        seasonBrackets: (bracketsBySeason?.[sKey] && typeof bracketsBySeason[sKey] === 'object') ? bracketsBySeason[sKey] : {},
+        seasonDyp: Array.isArray(dypBySeason?.[sKey]) ? dypBySeason[sKey] : []
+      });
+    });
+
+    const activeSeasonResult = seasonResults.find(sr => sr.isActive) || seasonResults[seasonResults.length - 1];
+    const primarySeasonResult = (seasonId != null && seasonResults.find(sr => String(sr.seasonId) === String(seasonId)))
+      || activeSeasonResult;
+
+    const playerObj = (players || []).find(p => Number(p?.id) === pid) || null;
+    const rawSpecials = [
+      ...(SPECIAL_AWARDS_BY_PLAYER_ID[pid] || []),
+      ...(Array.isArray(playerObj?.specialAwards) ? playerObj.specialAwards : [])
+    ];
+    const specialMap = new Map();
+    rawSpecials.forEach((sa) => {
+      if (!sa || !sa.title) return;
+      const key = String(sa.key || sa.title);
+      if (!specialMap.has(key)) {
+        const saYear = resolveSpecialAwardYear(sa, activeSeasonResult.year);
+        specialMap.set(key, {
+          key,
+          title: sa.title,
+          icon: sa.icon || 'wmTrophy',
+          tier: sa.tier || 'gold',
+          label: sa.label || 'Sieger',
+          value: sa.value ?? 1,
+          unit: sa.unit || 'Auszeichnung',
+          year: saYear,
+          shortTag: sa.shortTag || null,
+          nextTarget: null,
+          desc: sa.desc || '',
+          isSpecial: true
+        });
+      }
+    });
+    const allSpecials = Array.from(specialMap.values());
+
+    // Historie gruppiert nach Jahreszahl (neuestes Jahr zuerst)
+    const yearGroupsMap = new Map();
+    const ensureYearGroup = (yr, sName = '') => {
+      const yKey = String(yr || 'Aktuell');
+      if (!yearGroupsMap.has(yKey)) {
+        yearGroupsMap.set(yKey, { year: yKey, seasonNames: [], specials: [], tiered: [] });
+      }
+      const grp = yearGroupsMap.get(yKey);
+      if (sName && !grp.seasonNames.includes(sName)) grp.seasonNames.push(sName);
+      return grp;
+    };
+
+    allSpecials.forEach((sa) => {
+      ensureYearGroup(sa.year).specials.push(sa);
+    });
+    seasonResults.forEach((sr) => {
+      const earned = sr.tieredItems.filter(a => a.tier !== 'none');
+      if (earned.length > 0) {
+        const grp = ensureYearGroup(sr.year, sr.seasonName);
+        grp.tiered.push(...earned);
+      }
+    });
+
+    const historyByYear = Array.from(yearGroupsMap.values())
+      .map(g => ({
+        year: g.year,
+        seasonNames: g.seasonNames,
+        items: [...g.specials, ...g.tiered]
+      }))
+      .filter(g => g.items.length > 0)
+      .sort((a, b) => {
+        const na = Number(a.year);
+        const nb = Number(b.year);
+        if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return nb - na;
+        return String(b.year).localeCompare(String(a.year), 'de', { numeric: true });
+      });
+
+    const earnedHistoryCount = historyByYear.reduce((sum, g) => sum + g.items.length, 0);
+    const primarySpecials = allSpecials.filter(sa => String(sa.year) === String(primarySeasonResult.year));
+
+    const sortedSeasonsDesc = [...seasonResults].sort((a, b) => Number(b.seasonId || 0) - Number(a.seasonId || 0));
+
+    return {
+      activeSeasonId: activeSeasonResult.seasonId,
+      activeYear: activeSeasonResult.year,
+      activeSeasonName: activeSeasonResult.seasonName,
+      year: primarySeasonResult.year,
+      seasonName: primarySeasonResult.seasonName,
+      items: [...primarySpecials, ...primarySeasonResult.tieredItems],
+      totals: primarySeasonResult.totals,
+      seasons: sortedSeasonsDesc,
+      historyByYear,
+      earnedHistoryCount
+    };
   };
 
   const DOUBLE_CLOCKWISE_20 = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];

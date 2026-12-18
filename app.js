@@ -56,6 +56,8 @@
     selectedSeasonId: null,
     selectedGamedayId: null,
     selectedMemberId: null,
+    showTrophyHistory: false,
+    trophyHistoryPlayerId: null,
     membersFeedScrollTop: 0,
     statsYearFilter: 'all', // 'all' | seasonId
     statsActiveTab: 'form', // 'form' | 'activity' | 'scoring' | 'checkouts'
@@ -698,11 +700,13 @@
       ? currentFeed.scrollTop
       : appState.membersFeedScrollTop;
     return {
-      stateVersion: 30,
+      stateVersion: 31,
       pageId: page.id,
       selectedSeasonId: appState.selectedSeasonId,
       selectedGamedayId: appState.selectedGamedayId,
       selectedMemberId: appState.selectedMemberId,
+      showTrophyHistory: Boolean(appState.showTrophyHistory),
+      trophyHistoryPlayerId: appState.trophyHistoryPlayerId != null ? Number(appState.trophyHistoryPlayerId) : null,
       membersFeedScrollTop: Number(liveFeedTop) || 0,
       comparePlayerIndex: appState.comparePlayerIndex,
       statsYearFilter: appState.statsYearFilter,
@@ -781,6 +785,12 @@
       if (saved.selectedMemberId != null) {
         appState.selectedMemberId = Number(saved.selectedMemberId);
       }
+      if (saved.showTrophyHistory != null) {
+        appState.showTrophyHistory = Boolean(saved.showTrophyHistory);
+      }
+      if (saved.trophyHistoryPlayerId != null) {
+        appState.trophyHistoryPlayerId = Number(saved.trophyHistoryPlayerId);
+      }
       if (typeof saved.membersFeedScrollTop === 'number' && Number.isFinite(saved.membersFeedScrollTop) && saved.membersFeedScrollTop >= 0) {
         appState.membersFeedScrollTop = saved.membersFeedScrollTop;
       }
@@ -793,7 +803,7 @@
       if (['form', 'activity', 'scoring', 'checkouts'].includes(saved.statsActiveTab)) {
         appState.statsActiveTab = saved.statsActiveTab;
       }
-      if (saved.stateVersion === 30) {
+      if (Number(saved.stateVersion) >= 30) {
         if (['all', '1v1', '2v2'].includes(saved.statsModeFilter)) {
           appState.statsModeFilter = saved.statsModeFilter;
         }
@@ -1071,7 +1081,7 @@
     const page = PAGES[appState.currentPageIndex] || PAGES[1];
     const header = document.getElementById('pwa-header');
     const content = document.getElementById('pwa-content');
-    const isFullscreenMode = page.id === 'members' && !appState.selectedMemberId;
+    const isFullscreenMode = page.id === 'members' && !appState.selectedMemberId && !appState.showTrophyHistory;
 
     header.classList.toggle('is-champion-overlay', isFullscreenMode);
     content.classList.toggle('is-fullscreen-champion', isFullscreenMode);
@@ -1980,6 +1990,60 @@
         </svg>
       `;
     }
+    if (iconType === 'darts') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="14" fill="${pal.dark}" stroke="${pal.main}" stroke-width="2" />
+          <line x1="9" y1="27" x2="25" y2="11" stroke="${pal.trim}" stroke-width="2.2" stroke-linecap="round" />
+          <polygon points="23,9 28,8 27,13" fill="${pal.main}" />
+          <path d="M9 27 L6 23 L11 22 Z" fill="${pal.main}" />
+          <path d="M9 27 L13 30 L14 25 Z" fill="${pal.trim}" />
+        </svg>
+      `;
+    }
+    if (iconType === 'doubleMiss') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="14" fill="${pal.dark}" stroke="${pal.main}" stroke-width="2.2" />
+          <circle cx="18" cy="18" r="9.5" fill="none" stroke="${pal.trim}" stroke-width="1.3" stroke-dasharray="3,2" />
+          <line x1="13" y1="13" x2="23" y2="23" stroke="#f87171" stroke-width="2.6" stroke-linecap="round" />
+          <line x1="23" y1="13" x2="13" y2="23" stroke="#f87171" stroke-width="2.6" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+    if (iconType === 'bullEye') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="14" fill="${pal.dark}" stroke="${pal.main}" stroke-width="2.2" />
+          <circle cx="18" cy="18" r="9.5" fill="#15803d" stroke="${pal.trim}" stroke-width="1.5" />
+          <circle cx="18" cy="18" r="4.8" fill="#dc2626" stroke="${pal.main}" stroke-width="1.5" />
+          <circle cx="18" cy="18" r="1.7" fill="#fef08a" />
+        </svg>
+      `;
+    }
+    if (iconType === 'wmTrophy') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="12" r="7" fill="${pal.main}" stroke="${pal.dark}" stroke-width="1.8" />
+          <ellipse cx="18" cy="12" rx="3.2" ry="7" fill="none" stroke="${pal.dark}" stroke-width="1.1" />
+          <line x1="11" y1="12" x2="25" y2="12" stroke="${pal.dark}" stroke-width="1.1" />
+          <path d="M14 19 H22 L20 26 H16 Z" fill="${pal.main}" stroke="${pal.dark}" stroke-width="1.5" />
+          <rect x="11" y="26" width="14" height="4" rx="1.5" fill="${pal.trim}" />
+          <text x="18" y="34" font-size="6.2" font-weight="900" fill="${pal.main}" text-anchor="middle">WM26</text>
+        </svg>
+      `;
+    }
+    if (iconType === 'calendar') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <rect x="6" y="7" width="24" height="23" rx="4" fill="${pal.dark}" stroke="${pal.main}" stroke-width="2" />
+          <line x1="6" y1="14" x2="30" y2="14" stroke="${pal.main}" stroke-width="1.8" />
+          <line x1="12" y1="4.5" x2="12" y2="9.5" stroke="${pal.trim}" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="24" y1="4.5" x2="24" y2="9.5" stroke="${pal.trim}" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M12.5 22 L16.2 25.5 L23.8 18" fill="none" stroke="${pal.trim}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      `;
+    }
     return `
       <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
         <path d="M18 4 L29 8.5 V17.5 C29 24.5 24 29.5 18 32 C12 29.5 7 24.5 7 17.5 V8.5 Z" fill="${pal.dark}" stroke="${pal.main}" stroke-width="2.2" />
@@ -1988,51 +2052,124 @@
     `;
   };
 
-  const getPlayerAchievements = (playerId) => {
+  const getPlayerAchievements = (playerId, seasonId = null) => {
     if (Engine.computePlayerAchievements) {
       return Engine.computePlayerAchievements(playerId, {
         players: appState.players,
         seasons: appState.seasons,
         matchesBySeason: appState.matchesBySeason,
         bracketsBySeason: appState.bracketsBySeason,
-        dypBySeason: appState.dypBySeason
+        dypBySeason: appState.dypBySeason,
+        seasonId
       });
     }
-    return { items: [], totals: {} };
+    return {
+      activeSeasonId: null,
+      activeYear: 'Aktuell',
+      activeSeasonName: '',
+      year: 'Aktuell',
+      seasonName: '',
+      items: [],
+      totals: {},
+      seasons: [],
+      historyByYear: [],
+      earnedHistoryCount: 0
+    };
+  };
+
+  const renderAchievementCardHtml = (a, { isHistoryView = false } = {}) => {
+    const pct = a.nextTarget ? Math.min(100, Math.round((Number(a.value) / Number(a.nextTarget)) * 100)) : 100;
+    const fillCls = a.tier === 'gold'
+      ? 'trophy-prog-gold'
+      : (a.tier === 'silver' ? 'trophy-prog-silver' : (a.tier === 'bronze' ? 'trophy-prog-bronze' : 'trophy-prog-none'));
+    const displayVal = a.key === 'marathon' ? Number(a.value).toFixed(2) : a.value;
+    const subHtml = a.isSpecial
+      ? `<strong>${escapeHtml(a.unit)}</strong> · Sonder-Award${a.year ? ` (${escapeHtml(a.year)})` : ''}`
+      : `<strong>${displayVal}</strong> ${escapeHtml(a.unit)} ${isHistoryView ? `· ${escapeHtml(a.year || '')}` : (a.nextTarget ? `· Ziel ${a.nextTarget}` : '· Max')}`;
+    return `
+      <div class="trophy-card medal-tier-${a.tier}" style="opacity:1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          ${renderMedalIconSvg(a.icon, a.tier, 32)}
+          <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
+            ${isHistoryView && a.year ? `<span class="trophy-year-pill">${escapeHtml(a.year)}</span>` : ''}
+            <span class="tier-tag tier-tag-${a.tier}">${escapeHtml(a.label)}</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.84rem;font-weight:800;line-height:1.2;">${escapeHtml(a.title)}</div>
+          <div style="font-size:0.72rem;color:#cbd5e1;margin-top:2px;">
+            ${subHtml}
+          </div>
+        </div>
+        <div class="trophy-prog-track"><div class="${fillCls}" style="width:${pct}%"></div></div>
+      </div>
+    `;
   };
 
   const renderTrophyCabinetHtml = (playerId) => {
-    const { items } = getPlayerAchievements(playerId);
+    const ach = getPlayerAchievements(playerId);
+    const items = ach.items || [];
     const unlockedCount = items.filter(a => a.tier !== 'none').length;
+    const curYear = ach.activeYear || ach.year || 'Aktuell';
+    const historyCount = Number(ach.earnedHistoryCount || 0);
     return `
       <div class="pro-sec-head-row">
-        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Trophäenschrank</span>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:700;">${unlockedCount} / 6 Orden · Gesamt (1v1 + 2v2)</span>
+        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Trophäenschrank · ${escapeHtml(curYear)}</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:700;">${unlockedCount} / ${items.length} Orden · Laufendes Jahr (${escapeHtml(curYear)})</span>
       </div>
-      <div class="trophy-grid-2" style="margin-bottom:12px;">
-        ${items.map((a) => {
-          const pct = a.nextTarget ? Math.min(100, Math.round((Number(a.value) / Number(a.nextTarget)) * 100)) : 100;
-          const fillCls = a.tier === 'gold'
-            ? 'trophy-prog-gold'
-            : (a.tier === 'silver' ? 'trophy-prog-silver' : (a.tier === 'bronze' ? 'trophy-prog-bronze' : 'trophy-prog-none'));
-          const displayVal = a.key === 'marathon' ? Number(a.value).toFixed(2) : a.value;
-          return `
-            <div class="trophy-card medal-tier-${a.tier}" style="opacity:1;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                ${renderMedalIconSvg(a.icon, a.tier, 32)}
-                <span class="tier-tag tier-tag-${a.tier}">${escapeHtml(a.label)}</span>
-              </div>
-              <div>
-                <div style="font-size:0.84rem;font-weight:800;line-height:1.2;">${escapeHtml(a.title)}</div>
-                <div style="font-size:0.72rem;color:#cbd5e1;margin-top:2px;">
-                  <strong>${displayVal}</strong> ${escapeHtml(a.unit)} ${a.nextTarget ? `· Ziel ${a.nextTarget}` : '· Max'}
-                </div>
-              </div>
-              <div class="trophy-prog-track"><div class="${fillCls}" style="width:${pct}%"></div></div>
-            </div>
-          `;
-        }).join('')}
+      <div class="trophy-grid-2" style="margin-bottom:10px;">
+        ${items.map(a => renderAchievementCardHtml(a, { isHistoryView: false })).join('')}
       </div>
+      <button type="button" class="btn-pwa-outline trophy-history-btn" id="btn-open-trophy-history" data-trophy-player-id="${playerId}" style="margin-bottom:14px;">
+        <span>🏆 Trophäenschrank-Historie</span>
+        <span style="font-size:0.75rem;color:#fde047;">${historyCount} erspielte Awards →</span>
+      </button>
+    `;
+  };
+
+  const renderTrophyHistoryPage = (playerId) => {
+    const pid = Number(playerId || appState.loggedPlayer?.id);
+    const playerObj = appState.playersById.get(pid) || appState.players.find(p => Number(p.id) === pid) || appState.loggedPlayer;
+    const playerName = playerObj?.name || 'Spieler';
+    const ach = getPlayerAchievements(pid);
+    const groups = ach.historyByYear || [];
+    const allEarned = groups.flatMap(g => g.items || []);
+    const goldCnt = allEarned.filter(a => a.tier === 'gold').length;
+    const silverCnt = allEarned.filter(a => a.tier === 'silver').length;
+    const bronzeCnt = allEarned.filter(a => a.tier === 'bronze').length;
+
+    return `
+      <div class="pro-card" style="border-left:3px solid var(--sec-gold);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+          <button type="button" class="btn-pwa-outline" id="btn-back-from-trophy-history">← Zurück</button>
+          <span style="font-size:0.78rem;color:#fde047;font-weight:800;">${allEarned.length} Awards gesamt</span>
+        </div>
+        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--sec-gold);font-weight:800;">Ewige Bestenliste · Alle Jahre</div>
+        <h2 style="margin:2px 0 6px 0;font-size:1.25rem;">Trophäenschrank-Historie (${escapeHtml(playerName)})</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+          <span class="tier-tag tier-tag-gold" style="padding:4px 8px;font-size:0.7rem;">🥇 Gold: ${goldCnt}</span>
+          <span class="tier-tag tier-tag-silver" style="padding:4px 8px;font-size:0.7rem;">🥈 Silber: ${silverCnt}</span>
+          <span class="tier-tag tier-tag-bronze" style="padding:4px 8px;font-size:0.7rem;">🥉 Bronze: ${bronzeCnt}</span>
+        </div>
+      </div>
+
+      ${groups.length === 0 ? `
+        <div class="pro-card" style="text-align:center;padding:24px 14px;">
+          <div style="font-size:1.6rem;margin-bottom:8px;">🏆</div>
+          <div style="font-weight:800;color:#e2e8f0;margin-bottom:4px;">Noch keine Awards erspielt</div>
+          <div style="font-size:0.82rem;color:#94a3b8;">Sobald du Bronze, Silber, Gold oder einen Sonder-Award erreichst, wird er hier dauerhaft mit Jahreszahl gespeichert.</div>
+        </div>
+      ` : groups.map(yg => `
+        <div class="trophy-history-year-block">
+          <div class="pro-sec-head-row" style="margin-top:4px;">
+            <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Jahr ${escapeHtml(yg.year)}${yg.seasonNames?.length ? ` · ${escapeHtml(yg.seasonNames.join(', '))}` : ''}</span>
+            <span style="font-size:0.74rem;color:#fde047;font-weight:800;">${yg.items.length} ${yg.items.length === 1 ? 'Award' : 'Awards'}</span>
+          </div>
+          <div class="trophy-grid-2" style="margin-bottom:14px;">
+            ${yg.items.map(a => renderAchievementCardHtml(a, { isHistoryView: true })).join('')}
+          </div>
+        </div>
+      `).join('')}
     `;
   };
 
@@ -2307,11 +2444,14 @@
   };
 
   const renderMyStatsPage = () => {
+    const myId = Number(appState.loggedPlayer?.id);
+    if (appState.showTrophyHistory) {
+      return renderTrophyHistoryPage(appState.trophyHistoryPlayerId || myId);
+    }
     const filtered = getFilteredDataForStats();
     const allMatches = filtered.matches;
     const allGamedays = filtered.gamedays;
     const allDyp = filtered.dypMatches;
-    const myId = Number(appState.loggedPlayer?.id);
 
     const activeTab = ['form', 'activity', 'scoring', 'checkouts'].includes(appState.statsActiveTab)
       ? appState.statsActiveTab
@@ -3245,6 +3385,9 @@
   };
 
   const renderMembersPage = () => {
+    if (appState.showTrophyHistory) {
+      return renderTrophyHistoryPage(appState.trophyHistoryPlayerId || appState.selectedMemberId || appState.loggedPlayer?.id);
+    }
     const selectedId = appState.selectedMemberId != null ? Number(appState.selectedMemberId) : null;
     if (selectedId != null) {
       const targetPlayer = appState.playersById.get(selectedId) || appState.players.find(p => Number(p.id) === selectedId);
@@ -3339,8 +3482,8 @@
             const isCurrentChamp = champInfo.champId != null && Number(p.id) === Number(champInfo.champId);
             const candidates = getPhotoCandidates(p.id, p.name);
             const initialSrc = candidates[0] || '';
-            const achs = getPlayerAchievements(p.id).items || [];
-            const earnedMedals = achs.filter(a => a.tier !== 'none');
+            const achData = getPlayerAchievements(p.id);
+            const historyGroups = achData.historyByYear || [];
             const mediaHtml = `
               ${initialSrc ? `
                 <img class="member-card-img"
@@ -3357,22 +3500,31 @@
                 <div style="font-size: 0.88rem; color: #94a3b8; margin-top: 8px;">Noch keine Spielerkarte hinterlegt</div>
               </div>
             `;
-            const railHtml = earnedMedals.length > 0 ? `
-              <div class="member-rail-col" aria-label="Verdiente Orden">
-                ${earnedMedals.map((a) => {
-                  const valTxt = a.key === 'marathon' ? `${Number(a.value).toFixed(1)}` : `${a.value}`;
-                  return `
-                    <div class="member-rail-medal medal-tier-${a.tier}" title="${escapeHtml(a.title)} (${escapeHtml(a.label)})">
-                      ${renderMedalIconSvg(a.icon, a.tier, 26)}
-                      <div class="member-rail-val">${escapeHtml(valTxt)}</div>
-                      <span class="tier-tag tier-tag-${a.tier}">${escapeHtml(a.label)}</span>
-                    </div>
-                  `;
-                }).join('')}
+            const railHtml = historyGroups.length > 0 ? `
+              <div class="member-rail-wrap" aria-label="Verdiente Orden nach Jahren">
+                <button type="button" class="member-rail-arrow-btn" data-rail-scroll="up" aria-label="Awards nach oben scrollen">▲</button>
+                <div class="member-rail-list">
+                  ${historyGroups.map(yg => `
+                    <div class="member-rail-year-hdr">${escapeHtml(yg.year)}</div>
+                    ${yg.items.map((a) => {
+                      const valTxt = a.isSpecial
+                        ? (a.shortTag || 'WM 26')
+                        : (a.key === 'marathon' ? `${Number(a.value).toFixed(1)}` : `${a.value}`);
+                      return `
+                        <div class="member-rail-medal medal-tier-${a.tier}" title="${escapeHtml(yg.year)}: ${escapeHtml(a.title)} (${escapeHtml(a.label)})">
+                          ${renderMedalIconSvg(a.icon, a.tier, 24)}
+                          <div class="member-rail-val">${escapeHtml(valTxt)}</div>
+                          <span class="tier-tag tier-tag-${a.tier}">${escapeHtml(a.label)}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  `).join('')}
+                </div>
+                <button type="button" class="member-rail-arrow-btn" data-rail-scroll="down" aria-label="Awards nach unten scrollen">▼</button>
               </div>
             ` : '';
             return `
-              <button type="button" class="member-card-slide ${isCurrentChamp ? 'is-current-champion' : ''}" data-member-id="${p.id}" aria-label="Spielerkarte ${escapeHtml(p.name)} öffnen">
+              <div class="member-card-slide ${isCurrentChamp ? 'is-current-champion' : ''}" role="button" tabindex="0" data-member-id="${p.id}" aria-label="Spielerkarte ${escapeHtml(p.name)} öffnen">
                 <div class="member-stage-row">
                   <div class="member-photo-slot">
                     ${isCurrentChamp ? `<div class="champ-shimmer-frame">${mediaHtml}</div>` : mediaHtml}
@@ -3392,7 +3544,7 @@
                     <span style="color:#81e6d9;">Tippen für Stats ${idx < sortedPlayers.length - 1 ? '· Weiter' : ''}</span>
                   </div>
                 `}
-              </button>
+              </div>
             `;
           }).join('')}
         </div>
@@ -3778,6 +3930,8 @@
       appState.currentPageIndex = 1;
       appState.selectedGamedayId = null;
       appState.selectedMemberId = null;
+      appState.showTrophyHistory = false;
+      appState.trophyHistoryPlayerId = null;
       appState.membersFeedScrollTop = 0;
       appState.hasAppliedInitialLiveRoute = false;
       try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (_) {}
@@ -3799,6 +3953,8 @@
       }
       appState.selectedGamedayId = st.selectedGamedayId != null ? Number(st.selectedGamedayId) : null;
       appState.selectedMemberId = st.selectedMemberId != null ? Number(st.selectedMemberId) : null;
+      appState.showTrophyHistory = Boolean(st.showTrophyHistory);
+      appState.trophyHistoryPlayerId = st.trophyHistoryPlayerId != null ? Number(st.trophyHistoryPlayerId) : null;
       appState.membersFeedScrollTop = Number(st.membersFeedScrollTop) || 0;
       if (typeof st.comparePlayerIndex === 'number' && Number.isFinite(st.comparePlayerIndex)) {
         appState.comparePlayerIndex = st.comparePlayerIndex;
@@ -3859,6 +4015,8 @@
         appState.currentPageIndex = idx;
         appState.selectedGamedayId = null;
         appState.selectedMemberId = null;
+        appState.showTrophyHistory = false;
+        appState.trophyHistoryPlayerId = null;
         renderHeaderAndBanner();
         renderCurrentPage({ historyMode: 'none' });
       }
@@ -3873,6 +4031,8 @@
         appState.currentPageIndex = idx;
         appState.selectedGamedayId = null;
         appState.selectedMemberId = null;
+        appState.showTrophyHistory = false;
+        appState.trophyHistoryPlayerId = null;
         appState.membersFeedScrollTop = 0;
         renderHeaderAndBanner();
         renderCurrentPage({ historyMode: 'none' });
@@ -3891,6 +4051,8 @@
       navigateToWithHistory(() => {
         appState.selectedGamedayId = null;
         appState.selectedMemberId = null;
+        appState.showTrophyHistory = false;
+        appState.trophyHistoryPlayerId = null;
         appState.membersFeedScrollTop = 0;
         appState.currentPageIndex = (appState.currentPageIndex + delta + PAGES.length) % PAGES.length;
       });
@@ -3968,6 +4130,8 @@
       navigateToWithHistory(() => {
         appState.selectedGamedayId = null;
         appState.selectedMemberId = null;
+        appState.showTrophyHistory = false;
+        appState.trophyHistoryPlayerId = null;
         appState.membersFeedScrollTop = 0;
         appState.currentPageIndex = targetIdx;
       });
@@ -3977,6 +4141,8 @@
       navigateToWithHistory(() => {
         appState.selectedGamedayId = null;
         appState.selectedMemberId = null;
+        appState.showTrophyHistory = false;
+        appState.trophyHistoryPlayerId = null;
         appState.membersFeedScrollTop = 0;
         appState.currentPageIndex = 0;
       });
@@ -4155,6 +4321,46 @@
         navigateToWithHistory(() => {
           appState.selectedGamedayId = null;
         });
+        return;
+      }
+
+      const openTrophyHistoryBtn = e.target.closest('#btn-open-trophy-history');
+      if (openTrophyHistoryBtn) {
+        const pid = Number(openTrophyHistoryBtn.getAttribute('data-trophy-player-id') || appState.selectedMemberId || appState.loggedPlayer?.id);
+        navigateToWithHistory(() => {
+          appState.showTrophyHistory = true;
+          appState.trophyHistoryPlayerId = pid;
+        }, { jdgBackTarget: 'trophy_source' });
+        return;
+      }
+
+      if (e.target.closest('#btn-back-from-trophy-history')) {
+        if (typeof history !== 'undefined' && history.state?.jdgBackTarget === 'trophy_source') {
+          history.back();
+          return;
+        }
+        navigateToWithHistory(() => {
+          appState.showTrophyHistory = false;
+          appState.trophyHistoryPlayerId = null;
+        });
+        return;
+      }
+
+      const railScrollBtn = e.target.closest('[data-rail-scroll]');
+      if (railScrollBtn) {
+        e.stopPropagation();
+        const wrap = railScrollBtn.closest('.member-rail-wrap');
+        const listEl = wrap?.querySelector('.member-rail-list');
+        if (listEl) {
+          const dir = railScrollBtn.getAttribute('data-rail-scroll') === 'up' ? -1 : 1;
+          const step = Math.max(96, Math.round((listEl.clientHeight || 200) * 0.65));
+          const maxTop = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
+          listEl.scrollTop = Math.max(0, Math.min(maxTop, listEl.scrollTop + dir * step));
+        }
+        return;
+      }
+
+      if (e.target.closest('.member-rail-wrap')) {
         return;
       }
 
