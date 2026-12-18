@@ -2470,8 +2470,8 @@
       { k: 'form', lbl: 'Form', col: 'var(--sec-blue)' },
       { k: 'activity', lbl: 'Aktivität', col: 'var(--sec-purple)' },
       { k: 'scoring', lbl: 'Scoring', col: 'var(--sec-teal)' },
-      { k: 'checkouts', lbl: 'Checkouts', col: 'var(--sec-gold)' },
-      { k: 'trophies', lbl: 'Trophäen', col: 'var(--sec-gold-hi)' }
+      { k: 'checkouts', lbl: 'Checkouts', col: '#f97316' },
+      { k: 'trophies', lbl: 'Trophäen', col: '#ec4899' }
     ];
 
     const tabsHtml = `
@@ -2924,7 +2924,7 @@
     return `
       ${renderStatsYearFilterBarHtml({ showModeTabs: true })}
       ${tabsHtml}
-      ${x01HeaderHtml}
+      ${activeTab === 'form' ? x01HeaderHtml : ''}
       ${tabBodyHtml}
     `;
   };
