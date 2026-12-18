@@ -1969,8 +1969,6 @@ html, body {
 }
 
 .trophy-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-1);
   border-radius: 12px;
   padding: 12px;
   min-height: 118px;
@@ -1978,14 +1976,9 @@ html, body {
   flex-direction: column;
   justify-content: space-between;
   gap: 6px;
-  box-shadow: none;
-  color: var(--text-main);
 }
 
-.trophy-card.medal-tier-gold   { background: var(--bg-card); border-color: var(--border-1); border-left: 3px solid #facc15; color: var(--text-main); }
-.trophy-card.medal-tier-silver { background: var(--bg-card); border-color: var(--border-1); border-left: 3px solid #cbd5e1; color: var(--text-main); }
-.trophy-card.medal-tier-bronze { background: var(--bg-card); border-color: var(--border-1); border-left: 3px solid #e09f67; color: var(--text-main); }
-.trophy-card.medal-tier-none   { background: var(--bg-inset); border-color: var(--border-1); border-left: 3px solid #334155; color: var(--text-mid); opacity: 0.78; }
+.trophy-card.medal-tier-none   { background: var(--bg-inset); border: 1px solid var(--border-1); border-left: 3px solid #334155; color: var(--text-mid); opacity: 0.78; box-shadow: none; }
 
 .trophy-prog-track {
   width: 100%;

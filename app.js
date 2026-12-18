@@ -2122,28 +2122,11 @@
     const playerName = playerObj?.name || 'Spieler';
     const ach = getPlayerAchievements(pid);
     const groups = ach.historyByYear || [];
-    const allEarned = groups.flatMap(g => g.items || []);
-    const goldCnt = allEarned.filter(a => a.tier === 'gold').length;
-    const silverCnt = allEarned.filter(a => a.tier === 'silver').length;
-    const bronzeCnt = allEarned.filter(a => a.tier === 'bronze').length;
 
     return `
       <div class="pro-sec-head-row" style="margin-top:2px;">
-        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>Ewige Bestenliste · Alle Jahre</span>
+        <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-gold);"></span>${escapeHtml(playerName)} · Orden nach Jahren</span>
         <button type="button" class="btn-pwa-outline" id="btn-back-from-trophy-history">← Zurück</button>
-      </div>
-      <div class="pro-card" style="border-left:2.5px solid var(--sec-gold);">
-        <div class="pwa-card-title" style="margin-bottom:4px;">
-          <span style="font-size:1.08rem;font-weight:800;">Trophäenschrank-Historie (${escapeHtml(playerName)})</span>
-          <span style="font-size:0.74rem;color:var(--sec-gold-hi);font-weight:800;">${allEarned.length} Gesamt</span>
-        </div>
-        <div style="font-size:0.74rem;color:var(--text-muted);">Alle dauerhaft erspielten Saison-Orden &amp; Sonder-Awards mit Jahreszahl</div>
-      </div>
-
-      <div class="pro-grid-3">
-        <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric gold"><div class="pro-metric-big">${goldCnt}</div><div class="pro-metric-lbl">Gold-Orden</div></div></div>
-        <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric" style="border-left-color:#cbd5e1;"><div class="pro-metric-big">${silverCnt}</div><div class="pro-metric-lbl">Silber-Orden</div></div></div>
-        <div class="pro-card" style="margin-bottom:0;"><div class="pro-accent-metric" style="border-left-color:#e09f67;"><div class="pro-metric-big">${bronzeCnt}</div><div class="pro-metric-lbl">Bronze-Orden</div></div></div>
       </div>
 
       ${groups.length === 0 ? `
