@@ -13,18 +13,21 @@
   const CHAMP_ALARM_KEY_STORAGE = 'jdg_pwa_last_champ_alarm_key_v2';
   const VIEW_STATE_STORAGE_KEY = 'jdg_pwa_view_state_v1';
 
-  const DEFAULT_BOARD_UUIDS = {
-    1: '4fd03f54-4bfb-4329-ba54-20be1798e1d0',
-    2: '274b77cb-dd91-4f57-a392-9b74d4363b1e',
-    3: 'e0520407-533e-4f0a-9c61-03b6be4bd37f',
-    4: '5d372ba6-4c8d-4fcd-953e-100f8161c159',
-    5: '9ce425e5-adef-4cf8-a72c-58a22019db77'
-  };
-
-  const getBoardFollowUrl = (boardObj) => {
-    if (boardObj?.followUrl) return boardObj.followUrl;
-    const bid = boardObj?.boardId || boardObj?.autodartsBoardId || DEFAULT_BOARD_UUIDS[Number(boardObj?.boardNumber)] || '';
-    return bid ? `https://play.autodarts.com/boards/${bid}/follow` : 'https://play.autodarts.com/boards';
+  const MATCH_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const getBoardLiveMatchUrl = (boardObj) => {
+    if (!boardObj) return null;
+    const explicitUrl = String(boardObj.matchUrl || boardObj.followUrl || '').trim();
+    if (/^https:\/\/play\.autodarts\.com\/matches\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(explicitUrl)) {
+      return explicitUrl;
+    }
+    const candidates = [boardObj.autodartsMatchId, boardObj.matchId];
+    for (const c of candidates) {
+      const s = String(c || '').trim();
+      if (MATCH_UUID_RE.test(s)) {
+        return `https://play.autodarts.com/matches/${s.toLowerCase()}`;
+      }
+    }
+    return null;
   };
 
   const PAGES = [
@@ -1246,18 +1249,19 @@
 
     let heroMatchHtml = '';
     if (myBoard) {
-      const followUrl = getBoardFollowUrl(myBoard);
-      heroMatchHtml = `
-        <a href="${escapeHtml(followUrl)}" target="_blank" rel="noopener" class="live-hero-pro live-board-follow-link">
+      const matchUrl = getBoardLiveMatchUrl(myBoard);
+      const heroInnerHtml = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <span style="font-size:0.7rem;font-weight:800;letter-spacing:0.08em;color:#60a5fa;text-transform:uppercase;">${escapeHtml(phaseLabel)} · Dein Match</span>
             <span style="font-size:0.72rem;font-weight:800;color:#4ade80;">Scheibe ${myBoard.boardNumber} · ● LIVE</span>
           </div>
           <div style="font-size:1.12rem;font-weight:800;margin-top:8px;color:#f8fafc;">${escapeHtml(myBoard.matchLabel || myPs?.label || '')}</div>
           ${myBoard.bullOffText ? `<div class="bulloff-pill" style="margin-top:10px;margin-bottom:0;">${escapeHtml(myBoard.bullOffText)}</div>` : ''}
-          <div style="font-size:0.72rem;font-weight:700;color:var(--sec-blue-hi);margin-top:10px;display:inline-flex;align-items:center;gap:5px;">${proIcon('bolt', '#60a5fa', 13)}<span>Follow-Seite öffnen ↗</span></div>
-        </a>
+          ${matchUrl ? `<div style="font-size:0.72rem;font-weight:700;color:var(--sec-blue-hi);margin-top:10px;display:inline-flex;align-items:center;gap:5px;">${proIcon('bolt', '#60a5fa', 13)}<span>Live-Match öffnen ↗</span></div>` : ''}
       `;
+      heroMatchHtml = matchUrl
+        ? `<a href="${escapeHtml(matchUrl)}" target="_blank" rel="noopener" class="live-hero-pro live-board-follow-link live-board-match-link">${heroInnerHtml}</a>`
+        : `<div class="live-hero-pro">${heroInnerHtml}</div>`;
     }
 
     let statusAccent = 'var(--sec-blue)';
@@ -1368,18 +1372,19 @@
       </div>
       <div class="boards-grid" style="margin-bottom:12px;">
         ${secondaryBoards.map((b) => {
-          const followUrl = getBoardFollowUrl(b);
-          return `
-            <a href="${escapeHtml(followUrl)}" target="_blank" rel="noopener" class="board-card live-board-follow-link ${b.status === 'in_game' ? 'in-game' : ''}" style="${b.status === 'in_game' ? 'border-left:2.5px solid var(--sec-teal);' : ''}">
+          const matchUrl = getBoardLiveMatchUrl(b);
+          const cardInnerHtml = `
               <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:#94a3b8;font-weight:700;">
                 <span>Scheibe ${b.boardNumber}</span>
                 <span style="color:${b.status === 'in_game' ? '#4ade80' : '#7c8aa1'};">${b.status === 'in_game' ? '● LIVE' : (b.status === 'online' ? 'Frei' : 'Offline')}</span>
               </div>
               <div style="font-weight:800;margin-top:5px;font-size:0.86rem;color:${b.status === 'in_game' ? '#f8fafc' : '#7c8aa1'};">${escapeHtml(b.matchLabel || (b.status === 'online' ? 'Frei' : 'Offline'))}</div>
               ${b.bullOffText ? `<div style="font-size:0.72rem;color:#fde68a;margin-top:4px;font-weight:700;">${escapeHtml(b.bullOffText)}</div>` : ''}
-              <div style="font-size:0.68rem;font-weight:700;color:var(--sec-blue-hi);margin-top:6px;display:inline-flex;align-items:center;gap:4px;">${proIcon('bolt', '#60a5fa', 12)}<span>Follow öffnen ↗</span></div>
-            </a>
+              ${matchUrl ? `<div style="font-size:0.68rem;font-weight:700;color:var(--sec-blue-hi);margin-top:6px;display:inline-flex;align-items:center;gap:4px;">${proIcon('bolt', '#60a5fa', 12)}<span>Live-Match öffnen ↗</span></div>` : ''}
           `;
+          return matchUrl
+            ? `<a href="${escapeHtml(matchUrl)}" target="_blank" rel="noopener" class="board-card live-board-follow-link live-board-match-link ${b.status === 'in_game' ? 'in-game' : ''}" style="${b.status === 'in_game' ? 'border-left:2.5px solid var(--sec-teal);' : ''}">${cardInnerHtml}</a>`
+            : `<div class="board-card ${b.status === 'in_game' ? 'in-game' : ''}" style="${b.status === 'in_game' ? 'border-left:2.5px solid var(--sec-teal);' : ''}">${cardInnerHtml}</div>`;
         }).join('')}
       </div>
 
