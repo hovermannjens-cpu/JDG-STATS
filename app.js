@@ -2154,27 +2154,33 @@
   // ==========================================================================
   // PRO-DASHBOARD SVG VISUALISIERUNGEN (Form / Aktivität / Scoring / Checkouts)
   // ==========================================================================
-  const renderBreakdownAvgSvg = (curAvg, prevAvg, curF9 = 0) => {
+  const renderBreakdownAvgSvg = (curAvg, prevAvg, opts = {}) => {
     const c = Number(curAvg || 0);
-    const f9 = Number(curF9 || 0);
     const p = prevAvg != null ? Number(prevAvg || 0) : null;
-    const maxV = Math.max(60, c * 1.24, f9 * 1.24, (p || 0) * 1.2);
-    const hCur = Math.max(6, Math.round((c / maxV) * 60));
-    const hF9 = Math.max(6, Math.round((f9 / maxV) * 60));
-    const hPrev = p != null ? Math.max(6, Math.round((p / maxV) * 60)) : 0;
+    const barClass = opts.barClass || 'avg-bar-3dart';
+    const fill = opts.fill || '#3b82f6';
+    const stroke = opts.stroke || 'none';
+    const valColor = opts.valColor || '#93c5fd';
+    const maxV = Math.max(60, c * 1.24, (p || 0) * 1.24);
+    const hCur = Math.max(6, Math.round((c / maxV) * 58));
+    const hPrev = p != null ? Math.max(6, Math.round((p / maxV) * 58)) : 0;
     const yCur = 74 - hCur;
-    const yF9 = 74 - hF9;
     const yPrev = 74 - hPrev;
+    const patId = `prevHatch_${barClass}`;
     return `
-      <svg viewBox="0 0 140 94" width="100%" style="max-width:160px;display:block;margin:0 auto;">
-        ${p != null ? `<line x1="16" y1="${yPrev}" x2="124" y2="${yPrev}" stroke="#64748b" stroke-dasharray="2.5,2.5" stroke-width="1" />` : ''}
-        <rect x="34" y="${yCur}" width="26" height="${hCur}" rx="5" fill="#3b82f6" class="avg-bar-3dart" />
-        <text x="47" y="${Math.max(10, yCur - 3)}" fill="#93c5fd" font-size="7.5" font-weight="800" text-anchor="middle">${c.toFixed(1)}</text>
-        <rect x="68" y="${yF9}" width="26" height="${hF9}" rx="5" fill="#1e3a8a" stroke="#1d4ed8" stroke-width="1" class="avg-bar-first9" />
-        <text x="81" y="${Math.max(10, yF9 - 3)}" fill="#bfdbfe" font-size="7.5" font-weight="800" text-anchor="middle">${f9.toFixed(1)}</text>
-        <text x="47" y="88" fill="#94a3b8" font-size="7" font-weight="700" text-anchor="middle">3-Dart</text>
-        <text x="81" y="88" fill="#93c5fd" font-size="7" font-weight="700" text-anchor="middle">First 9</text>
-        ${p != null ? `<text x="100" y="${Math.max(10, yPrev - 3)}" fill="#64748b" font-size="6.8" font-weight="700">Prev. ${p.toFixed(1)}</text>` : ''}
+      <svg viewBox="0 0 110 86" width="100%" style="height:76px;max-width:110px;display:block;margin:0 auto;">
+        <defs>
+          <pattern id="${patId}" width="5" height="5" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="5" stroke="#475569" stroke-width="2" />
+          </pattern>
+        </defs>
+        ${p != null ? `
+          <line x1="12" y1="${yPrev}" x2="98" y2="${yPrev}" stroke="#64748b" stroke-dasharray="2.5,2.5" stroke-width="1" />
+          <rect x="60" y="${yPrev}" width="26" height="${hPrev}" rx="5" fill="url(#${patId})" stroke="#475569" stroke-width="1" />
+          <text x="73" y="${Math.max(10, yPrev - 3)}" fill="#94a3b8" font-size="6.8" font-weight="700" text-anchor="middle">Prev. ${p.toFixed(1)}</text>
+        ` : ''}
+        <rect x="${p != null ? 24 : 42}" y="${yCur}" width="26" height="${hCur}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${stroke !== 'none' ? '1.2' : '0'}" class="${barClass}" />
+        <text x="${p != null ? 37 : 55}" y="${Math.max(10, yCur - 3)}" fill="${valColor}" font-size="7.5" font-weight="800" text-anchor="middle">${c.toFixed(1)}</text>
       </svg>
     `;
   };
@@ -2190,7 +2196,7 @@
     const mx2 = prevAngle != null ? (60 + 37 * Math.cos(prevAngle)).toFixed(1) : null;
     const my2 = prevAngle != null ? (46 + 37 * Math.sin(prevAngle)).toFixed(1) : null;
     return `
-      <svg viewBox="0 0 130 90" width="100%" style="max-width:150px;display:block;margin:0 auto;">
+      <svg viewBox="0 0 130 90" width="100%" style="height:76px;max-width:110px;display:block;margin:0 auto;">
         <circle cx="60" cy="46" r="${r}" fill="none" stroke="#1e293b" stroke-width="8.5" />
         <circle cx="60" cy="46" r="${r}" fill="none" stroke="#2563eb" stroke-width="8.5"
                 stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 60 46)" stroke-linecap="round" />
@@ -2548,15 +2554,21 @@
           </select>
         </div>
 
-        <div class="pro-grid-2">
-          <div class="pro-card" style="text-align:center;margin-bottom:0;">
-            ${renderBreakdownAvgSvg(curB.average, prevB ? prevB.average : null, curB.first9Average)}
+        <div class="pro-grid-3 pro-breakdown-3col" style="margin-bottom:10px;">
+          <div class="pro-card pro-breakdown-card">
+            ${renderBreakdownAvgSvg(curB.average, prevB ? prevB.average : null, { barClass: 'avg-bar-3dart', fill: '#3b82f6', valColor: '#93c5fd' })}
             <div class="pro-metric-big">${curB.average.toFixed(2)}</div>
-            <div class="pro-metric-lbl">3-Dart-Average · First 9: ${curB.first9Average.toFixed(2)}</div>
+            <div class="pro-metric-lbl">3-Dart-Average</div>
           </div>
-          <div class="pro-card" style="text-align:center;margin-bottom:0;">
+          <div class="pro-card pro-breakdown-card">
+            ${renderBreakdownAvgSvg(curB.first9Average, prevB ? prevB.first9Average : null, { barClass: 'avg-bar-first9', fill: '#1e3a8a', stroke: '#2563eb', valColor: '#bfdbfe' })}
+            <div class="pro-metric-big">${curB.first9Average.toFixed(2)}</div>
+            <div class="pro-metric-lbl">First 9 Avg</div>
+          </div>
+          <div class="pro-card pro-breakdown-card">
             ${renderBreakdownDonutSvg(curB.checkoutPercent, prevB ? prevB.checkoutPercent : null, curB.checkoutsHit, curB.checkoutsAttempts)}
-            <div class="pro-metric-lbl">(${curB.checkoutsHit} / ${curB.checkoutsAttempts} Darts) · Checkout %</div>
+            <div class="pro-metric-big">${curB.checkoutsHit} / ${curB.checkoutsAttempts}</div>
+            <div class="pro-metric-lbl">Checkout-Quote</div>
           </div>
         </div>
 
