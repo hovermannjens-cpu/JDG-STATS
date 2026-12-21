@@ -73,8 +73,9 @@
         "id": 9,
         "seasonId": 1,
         "name": "Spieltag 9",
-        "date": "—",
-        "isEmptySlot": true
+        "date": "2026-10-11",
+        "championPlayerId": 19,
+        "championName": "Nils"
       },
       {
         "id": 10,
