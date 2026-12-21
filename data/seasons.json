@@ -48,9 +48,10 @@
       {
         "id": 6,
         "seasonId": 1,
-        "name": "Spieltag 6",
-        "date": "—",
-        "isEmptySlot": true
+        "name": "SOMMERFEST 26",
+        "date": "2026-06-20",
+        "championPlayerId": 15,
+        "championName": "Müller"
       },
       {
         "id": 7,
