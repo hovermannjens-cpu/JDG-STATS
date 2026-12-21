@@ -1024,6 +1024,21 @@
       }
     }
   },
+  "3": {
+    "gamedayId": 3,
+    "name": "Spieltag 3",
+    "date": "2026-03-22",
+    "championPlayerId": 32,
+    "championName": "Lucas mit Zeh",
+    "standings": [
+      {
+        "rank": 1,
+        "playerId": 32,
+        "name": "Lucas mit Zeh"
+      }
+    ],
+    "koBracket": null
+  },
   "12": {
     "gamedayId": 12,
     "name": "Spieltag 12 (11.12.2026)",
