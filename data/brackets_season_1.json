@@ -14,6 +14,1016 @@
     ],
     "koBracket": null
   },
+  "2": {
+    "gamedayId": 2,
+    "name": "Spieltag 2",
+    "date": "2026-02-22",
+    "championPlayerId": 7,
+    "championName": "Jensmann",
+    "standings": [
+      {
+        "rank": 1,
+        "playerId": 7,
+        "name": "Jensmann"
+      },
+      {
+        "rank": 2,
+        "playerId": 28,
+        "name": "Kevin"
+      },
+      {
+        "rank": 3,
+        "playerId": 20,
+        "name": "Olaf"
+      },
+      {
+        "rank": 4,
+        "playerId": 16,
+        "name": "Phil"
+      },
+      {
+        "rank": 5,
+        "playerId": 34,
+        "name": "Marvin"
+      },
+      {
+        "rank": 7,
+        "playerId": 39,
+        "name": "Frank"
+      },
+      {
+        "rank": 7,
+        "playerId": 29,
+        "name": "Silas"
+      },
+      {
+        "rank": 9,
+        "playerId": 18,
+        "name": "Markus"
+      },
+      {
+        "rank": 9,
+        "playerId": 11,
+        "name": "Dustin"
+      },
+      {
+        "rank": 9,
+        "playerId": 31,
+        "name": "Hermi"
+      },
+      {
+        "rank": 13,
+        "playerId": 24,
+        "name": "Günther"
+      },
+      {
+        "rank": 13,
+        "playerId": 9,
+        "name": "Jan"
+      }
+    ],
+    "koBracket": {
+      "system": "double",
+      "bracketSize": 16,
+      "champion": {
+        "id": "p_7",
+        "statsPlayerId": 7,
+        "name": "Jensmann"
+      },
+      "matches": {
+        "WB-R1-M1": {
+          "id": "WB-R1-M1",
+          "title": "WB Runde 1 (M1)",
+          "roundTitle": "WB Runde 1 (M1)",
+          "bracket": "winners",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86f9-7248-7dce-b691-beebf89cb4ef",
+          "player1": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "player2": {
+            "id": "p_7",
+            "statsPlayerId": 7,
+            "name": "Jensmann"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_7",
+            "statsPlayerId": 7,
+            "name": "Jensmann"
+          },
+          "loser": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          }
+        },
+        "WB-R1-M2": {
+          "id": "WB-R1-M2",
+          "title": "WB Runde 1 (M2)",
+          "roundTitle": "WB Runde 1 (M2)",
+          "bracket": "winners",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86b3-4f7c-707c-b84a-18f81210ca8d",
+          "player1": {
+            "id": "p_34",
+            "statsPlayerId": 34,
+            "name": "Marvin"
+          },
+          "player2": {
+            "id": "p_16",
+            "statsPlayerId": 16,
+            "name": "Phil"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_16",
+            "statsPlayerId": 16,
+            "name": "Phil"
+          },
+          "loser": {
+            "id": "p_34",
+            "statsPlayerId": 34,
+            "name": "Marvin"
+          }
+        },
+        "WB-R1-M3": {
+          "id": "WB-R1-M3",
+          "title": "WB Runde 1 (M3)",
+          "roundTitle": "WB Runde 1 (M3)",
+          "bracket": "winners",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86c4-dc48-7500-a4b1-65c9e49f71a7",
+          "player1": {
+            "id": "p_39",
+            "statsPlayerId": 39,
+            "name": "Frank"
+          },
+          "player2": {
+            "id": "p_29",
+            "statsPlayerId": 29,
+            "name": "Silas"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_29",
+            "statsPlayerId": 29,
+            "name": "Silas"
+          },
+          "loser": {
+            "id": "p_39",
+            "statsPlayerId": 39,
+            "name": "Frank"
+          }
+        },
+        "WB-R1-M4": {
+          "id": "WB-R1-M4",
+          "title": "WB Runde 1 (M4)",
+          "roundTitle": "WB Runde 1 (M4)",
+          "bracket": "winners",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86b3-79e2-720f-898c-2f3f74857a52",
+          "player1": {
+            "id": "p_19",
+            "statsPlayerId": 19,
+            "name": "Nils"
+          },
+          "player2": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "loser": {
+            "id": "p_19",
+            "statsPlayerId": 19,
+            "name": "Nils"
+          }
+        },
+        "WB-R1-M5": {
+          "id": "WB-R1-M5",
+          "title": "WB Runde 1 (M5)",
+          "roundTitle": "WB Runde 1 (M5)",
+          "bracket": "winners",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86b3-7cf3-7d3d-aa22-54253122d873",
+          "player1": {
+            "id": "p_39",
+            "statsPlayerId": 39,
+            "name": "Frank"
+          },
+          "player2": {
+            "id": "p_10",
+            "statsPlayerId": 10,
+            "name": "Fenja"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_39",
+            "statsPlayerId": 39,
+            "name": "Frank"
+          },
+          "loser": {
+            "id": "p_10",
+            "statsPlayerId": 10,
+            "name": "Fenja"
+          }
+        },
+        "WB-R1-M6": {
+          "id": "WB-R1-M6",
+          "title": "WB Runde 1 (M6)",
+          "roundTitle": "WB Runde 1 (M6)",
+          "bracket": "winners",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86b8-8c39-7d8e-8897-5aa18c851984",
+          "player1": {
+            "id": "p_20",
+            "statsPlayerId": 20,
+            "name": "Olaf"
+          },
+          "player2": {
+            "id": "p_9",
+            "statsPlayerId": 9,
+            "name": "Jan"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_20",
+            "statsPlayerId": 20,
+            "name": "Olaf"
+          },
+          "loser": {
+            "id": "p_9",
+            "statsPlayerId": 9,
+            "name": "Jan"
+          }
+        },
+        "WB-R1-M7": {
+          "id": "WB-R1-M7",
+          "title": "WB Runde 1 (M7)",
+          "roundTitle": "WB Runde 1 (M7)",
+          "bracket": "winners",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86b4-0b56-7bf5-9fd7-f939354a85cd",
+          "player1": {
+            "id": "p_29",
+            "statsPlayerId": 29,
+            "name": "Silas"
+          },
+          "player2": {
+            "id": "p_18",
+            "statsPlayerId": 18,
+            "name": "Markus"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_29",
+            "statsPlayerId": 29,
+            "name": "Silas"
+          },
+          "loser": {
+            "id": "p_18",
+            "statsPlayerId": 18,
+            "name": "Markus"
+          }
+        },
+        "WB-R1-M8": {
+          "id": "WB-R1-M8",
+          "title": "WB Runde 1 (M8)",
+          "roundTitle": "WB Runde 1 (M8)",
+          "bracket": "winners",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86c1-5fa9-74d1-b25b-cc4ad85c8c48",
+          "player1": {
+            "id": "p_10",
+            "statsPlayerId": 10,
+            "name": "Fenja"
+          },
+          "player2": {
+            "id": "p_18",
+            "statsPlayerId": 18,
+            "name": "Markus"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_18",
+            "statsPlayerId": 18,
+            "name": "Markus"
+          },
+          "loser": {
+            "id": "p_10",
+            "statsPlayerId": 10,
+            "name": "Fenja"
+          }
+        },
+        "WB-R2-M1": {
+          "id": "WB-R2-M1",
+          "title": "WB Runde 2 (M1)",
+          "roundTitle": "WB Runde 2 (M1)",
+          "bracket": "winners",
+          "round": 2,
+          "status": "finished",
+          "autodartsMatchId": "019c86bf-4b72-7a76-8b9d-c9666c4cdb45",
+          "player1": {
+            "id": "p_24",
+            "statsPlayerId": 24,
+            "name": "Günther"
+          },
+          "player2": {
+            "id": "p_7",
+            "statsPlayerId": 7,
+            "name": "Jensmann"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_7",
+            "statsPlayerId": 7,
+            "name": "Jensmann"
+          },
+          "loser": {
+            "id": "p_24",
+            "statsPlayerId": 24,
+            "name": "Günther"
+          }
+        },
+        "WB-R2-M2": {
+          "id": "WB-R2-M2",
+          "title": "WB Runde 2 (M2)",
+          "roundTitle": "WB Runde 2 (M2)",
+          "bracket": "winners",
+          "round": 2,
+          "status": "finished",
+          "autodartsMatchId": "019c86bf-0378-71d8-ad8d-968fc473ca89",
+          "player1": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          },
+          "player2": {
+            "id": "p_11",
+            "statsPlayerId": 11,
+            "name": "Dustin"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          },
+          "loser": {
+            "id": "p_11",
+            "statsPlayerId": 11,
+            "name": "Dustin"
+          }
+        },
+        "WB-R2-M3": {
+          "id": "WB-R2-M3",
+          "title": "WB Runde 2 (M3)",
+          "roundTitle": "WB Runde 2 (M3)",
+          "bracket": "winners",
+          "round": 2,
+          "status": "finished",
+          "autodartsMatchId": "019c86b9-1638-70d0-80ab-297a8dbb6643",
+          "player1": {
+            "id": "p_33",
+            "statsPlayerId": 33,
+            "name": "Tobi"
+          },
+          "player2": {
+            "id": "p_31",
+            "statsPlayerId": 31,
+            "name": "Hermi"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_31",
+            "statsPlayerId": 31,
+            "name": "Hermi"
+          },
+          "loser": {
+            "id": "p_33",
+            "statsPlayerId": 33,
+            "name": "Tobi"
+          }
+        },
+        "WB-R2-M4": {
+          "id": "WB-R2-M4",
+          "title": "WB Runde 2 (M4)",
+          "roundTitle": "WB Runde 2 (M4)",
+          "bracket": "winners",
+          "round": 2,
+          "status": "finished",
+          "autodartsMatchId": "019c86c3-9afb-7d37-bc3b-dfcc26ff41d0",
+          "player1": {
+            "id": "p_19",
+            "statsPlayerId": 19,
+            "name": "Nils"
+          },
+          "player2": {
+            "id": "p_34",
+            "statsPlayerId": 34,
+            "name": "Marvin"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_34",
+            "statsPlayerId": 34,
+            "name": "Marvin"
+          },
+          "loser": {
+            "id": "p_19",
+            "statsPlayerId": 19,
+            "name": "Nils"
+          }
+        },
+        "WB-R3-M1": {
+          "id": "WB-R3-M1",
+          "title": "Winners Halbfinale 1",
+          "roundTitle": "Winners Halbfinale 1",
+          "bracket": "winners",
+          "round": 3,
+          "status": "finished",
+          "autodartsMatchId": "019c86ce-0d40-7667-9acf-26d4d4299834",
+          "player1": {
+            "id": "p_20",
+            "statsPlayerId": 20,
+            "name": "Olaf"
+          },
+          "player2": {
+            "id": "p_31",
+            "statsPlayerId": 31,
+            "name": "Hermi"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_20",
+            "statsPlayerId": 20,
+            "name": "Olaf"
+          },
+          "loser": {
+            "id": "p_31",
+            "statsPlayerId": 31,
+            "name": "Hermi"
+          }
+        },
+        "WB-R3-M2": {
+          "id": "WB-R3-M2",
+          "title": "Winners Halbfinale 2",
+          "roundTitle": "Winners Halbfinale 2",
+          "bracket": "winners",
+          "round": 3,
+          "status": "finished",
+          "autodartsMatchId": "019c86c7-e263-798d-b028-ad6c016c617d",
+          "player1": {
+            "id": "p_16",
+            "statsPlayerId": 16,
+            "name": "Phil"
+          },
+          "player2": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_16",
+            "statsPlayerId": 16,
+            "name": "Phil"
+          },
+          "loser": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          }
+        },
+        "WB-R4-M1": {
+          "id": "WB-R4-M1",
+          "title": "Winners Final",
+          "roundTitle": "Winners Final",
+          "bracket": "winners",
+          "round": 4,
+          "status": "finished",
+          "autodartsMatchId": "019c86d5-a53b-7dc0-9600-8c3ecdd9e2f9",
+          "player1": {
+            "id": "p_33",
+            "statsPlayerId": 33,
+            "name": "Tobi"
+          },
+          "player2": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "loser": {
+            "id": "p_33",
+            "statsPlayerId": 33,
+            "name": "Tobi"
+          }
+        },
+        "LB-R1-M1": {
+          "id": "LB-R1-M1",
+          "title": "LB Runde 1 (M1)",
+          "roundTitle": "LB Runde 1 (M1)",
+          "bracket": "losers",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86cb-0142-7e00-be87-ec1816b4c00b",
+          "player1": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          },
+          "player2": {
+            "id": "p_7",
+            "statsPlayerId": 7,
+            "name": "Jensmann"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_7",
+            "statsPlayerId": 7,
+            "name": "Jensmann"
+          },
+          "loser": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          }
+        },
+        "LB-R1-M2": {
+          "id": "LB-R1-M2",
+          "title": "LB Runde 1 (M2)",
+          "roundTitle": "LB Runde 1 (M2)",
+          "bracket": "losers",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86d0-35ff-7e8e-afad-bead881b42b0",
+          "player1": {
+            "id": "p_11",
+            "statsPlayerId": 11,
+            "name": "Dustin"
+          },
+          "player2": {
+            "id": "p_24",
+            "statsPlayerId": 24,
+            "name": "Günther"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_11",
+            "statsPlayerId": 11,
+            "name": "Dustin"
+          },
+          "loser": {
+            "id": "p_24",
+            "statsPlayerId": 24,
+            "name": "Günther"
+          }
+        },
+        "LB-R1-M3": {
+          "id": "LB-R1-M3",
+          "title": "LB Runde 1 (M3)",
+          "roundTitle": "LB Runde 1 (M3)",
+          "bracket": "losers",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86cd-36c5-78e7-8c39-e7438f4afaa8",
+          "player1": {
+            "id": "p_33",
+            "statsPlayerId": 33,
+            "name": "Tobi"
+          },
+          "player2": {
+            "id": "p_9",
+            "statsPlayerId": 9,
+            "name": "Jan"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_33",
+            "statsPlayerId": 33,
+            "name": "Tobi"
+          },
+          "loser": {
+            "id": "p_9",
+            "statsPlayerId": 9,
+            "name": "Jan"
+          }
+        },
+        "LB-R1-M4": {
+          "id": "LB-R1-M4",
+          "title": "LB Runde 1 (M4)",
+          "roundTitle": "LB Runde 1 (M4)",
+          "bracket": "losers",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86e5-b4e1-7ae3-9af9-833ded8ed193",
+          "player1": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          },
+          "player2": {
+            "id": "p_29",
+            "statsPlayerId": 29,
+            "name": "Silas"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          },
+          "loser": {
+            "id": "p_29",
+            "statsPlayerId": 29,
+            "name": "Silas"
+          }
+        },
+        "LB-R2-M1": {
+          "id": "LB-R2-M1",
+          "title": "LB Runde 2 (M1)",
+          "roundTitle": "LB Runde 2 (M1)",
+          "bracket": "losers",
+          "round": 2,
+          "status": "finished",
+          "autodartsMatchId": "019c86d0-db63-709a-b644-fa533775dd40",
+          "player1": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          },
+          "player2": {
+            "id": "p_18",
+            "statsPlayerId": 18,
+            "name": "Markus"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          },
+          "loser": {
+            "id": "p_18",
+            "statsPlayerId": 18,
+            "name": "Markus"
+          }
+        },
+        "LB-R2-M2": {
+          "id": "LB-R2-M2",
+          "title": "LB Runde 2 (M2)",
+          "roundTitle": "LB Runde 2 (M2)",
+          "bracket": "losers",
+          "round": 2,
+          "status": "finished",
+          "autodartsMatchId": "019c86d6-2f8c-72ce-8a2a-2ff75fb40aca",
+          "player1": {
+            "id": "p_11",
+            "statsPlayerId": 11,
+            "name": "Dustin"
+          },
+          "player2": {
+            "id": "p_39",
+            "statsPlayerId": 39,
+            "name": "Frank"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_39",
+            "statsPlayerId": 39,
+            "name": "Frank"
+          },
+          "loser": {
+            "id": "p_11",
+            "statsPlayerId": 11,
+            "name": "Dustin"
+          }
+        },
+        "LB-R2-M3": {
+          "id": "LB-R2-M3",
+          "title": "LB Runde 2 (M3)",
+          "roundTitle": "LB Runde 2 (M3)",
+          "bracket": "losers",
+          "round": 2,
+          "status": "finished",
+          "autodartsMatchId": "019c86d9-73b6-77f1-b730-9fd002169508",
+          "player1": {
+            "id": "p_20",
+            "statsPlayerId": 20,
+            "name": "Olaf"
+          },
+          "player2": {
+            "id": "p_7",
+            "statsPlayerId": 7,
+            "name": "Jensmann"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_7",
+            "statsPlayerId": 7,
+            "name": "Jensmann"
+          },
+          "loser": {
+            "id": "p_20",
+            "statsPlayerId": 20,
+            "name": "Olaf"
+          }
+        },
+        "LB-R2-M4": {
+          "id": "LB-R2-M4",
+          "title": "LB Runde 2 (M4)",
+          "roundTitle": "LB Runde 2 (M4)",
+          "bracket": "losers",
+          "round": 2,
+          "status": "finished",
+          "autodartsMatchId": "019c86d4-60f4-758d-9acf-410b86d0e602",
+          "player1": {
+            "id": "p_31",
+            "statsPlayerId": 31,
+            "name": "Hermi"
+          },
+          "player2": {
+            "id": "p_34",
+            "statsPlayerId": 34,
+            "name": "Marvin"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_34",
+            "statsPlayerId": 34,
+            "name": "Marvin"
+          },
+          "loser": {
+            "id": "p_31",
+            "statsPlayerId": 31,
+            "name": "Hermi"
+          }
+        },
+        "LB-R3-M1": {
+          "id": "LB-R3-M1",
+          "title": "LB Runde 3 (M1)",
+          "roundTitle": "LB Runde 3 (M1)",
+          "bracket": "losers",
+          "round": 3,
+          "status": "finished",
+          "autodartsMatchId": "019c86de-efc8-7d61-9a18-4ddaaad72d32",
+          "player1": {
+            "id": "p_39",
+            "statsPlayerId": 39,
+            "name": "Frank"
+          },
+          "player2": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "loser": {
+            "id": "p_39",
+            "statsPlayerId": 39,
+            "name": "Frank"
+          }
+        },
+        "LB-R3-M2": {
+          "id": "LB-R3-M2",
+          "title": "LB Runde 3 (M2)",
+          "roundTitle": "LB Runde 3 (M2)",
+          "bracket": "losers",
+          "round": 3,
+          "status": "finished",
+          "autodartsMatchId": "019c86d9-7d33-78b9-91a1-08281cdb9988",
+          "player1": {
+            "id": "p_29",
+            "statsPlayerId": 29,
+            "name": "Silas"
+          },
+          "player2": {
+            "id": "p_16",
+            "statsPlayerId": 16,
+            "name": "Phil"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_16",
+            "statsPlayerId": 16,
+            "name": "Phil"
+          },
+          "loser": {
+            "id": "p_29",
+            "statsPlayerId": 29,
+            "name": "Silas"
+          }
+        },
+        "LB-R4-M1": {
+          "id": "LB-R4-M1",
+          "title": "LB Runde 4 (M1)",
+          "roundTitle": "LB Runde 4 (M1)",
+          "bracket": "losers",
+          "round": 4,
+          "status": "finished",
+          "autodartsMatchId": "019c86de-c17c-70b5-b77c-c62d46fcd16f",
+          "player1": {
+            "id": "p_34",
+            "statsPlayerId": 34,
+            "name": "Marvin"
+          },
+          "player2": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          },
+          "loser": {
+            "id": "p_34",
+            "statsPlayerId": 34,
+            "name": "Marvin"
+          }
+        },
+        "LB-R4-M2": {
+          "id": "LB-R4-M2",
+          "title": "LB Runde 4 (M2)",
+          "roundTitle": "LB Runde 4 (M2)",
+          "bracket": "losers",
+          "round": 4,
+          "status": "finished",
+          "autodartsMatchId": "019c86e5-0095-7ed4-8139-c355238b383a",
+          "player1": {
+            "id": "p_16",
+            "statsPlayerId": 16,
+            "name": "Phil"
+          },
+          "player2": {
+            "id": "p_7",
+            "statsPlayerId": 7,
+            "name": "Jensmann"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_7",
+            "statsPlayerId": 7,
+            "name": "Jensmann"
+          },
+          "loser": {
+            "id": "p_16",
+            "statsPlayerId": 16,
+            "name": "Phil"
+          }
+        },
+        "LB-R5-M1": {
+          "id": "LB-R5-M1",
+          "title": "LB Halbfinale",
+          "roundTitle": "LB Halbfinale",
+          "bracket": "losers",
+          "round": 5,
+          "status": "finished",
+          "autodartsMatchId": "019c86f4-0695-79bd-9e3f-5d47efcc725c",
+          "player1": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "player2": {
+            "id": "p_16",
+            "statsPlayerId": 16,
+            "name": "Phil"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "loser": {
+            "id": "p_16",
+            "statsPlayerId": 16,
+            "name": "Phil"
+          }
+        },
+        "LB-R6-M1": {
+          "id": "LB-R6-M1",
+          "title": "Losers Final",
+          "roundTitle": "Losers Final",
+          "bracket": "losers",
+          "round": 6,
+          "status": "finished",
+          "autodartsMatchId": "019c86e9-1f2b-7d18-8e43-f384f8ffac87",
+          "player1": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "player2": {
+            "id": "p_20",
+            "statsPlayerId": 20,
+            "name": "Olaf"
+          },
+          "score1": 1,
+          "score2": 0,
+          "winner": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "loser": {
+            "id": "p_20",
+            "statsPlayerId": 20,
+            "name": "Olaf"
+          }
+        },
+        "GF": {
+          "id": "GF",
+          "title": "Grand Final (Spiel 1)",
+          "roundTitle": "Grand Final (Spiel 1)",
+          "bracket": "grand_final",
+          "round": 1,
+          "status": "finished",
+          "autodartsMatchId": "019c86ef-05b1-72b8-b02b-344dc81de745",
+          "player1": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          },
+          "player2": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "score1": 0,
+          "score2": 1,
+          "winner": {
+            "id": "p_15",
+            "statsPlayerId": 15,
+            "name": "Müller"
+          },
+          "loser": {
+            "id": "p_28",
+            "statsPlayerId": 28,
+            "name": "Kevin"
+          }
+        }
+      }
+    }
+  },
   "12": {
     "gamedayId": 12,
     "name": "Spieltag 12 (11.12.2026)",
