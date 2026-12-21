@@ -15,11 +15,6 @@
     "pinHash": "0a18fa0c3a6b733db4dca0eb1ed9f7c973b19de4b11ad2c351919def62926ffe"
   },
   {
-    "id": 44,
-    "name": "Arne",
-    "pinHash": "2de7808f34cebe052d0f077a82addbdfbd1667af7f7dc2afa69aec159ce338b7"
-  },
-  {
     "id": 23,
     "name": "Basti",
     "pinHash": "0941e124cae18956cdfb8ff27265bae0ec67f90bb4e4df122a10876953bf2f77"
@@ -122,7 +117,20 @@
   {
     "id": 19,
     "name": "Nils",
-    "pinHash": "4cf935c42d1e4cc6681214993920a4bc9fc93add93665d657bf402f8f582f42b"
+    "pinHash": "4cf935c42d1e4cc6681214993920a4bc9fc93add93665d657bf402f8f582f42b",
+    "specialAwards": [
+      {
+        "key": "tippspielWm26",
+        "title": "Tipp-Spiel WM 26",
+        "icon": "wmTrophy",
+        "tier": "gold",
+        "label": "Sieger",
+        "value": 1,
+        "unit": "WM-Tipp-Sieg",
+        "year": 2026,
+        "desc": "Gewinner des JDG Tipp-Spiels zur Dart-WM 2026"
+      }
+    ]
   },
   {
     "id": 21,
@@ -148,11 +156,6 @@
     "id": 37,
     "name": "Plöffi",
     "pinHash": "a92f35c609284ce4128dd4aae3e2e8267af5415f30ddfb37371f8ecb92f90a0e"
-  },
-  {
-    "id": 43,
-    "name": "Rüdiger",
-    "pinHash": "fe18dea02a728e8e9930c796b7d6cb8ef30ec800374bf80d9be3af237476c465"
   },
   {
     "id": 17,
@@ -188,10 +191,5 @@
     "id": 14,
     "name": "Wowa",
     "pinHash": "486ec18340873771ebbbe6b2904a217f0a428f4e7e4257205001110643a3dbe3"
-  },
-  {
-    "id": 45,
-    "name": "Yura",
-    "pinHash": "0f92fad5cd2739dff0da56ced356763ab6e9caa6c8444c44a90d85eab60aa181"
   }
 ]

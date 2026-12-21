@@ -8,96 +8,128 @@
       {
         "id": 1,
         "seasonId": 1,
-        "name": "Spieltag 1",
-        "date": "2026-01-25",
+        "name": "Januar",
+        "date": "2026-01",
         "championPlayerId": 7,
-        "championName": "Jensmann"
+        "championName": "Jensmann",
+        "imageArchiveOnly": true,
+        "tableImage": "photos/gamedays/januar_tabelle.jpg",
+        "bracketImage": "photos/gamedays/januar_baum.jpg"
       },
       {
         "id": 2,
         "seasonId": 1,
-        "name": "Spieltag 2",
-        "date": "2026-02-22",
+        "name": "Februar",
+        "date": "2026-02",
         "championPlayerId": 7,
-        "championName": "Jensmann"
+        "championName": "Jensmann",
+        "imageArchiveOnly": true,
+        "tableImage": "photos/gamedays/februar_tabelle.jpg",
+        "bracketImage": "photos/gamedays/februar_baum.jpg"
       },
       {
         "id": 3,
         "seasonId": 1,
-        "name": "Spieltag 3",
-        "date": "2026-03-22",
-        "championPlayerId": 32,
-        "championName": "Lucas mit Zeh"
+        "name": "März",
+        "date": "2026-03",
+        "championPlayerId": 7,
+        "championName": "Jensmann",
+        "imageArchiveOnly": true,
+        "tableImage": "photos/gamedays/maerz_tabelle.jpg",
+        "bracketImage": "photos/gamedays/maerz_baum.jpg"
       },
       {
         "id": 4,
         "seasonId": 1,
-        "name": "Spieltag 4",
-        "date": "2026-04-19",
+        "name": "April",
+        "date": "2026-04",
         "championPlayerId": 32,
-        "championName": "Lucas mit Zeh"
+        "championName": "Lucas mit Zeh",
+        "imageArchiveOnly": true,
+        "tableImage": "photos/gamedays/april_tabelle.jpg",
+        "bracketImage": "photos/gamedays/april_baum.jpg"
       },
       {
         "id": 5,
         "seasonId": 1,
-        "name": "Spieltag 5",
-        "date": "2026-05-17",
+        "name": "Mai",
+        "date": "2026-05",
         "championPlayerId": 7,
-        "championName": "Jensmann"
+        "championName": "Jensmann",
+        "imageArchiveOnly": true,
+        "tableImage": "photos/gamedays/mai_tabelle.jpg",
+        "bracketImage": "photos/gamedays/mai_baum.jpg"
       },
       {
         "id": 6,
         "seasonId": 1,
-        "name": "SOMMERFEST 26",
-        "date": "2026-06-20",
+        "name": "Juni",
+        "date": "2026-06",
         "championPlayerId": 15,
-        "championName": "Müller"
+        "championName": "Müller",
+        "imageArchiveOnly": true,
+        "tableImage": "photos/gamedays/juni_tabelle.jpg",
+        "bracketImage": "photos/gamedays/juni_baum.jpg"
       },
       {
         "id": 7,
         "seasonId": 1,
-        "name": "Spieltag 7",
-        "date": "2026-07-19",
+        "name": "Juli",
+        "date": "2026-07",
         "championPlayerId": 7,
-        "championName": "Jensmann"
+        "championName": "Jensmann",
+        "imageArchiveOnly": true,
+        "tableImage": "photos/gamedays/juli_tabelle.jpg",
+        "bracketImage": "photos/gamedays/juli_baum.jpg"
       },
       {
         "id": 8,
         "seasonId": 1,
-        "name": "Spieltag 8",
-        "date": "2026-08-16",
+        "name": "August",
+        "date": "2026-08",
         "championPlayerId": 7,
-        "championName": "Jensmann"
+        "championName": "Jensmann",
+        "imageArchiveOnly": true,
+        "tableImage": "photos/gamedays/august_tabelle.jpg",
+        "bracketImage": "photos/gamedays/august_baum.jpg"
       },
       {
         "id": 9,
         "seasonId": 1,
-        "name": "Spieltag 9",
-        "date": "2026-10-11",
+        "name": "September",
+        "date": "2026-09",
         "championPlayerId": 19,
-        "championName": "Nils"
+        "championName": "Nils",
+        "imageArchiveOnly": true,
+        "tableImage": "photos/gamedays/september_tabelle.jpg",
+        "bracketImage": "photos/gamedays/september_baum.jpg"
       },
       {
         "id": 10,
         "seasonId": 1,
-        "name": "Spieltag 10",
-        "date": "2026-10-25",
+        "name": "Oktober",
+        "date": "2026-10",
         "championPlayerId": 32,
-        "championName": "Lucas mit Zeh"
+        "championName": "Lucas mit Zeh",
+        "imageArchiveOnly": true,
+        "tableImage": "photos/gamedays/oktober_tabelle.jpg",
+        "bracketImage": "photos/gamedays/oktober_baum.jpg"
       },
       {
         "id": 11,
         "seasonId": 1,
-        "name": "Spieltag November 26",
+        "name": "November",
         "date": "2026-11-28",
-        "createdAt": "2026-11-28 09:48:39"
+        "createdAt": "2026-11-28 09:48:39",
+        "championPlayerId": 7,
+        "championName": "Jensmann"
       },
       {
         "id": 12,
         "seasonId": 1,
-        "name": "Spieltag 12 (11.12.2026)",
-        "date": "2026-12-11",
-        "createdAt": "2026-12-16T07:12:16.025Z",
+        "name": "Dezember",
+        "date": "—",
+        "isEmptySlot": true,
         "championPlayerId": 16,
         "championName": "Phil"
       }

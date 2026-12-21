@@ -1,4 +1,4 @@
 {
-  "enabled": true,
-  "databaseUrl": "https://jdg-garage-default-rtdb.europe-west1.firebasedatabase.app"
+  "enabled": false,
+  "databaseUrl": ""
 }
