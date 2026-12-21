@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-21T13:12:45.126Z",
+  "updatedAt": "2026-12-21T13:17:29.109Z",
   "playersCount": 39,
   "seasonsCount": 1,
-  "matchesCount": 69,
-  "lastGamedayId": 2,
-  "lastGamedayName": "Spieltag 2"
+  "matchesCount": 96,
+  "lastGamedayId": 3,
+  "lastGamedayName": "Spieltag 3"
 }
