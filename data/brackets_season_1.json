@@ -1114,6 +1114,21 @@
     ],
     "koBracket": null
   },
+  "9": {
+    "gamedayId": 9,
+    "name": "Spieltag 9",
+    "date": "2026-10-11",
+    "championPlayerId": 19,
+    "championName": "Nils",
+    "standings": [
+      {
+        "rank": 1,
+        "playerId": 19,
+        "name": "Nils"
+      }
+    ],
+    "koBracket": null
+  },
   "12": {
     "gamedayId": 12,
     "name": "Spieltag 12 (11.12.2026)",
