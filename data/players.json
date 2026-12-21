@@ -117,20 +117,7 @@
   {
     "id": 19,
     "name": "Nils",
-    "pinHash": "4cf935c42d1e4cc6681214993920a4bc9fc93add93665d657bf402f8f582f42b",
-    "specialAwards": [
-      {
-        "key": "tippspielWm26",
-        "title": "Tipp-Spiel WM 26",
-        "icon": "wmTrophy",
-        "tier": "gold",
-        "label": "Sieger",
-        "value": 1,
-        "unit": "WM-Tipp-Sieg",
-        "year": 2026,
-        "desc": "Gewinner des JDG Tipp-Spiels zur Dart-WM 2026"
-      }
-    ]
+    "pinHash": "4cf935c42d1e4cc6681214993920a4bc9fc93add93665d657bf402f8f582f42b"
   },
   {
     "id": 21,
@@ -156,6 +143,11 @@
     "id": 37,
     "name": "Plöffi",
     "pinHash": "a92f35c609284ce4128dd4aae3e2e8267af5415f30ddfb37371f8ecb92f90a0e"
+  },
+  {
+    "id": 43,
+    "name": "Rüdiger",
+    "pinHash": "3a332eddf552776da0d2f97acd7e6a45c07194ca397e04bff05e1925f40d7a67"
   },
   {
     "id": 17,
