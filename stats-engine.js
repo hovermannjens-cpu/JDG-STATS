@@ -686,6 +686,70 @@
     return slots;
   };
 
+  const summarizeWinRateMap = (map, extraKey = null) => {
+    const list = Array.from(map.values()).map((r) => ({
+      ...r,
+      ...(extraKey ? { [extraKey]: r.name, partnerId: r.playerId } : {}),
+      winRate: r.games > 0 ? Math.round((r.wins / r.games) * 1000) / 10 : 0
+    }));
+    return list.sort((a, b) => {
+      if (b.winRate !== a.winRate) return b.winRate - a.winRate;
+      if (b.games !== a.games) return b.games - a.games;
+      return b.wins - a.wins;
+    });
+  };
+
+  const pickTiedWinRate = (list, mode) => {
+    if (!Array.isArray(list) || list.length === 0) return [];
+    const targetWr = mode === 'max'
+      ? Math.max(...list.map(x => x.winRate))
+      : Math.min(...list.map(x => x.winRate));
+    return list
+      .filter(x => x.winRate === targetWr)
+      .sort((a, b) => {
+        if (b.games !== a.games) return b.games - a.games;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'de', { sensitivity: 'base' });
+      });
+  };
+
+  const compute1v1OpponentInsights = (myPlayerId, matches = []) => {
+    const myId = Number(myPlayerId);
+    const oppMap = new Map();
+
+    (matches || []).forEach((m) => {
+      if (!m || m.isArchiveAggregate) return;
+      const ps = m.players || [];
+      const me = ps.find(p => Number(p.playerId) === myId);
+      if (!me) return;
+      const opp = ps.find(p => Number(p.playerId) !== myId);
+      if (!opp) return;
+
+      const pid = Number(opp.playerId || 0) || null;
+      const name = opp.playerName || opp.autodartsName || '';
+      if (!name) return;
+
+      const won = Number(m.winnerPlayerId) === myId || Number(me.legsWon || 0) > Number(opp.legsWon ?? me.legsLost ?? 0);
+      const key = pid ? `id:${pid}` : `name:${String(name).toLowerCase()}`;
+      const cur = oppMap.get(key) || { playerId: pid, name, games: 0, wins: 0, losses: 0 };
+      cur.games += 1;
+      if (won) cur.wins += 1;
+      else cur.losses += 1;
+      oppMap.set(key, cur);
+    });
+
+    const opponents = summarizeWinRateMap(oppMap);
+    const easiestOpponents = pickTiedWinRate(opponents, 'max');
+    const toughestOpponents = pickTiedWinRate(opponents, 'min');
+
+    return {
+      opponents,
+      easiestOpponents,
+      toughestOpponents,
+      easiestOpponent: easiestOpponents[0] || null,
+      toughestOpponent: toughestOpponents[0] || null
+    };
+  };
+
   const computeDypPartnerAndOpponentInsights = (myPlayerId, dypMatches = []) => {
     const myId = Number(myPlayerId);
     const partnerMap = new Map();
@@ -724,33 +788,8 @@
       });
     });
 
-    const finalize = (map, extraKey) => Array.from(map.values()).map((r) => ({
-      ...r,
-      ...(extraKey ? { [extraKey]: r.name, partnerId: r.playerId } : {}),
-      winRate: r.games > 0 ? Math.round((r.wins / r.games) * 1000) / 10 : 0
-    }));
-
-    const sortBest = (list) => [...list].sort((a, b) => {
-      if (b.winRate !== a.winRate) return b.winRate - a.winRate;
-      if (b.games !== a.games) return b.games - a.games;
-      return b.wins - a.wins;
-    });
-
-    const pickTiedWinRate = (list, mode) => {
-      if (!Array.isArray(list) || list.length === 0) return [];
-      const targetWr = mode === 'max'
-        ? Math.max(...list.map(x => x.winRate))
-        : Math.min(...list.map(x => x.winRate));
-      return list
-        .filter(x => x.winRate === targetWr)
-        .sort((a, b) => {
-          if (b.games !== a.games) return b.games - a.games;
-          return String(a.name || '').localeCompare(String(b.name || ''), 'de', { sensitivity: 'base' });
-        });
-    };
-
-    const partners = sortBest(finalize(partnerMap, 'partnerName'));
-    const opponents = sortBest(finalize(oppMap));
+    const partners = summarizeWinRateMap(partnerMap, 'partnerName');
+    const opponents = summarizeWinRateMap(oppMap);
     const bestPartners = pickTiedWinRate(partners, 'max');
     const worstPartners = pickTiedWinRate(partners, 'min');
     const easiestOpponents = pickTiedWinRate(opponents, 'max');
@@ -2559,6 +2598,7 @@
     computeBestAndWorstRecords,
     computeHeadToHead,
     buildGameday12Slots,
+    compute1v1OpponentInsights,
     computeDypPartnerAndOpponentInsights,
     computeDypPartnerWinrates,
     computeMy2v2Vs1v1Comparison,

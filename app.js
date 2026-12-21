@@ -127,6 +127,36 @@
     return list;
   };
 
+  const DEFAULT_PLAYER_COLOR_PALETTE = [
+    '#f59e0b', '#38bdf8', '#ec4899', '#22c55e', '#a855f7', '#ef4444', '#14b8a6', '#fb923c',
+    '#6366f1', '#84cc16', '#f43f5e', '#06b6d4', '#eab308', '#8b5cf6', '#10b981', '#d946ef'
+  ];
+
+  const getPlayerColor = (playerId, playerName = '') => {
+    const pid = Number(playerId);
+    if (pid > 0) {
+      const byId = appState.playersById.get(pid);
+      if (byId?.color) return byId.color;
+    }
+    const clean = String(playerName || '').trim().toLowerCase();
+    if (clean) {
+      const byName = appState.players.find(p => String(p?.name || '').trim().toLowerCase() === clean);
+      if (byName?.color) return byName.color;
+    }
+    const keyStr = `${pid || ''}:${clean}`;
+    let hash = 0;
+    for (let i = 0; i < keyStr.length; i++) {
+      hash = ((hash * 31) + keyStr.charCodeAt(i)) >>> 0;
+    }
+    return DEFAULT_PLAYER_COLOR_PALETTE[hash % DEFAULT_PLAYER_COLOR_PALETTE.length];
+  };
+
+  const hexToRgba = (hex, alpha = 1) => {
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex || '').trim());
+    if (!m) return `rgba(250, 204, 21, ${alpha})`;
+    return `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})`;
+  };
+
   const getSeasonMatches = (seasonId) => appState.matchesBySeason[String(seasonId)] || [];
   const getSeasonBrackets = (seasonId) => appState.bracketsBySeason[String(seasonId)] || {};
 
@@ -2661,7 +2691,7 @@
     `;
   };
 
-  const renderDypPartnerOpponentGridHtml = (dypInsights, { isSelf = true } = {}) => {
+  const renderDypPartnerOpponentGridHtml = (dypInsights, { isSelf = true, soloInsights = null } = {}) => {
     const formatTiedList = (list, fallbackSingle, prefix = '') => {
       const items = (Array.isArray(list) && list.length > 0)
         ? list
@@ -2682,8 +2712,9 @@
 
     const bestP = formatTiedList(dypInsights?.bestPartners, dypInsights?.bestPartner);
     const worstP = formatTiedList(dypInsights?.worstPartners, dypInsights?.worstPartner);
-    const toughO = formatTiedList(dypInsights?.toughestOpponents, dypInsights?.toughestOpponent, isSelf ? 'Deine Winrate: ' : 'Winrate: ');
-    const easyO = formatTiedList(dypInsights?.easiestOpponents, dypInsights?.easiestOpponent, isSelf ? 'Deine Winrate: ' : 'Winrate: ');
+    const oppSource = soloInsights || {};
+    const toughO = formatTiedList(oppSource?.toughestOpponents, oppSource?.toughestOpponent, isSelf ? '1v1 Winrate: ' : '1v1 Winrate: ');
+    const easyO = formatTiedList(oppSource?.easiestOpponents, oppSource?.easiestOpponent, isSelf ? '1v1 Winrate: ' : '1v1 Winrate: ');
 
     return `
       <div class="insight-grid-4">
@@ -2798,6 +2829,7 @@
         : [];
       const modeCompare = Engine.computeMy2v2Vs1v1Comparison(myId, appState.players, allMatches, allDyp);
       const dypInsights = Engine.computeDypPartnerAndOpponentInsights(myId, allDyp);
+      const soloOpponentInsights = Engine.compute1v1OpponentInsights(myId, allMatches);
       const dypWinrates = dypInsights.partners;
       const { best2v2Match, worst2v2Match } = Engine.computeBestAndWorst2v2Matches(myId, allDyp, allGamedays);
 
@@ -2943,10 +2975,10 @@
         ` : ''}
 
         <div class="pro-card">
-          ${dypWinrates.length === 0 && dypInsights.opponents.length === 0 ? `
-            <div style="color:#94a3b8;font-size:0.84rem;">Noch keine 2v2-Matches ausgewertet.</div>
+          ${dypWinrates.length === 0 && dypInsights.opponents.length === 0 && soloOpponentInsights.opponents.length === 0 ? `
+            <div style="color:#94a3b8;font-size:0.84rem;">Noch keine Partner- oder Gegner-Statistiken ausgewertet.</div>
           ` : `
-            ${renderDypPartnerOpponentGridHtml(dypInsights, { isSelf: true })}
+            ${renderDypPartnerOpponentGridHtml(dypInsights, { isSelf: true, soloInsights: soloOpponentInsights })}
             ${dypWinrates.length > 0 ? `
               <div style="font-size:0.74rem;font-weight:800;color:#94a3b8;margin:4px 0;">MITSPIELER-WINRATE (2v2)</div>
               <div class="table-scroll" style="margin-bottom:10px;">
@@ -3609,15 +3641,20 @@
               : `<div style="font-size:0.84rem;color:#94a3b8;">Turnierbaum-Bild für diesen Spieltag noch nicht hinterlegt.</div>`)
           : `${bracketImgs.map(renderArchiveImageCard).join('')}${detailBodyHtml}`;
 
+        const gdChampName = gd.championName || effectiveStandings[0]?.name || '—';
+        const gdChampId = gd.championPlayerId || effectiveStandings[0]?.playerId || null;
+        const gdChampColor = (gdChampName && gdChampName !== '—') ? getPlayerColor(gdChampId, gdChampName) : '#fde047';
+
         return `
-          <div class="pro-card" style="border-left:3px solid var(--sec-gold);">
+          <div class="pro-card" style="border-left:4px solid ${escapeHtml(gdChampColor)};background:linear-gradient(155deg, ${escapeHtml(hexToRgba(gdChampColor, 0.16))}, var(--bg-card) 58%);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
               <button type="button" class="btn-pwa-outline" id="btn-back-to-gamedays">← Alle 12 Spieltage</button>
               <span style="font-size:0.78rem;color:#94a3b8;font-weight:700;">${escapeHtml(gd.date && gd.date !== '—' ? gd.date : '')}</span>
             </div>
             <h2 style="margin:0 0 6px 0;font-size:1.15rem;">${escapeHtml(gd.name)}</h2>
-            <div style="font-size:0.84rem;color:#fde047;font-weight:800;margin-bottom:12px;">
-              Grand Champion: ${escapeHtml(gd.championName || effectiveStandings[0]?.name || '—')}
+            <div style="font-size:0.86rem;color:${escapeHtml(gdChampColor)};font-weight:800;margin-bottom:12px;display:flex;align-items:center;">
+              <span class="gd-champ-color-dot" style="background:${escapeHtml(gdChampColor)};color:${escapeHtml(gdChampColor)};"></span>
+              Grand Champion: ${escapeHtml(gdChampName)}
             </div>
 
             <div class="pro-sec-head-row" style="margin-top:0;">
@@ -3649,17 +3686,27 @@
         </div>
 
         <div class="gamedays-12-grid">
-          ${slots12.map(sl => `
+          ${slots12.map(sl => {
+            const champColor = sl.played && sl.championName && sl.championName !== '—' && sl.championName !== 'Ausstehend'
+              ? getPlayerColor(sl.championPlayerId, sl.championName)
+              : null;
+            const tileStyle = champColor
+              ? `background:linear-gradient(145deg, ${hexToRgba(champColor, 0.28)}, ${hexToRgba(champColor, 0.08)} 72%, rgba(15,23,42,0.94));border-color:${hexToRgba(champColor, 0.52)};border-left:4px solid ${champColor};`
+              : `border-left:2.5px solid ${sl.played ? 'var(--sec-gold)' : 'transparent'};`;
+            return `
             <button type="button"
                     class="gameday-tile ${sl.played ? '' : 'is-empty'}"
-                    style="border-left:2.5px solid ${sl.played ? 'var(--sec-gold)' : 'transparent'};"
+                    ${champColor ? `data-champ-color="${escapeHtml(champColor)}"` : ''}
+                    style="${escapeHtml(tileStyle)}"
                     ${sl.played ? `data-gameday-id="${sl.gameday.id}"` : 'disabled'}>
               <div class="gameday-tile-num">${escapeHtml(MONTH_SLOT_NAMES[sl.slotNumber - 1] || `Spieltag ${sl.slotNumber}`)}</div>
-              <div class="gameday-tile-date">${escapeHtml(sl.dateLabel)}</div>
-              <div class="gameday-tile-champ-label">Grand Champion</div>
-              <div class="gameday-tile-champ-name">${escapeHtml(sl.championName)}</div>
+              <div class="gameday-tile-champ-label" ${champColor ? `style="color:${escapeHtml(champColor)};"` : ''}>Grand Champion</div>
+              <div class="gameday-tile-champ-name">
+                ${champColor ? `<span class="gd-champ-color-dot" style="background:${escapeHtml(champColor)};color:${escapeHtml(champColor)};"></span>` : ''}${escapeHtml(sl.played ? sl.championName : 'Noch offen')}
+              </div>
             </button>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       </div>
     `;
@@ -3713,6 +3760,7 @@
         const memberStats = agg.find(p => Number(p.playerId) === selectedId) || getEmptyPlayerAggregate(targetPlayer.name);
         const modeCompare = Engine.computeMy2v2Vs1v1Comparison(selectedId, appState.players, allMatches, allDyp);
         const dypInsights = Engine.computeDypPartnerAndOpponentInsights(selectedId, allDyp);
+        const soloOpponentInsights = Engine.compute1v1OpponentInsights(selectedId, allMatches);
         const candidates = getPhotoCandidates(targetPlayer.id, targetPlayer.name);
 
         return `
@@ -3747,10 +3795,10 @@
           ${render2v2Vs1v1CardHtml(modeCompare)}
           ${renderPlayerBoardVisualsSectionHtml(selectedId, allMatches, allDyp, allGamedays)}
 
-          ${(dypInsights.partners.length > 0 || dypInsights.opponents.length > 0) ? `
+          ${(dypInsights.partners.length > 0 || dypInsights.opponents.length > 0 || soloOpponentInsights.opponents.length > 0) ? `
             <div class="pro-card">
-              <div class="pro-sec-head-row" style="margin-top:0;"><span class="pro-sec-label">2v2 Partner- &amp; Gegner-Highlights</span></div>
-              ${renderDypPartnerOpponentGridHtml(dypInsights, { isSelf: false })}
+              <div class="pro-sec-head-row" style="margin-top:0;"><span class="pro-sec-label">Partner- &amp; Gegner-Highlights</span></div>
+              ${renderDypPartnerOpponentGridHtml(dypInsights, { isSelf: false, soloInsights: soloOpponentInsights })}
             </div>
           ` : ''}
         `;
