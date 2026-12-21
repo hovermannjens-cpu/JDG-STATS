@@ -33,8 +33,9 @@
         "id": 4,
         "seasonId": 1,
         "name": "Spieltag 4",
-        "date": "—",
-        "isEmptySlot": true
+        "date": "2026-04-19",
+        "championPlayerId": 32,
+        "championName": "Lucas mit Zeh"
       },
       {
         "id": 5,
