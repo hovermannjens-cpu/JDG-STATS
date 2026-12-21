@@ -2389,7 +2389,7 @@
       ? `<strong>${escapeHtml(a.unit)}</strong> · Sonder-Award${a.year ? ` (${escapeHtml(a.year)})` : ''}`
       : `<strong>${displayVal}</strong> ${escapeHtml(a.unit)} ${isHistoryView ? `· ${escapeHtml(a.year || '')}` : (a.nextTarget ? `· Ziel ${a.nextTarget}` : '· Max')}`;
     return `
-      <div class="trophy-card medal-tier-${a.tier}" style="opacity:1;">
+      <div class="trophy-card medal-tier-${a.tier}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           ${renderMedalIconSvg(a.icon, a.tier, 32)}
           <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
@@ -2465,55 +2465,34 @@
   // ==========================================================================
   // PRO-DASHBOARD SVG VISUALISIERUNGEN (Form / Aktivität / Scoring / Checkouts)
   // ==========================================================================
-  const renderBreakdownAvgSvg = (curAvg, prevAvg, opts = {}) => {
+  const renderBreakdownAvgSvg = (curAvg, opts = {}) => {
     const c = Number(curAvg || 0);
-    const p = prevAvg != null ? Number(prevAvg || 0) : null;
     const barClass = opts.barClass || 'avg-bar-3dart';
     const fill = opts.fill || '#3b82f6';
     const stroke = opts.stroke || 'none';
     const valColor = opts.valColor || '#93c5fd';
-    const maxV = Math.max(60, c * 1.24, (p || 0) * 1.24);
+    const maxV = Math.max(60, c * 1.24);
     const hCur = Math.max(6, Math.round((c / maxV) * 58));
-    const hPrev = p != null ? Math.max(6, Math.round((p / maxV) * 58)) : 0;
     const yCur = 74 - hCur;
-    const yPrev = 74 - hPrev;
-    const patId = `prevHatch_${barClass}`;
     return `
       <svg viewBox="0 0 110 86" width="100%" style="height:76px;max-width:110px;display:block;margin:0 auto;">
-        <defs>
-          <pattern id="${patId}" width="5" height="5" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-            <line x1="0" y1="0" x2="0" y2="5" stroke="#475569" stroke-width="2" />
-          </pattern>
-        </defs>
-        ${p != null ? `
-          <line x1="12" y1="${yPrev}" x2="98" y2="${yPrev}" stroke="#64748b" stroke-dasharray="2.5,2.5" stroke-width="1" />
-          <rect x="60" y="${yPrev}" width="26" height="${hPrev}" rx="5" fill="url(#${patId})" stroke="#475569" stroke-width="1" />
-          <text x="73" y="${Math.max(10, yPrev - 3)}" fill="#94a3b8" font-size="6.8" font-weight="700" text-anchor="middle">Prev. ${p.toFixed(1)}</text>
-        ` : ''}
-        <rect x="${p != null ? 24 : 42}" y="${yCur}" width="26" height="${hCur}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${stroke !== 'none' ? '1.2' : '0'}" class="${barClass}" />
-        <text x="${p != null ? 37 : 55}" y="${Math.max(10, yCur - 3)}" fill="${valColor}" font-size="7.5" font-weight="800" text-anchor="middle">${c.toFixed(1)}</text>
+        <rect x="38" y="${yCur}" width="34" height="${hCur}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${stroke !== 'none' ? '1.2' : '0'}" class="${barClass}" />
+        <text x="55" y="${Math.max(10, yCur - 4)}" fill="${valColor}" font-size="8" font-weight="800" text-anchor="middle">${c.toFixed(1)}</text>
       </svg>
     `;
   };
 
-  const renderBreakdownDonutSvg = (curPct, prevPct, hit, att) => {
+  const renderBreakdownDonutSvg = (curPct) => {
     const c = Math.max(0, Math.min(100, Number(curPct || 0)));
     const r = 30;
     const circ = 2 * Math.PI * r;
     const dash = (c / 100) * circ;
-    const prevAngle = prevPct != null ? ((-90 + (Math.max(0, Math.min(100, prevPct)) / 100) * 360) * Math.PI) / 180 : null;
-    const mx1 = prevAngle != null ? (60 + 23 * Math.cos(prevAngle)).toFixed(1) : null;
-    const my1 = prevAngle != null ? (46 + 23 * Math.sin(prevAngle)).toFixed(1) : null;
-    const mx2 = prevAngle != null ? (60 + 37 * Math.cos(prevAngle)).toFixed(1) : null;
-    const my2 = prevAngle != null ? (46 + 37 * Math.sin(prevAngle)).toFixed(1) : null;
     return `
-      <svg viewBox="0 0 130 90" width="100%" style="height:76px;max-width:110px;display:block;margin:0 auto;">
+      <svg viewBox="0 0 120 90" width="100%" style="height:76px;max-width:110px;display:block;margin:0 auto;">
         <circle cx="60" cy="46" r="${r}" fill="none" stroke="#1e293b" stroke-width="8.5" />
         <circle cx="60" cy="46" r="${r}" fill="none" stroke="#2563eb" stroke-width="8.5"
                 stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 60 46)" stroke-linecap="round" />
-        ${prevAngle != null ? `<line x1="${mx1}" y1="${my1}" x2="${mx2}" y2="${my2}" stroke="#e2e8f0" stroke-width="1.8" />` : ''}
         <text x="60" y="50" fill="#f8fafc" font-size="12.5" font-weight="800" text-anchor="middle">${c.toFixed(1)}%</text>
-        ${prevPct != null ? `<text x="96" y="13" fill="#94a3b8" font-size="7.2" font-weight="700">Prev. ${Number(prevPct).toFixed(1)}%</text>` : ''}
       </svg>
     `;
   };
@@ -2849,15 +2828,14 @@
         count180: me.count180,
         perLeg: { c60: '0.00', c100: '0.00', c140: '0.00', c170: '0.00', c180: '0.00' }
       };
-      const prevB = dash?.breakdown?.prev || null;
-      const windowLbl = windowFilter === 'last10' ? 'Letzte 10 Legs' : (windowFilter === 'last25' ? 'Letzte 25 Legs' : (windowFilter === 'last50' ? 'Letzte 50 Legs' : 'Aktuelle Auswahl'));
+      const windowLbl = windowFilter === 'last10' ? 'Letzte 10 Legs' : (windowFilter === 'last25' ? 'Letzte 25 Legs' : (windowFilter === 'last50' ? 'Letzte 50 Legs' : 'Gesamter Zeitraum'));
       const achievedPlacements = [1, 2, 3, 4, 5, 6, 7, 8].filter(r => Number(me.placements?.[r] || 0) > 0);
 
       tabBodyHtml = `
         <div class="pro-sec-head-row">
           <div>
             <div class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-blue);"></span>Aufschlüsselung</div>
-            <div class="pro-sec-sub">${prevB ? `Verglichen mit deinen vorherigen ${curB.legsCount} Legs` : windowLbl}</div>
+            <div class="pro-sec-sub">${windowLbl}</div>
           </div>
           <select id="stats-window-select" class="pwa-select" style="width:auto;min-width:136px;padding:5px 8px;font-size:0.74rem;" aria-label="Leg-Zeitraum">
             <option value="last10" ${windowFilter === 'last10' ? 'selected' : ''}>Letzte 10 Legs</option>
@@ -2869,17 +2847,17 @@
 
         <div class="pro-grid-3 pro-breakdown-3col" style="margin-bottom:10px;">
           <div class="pro-card pro-breakdown-card">
-            ${renderBreakdownAvgSvg(curB.average, prevB ? prevB.average : null, { barClass: 'avg-bar-3dart', fill: '#3b82f6', valColor: '#93c5fd' })}
+            ${renderBreakdownAvgSvg(curB.average, { barClass: 'avg-bar-3dart', fill: '#3b82f6', valColor: '#93c5fd' })}
             <div class="pro-metric-big">${curB.average.toFixed(2)}</div>
             <div class="pro-metric-lbl">3-Dart-Average</div>
           </div>
           <div class="pro-card pro-breakdown-card">
-            ${renderBreakdownAvgSvg(curB.first9Average, prevB ? prevB.first9Average : null, { barClass: 'avg-bar-first9', fill: '#1e3a8a', stroke: '#2563eb', valColor: '#bfdbfe' })}
+            ${renderBreakdownAvgSvg(curB.first9Average, { barClass: 'avg-bar-first9', fill: '#1e3a8a', stroke: '#2563eb', valColor: '#bfdbfe' })}
             <div class="pro-metric-big">${curB.first9Average.toFixed(2)}</div>
             <div class="pro-metric-lbl">First 9 Avg</div>
           </div>
           <div class="pro-card pro-breakdown-card">
-            ${renderBreakdownDonutSvg(curB.checkoutPercent, prevB ? prevB.checkoutPercent : null, curB.checkoutsHit, curB.checkoutsAttempts)}
+            ${renderBreakdownDonutSvg(curB.checkoutPercent)}
             <div class="pro-metric-big">${curB.checkoutsHit} / ${curB.checkoutsAttempts}</div>
             <div class="pro-metric-lbl">Checkout-Quote</div>
           </div>
