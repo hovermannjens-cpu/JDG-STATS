@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=8" />
   <link rel="icon" type="image/png" href="icons/app-icon-192.png?v=8" />
   <link rel="apple-touch-icon" href="icons/app-icon-180.png?v=8" />
-  <link rel="stylesheet" href="style.css?v=29" />
+  <link rel="stylesheet" href="style.css?v=30" />
 </head>
 <body>
   <!-- LADEBILDSCHIRM / SPLASH-SCREEN VOR SCHWARZEM HINTERGRUND (nur beim App-Start) -->
@@ -136,7 +136,22 @@
     </div>
   </div>
 
-  <script src="stats-engine.js?v=21"></script>
-  <script src="app.js?v=41"></script>
+  <!-- AWARD-FREISCHALTUNG MODAL ("Neuer Award freigeschaltet") -->
+  <div id="award-unlock-modal" class="alarm-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="award-unlock-heading">
+    <div class="award-unlock-card" id="award-unlock-card">
+      <button type="button" id="btn-close-award-unlock" class="award-unlock-close" aria-label="Award-Fenster schließen">✕</button>
+      <h2 id="award-unlock-heading" class="award-unlock-heading">Neuer Award freigeschaltet</h2>
+      <div class="award-unlock-carousel">
+        <button type="button" id="btn-award-unlock-prev" class="award-unlock-nav" aria-label="Vorheriger Award" style="display: none;">&#9664;</button>
+        <div id="award-unlock-stage" class="award-unlock-stage"></div>
+        <button type="button" id="btn-award-unlock-next" class="award-unlock-nav" aria-label="Nächster Award" style="display: none;">&#9654;</button>
+      </div>
+      <div id="award-unlock-caption" class="award-unlock-caption"></div>
+      <div id="award-unlock-counter" class="award-unlock-counter" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script src="stats-engine.js?v=22"></script>
+  <script src="app.js?v=42"></script>
 </body>
 </html>

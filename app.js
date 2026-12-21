@@ -12,6 +12,7 @@
   const ALERT_CALLKEY_STORAGE = 'jdg_pwa_last_alarm_key_v2';
   const CHAMP_ALARM_KEY_STORAGE = 'jdg_pwa_last_champ_alarm_key_v2';
   const VIEW_STATE_STORAGE_KEY = 'jdg_pwa_view_state_v1';
+  const SEEN_AWARDS_STORAGE_PREFIX = 'jdg_pwa_seen_awards_v1_';
 
   const MATCH_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const getBoardLiveMatchUrl = (boardObj) => {
@@ -79,7 +80,10 @@
     heatmapGamedayFilter: null, // null -> letzter gespielter Spieltag
     liveError: '',
     lastAlarmCallKey: localStorage.getItem(ALERT_CALLKEY_STORAGE) || '',
-    lastChampionAlarmKey: localStorage.getItem(CHAMP_ALARM_KEY_STORAGE) || ''
+    lastChampionAlarmKey: localStorage.getItem(CHAMP_ALARM_KEY_STORAGE) || '',
+    awardUnlockQueue: [],
+    awardUnlockIndex: 0,
+    awardUnlockPendingSnapshot: null
   };
 
   let firebaseEventSource = null;
@@ -1077,6 +1081,7 @@
     renderCurrentPage();
     checkPersonalLiveAlarm();
     checkChampionVictoryAlarm();
+    checkNewlyUnlockedAwards();
   };
 
   // ==========================================================================
@@ -2062,12 +2067,193 @@
         </svg>
       `;
     }
+    if (iconType === 'streakFlame') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M18.5 3.5 C20.5 9 27 12.5 27 20.5 C27 26.8 23 31.5 18 31.5 C12.6 31.5 9 27.2 9 21.4 C9 16.4 11.8 12.8 14.5 10.6 C14.2 13.6 15.6 15.2 17 15.4 C15.8 11.2 16.8 6.8 18.5 3.5 Z" fill="${pal.main}" stroke="${pal.dark}" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M18.2 16.5 C20.8 19 22.5 21.2 22.5 24 C22.5 26.8 20.5 28.8 18 28.8 C15.5 28.8 13.8 26.8 13.8 24.3 C13.8 21.5 15.8 19.2 18.2 16.5 Z" fill="${pal.trim}" opacity="0.92" />
+          <path d="M14 25 L16.8 27.6 L22.5 21.5" fill="none" stroke="${pal.dark}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      `;
+    }
     return `
       <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
         <path d="M18 4 L29 8.5 V17.5 C29 24.5 24 29.5 18 32 C12 29.5 7 24.5 7 17.5 V8.5 Z" fill="${pal.dark}" stroke="${pal.main}" stroke-width="2.2" />
         <text x="18" y="21.5" font-size="10.5" font-weight="900" fill="${pal.trim}" text-anchor="middle">D1</text>
       </svg>
     `;
+  };
+
+  const AWARD_TIER_ORDER = { none: 0, bronze: 1, silver: 2, gold: 3 };
+  const AWARD_UNLOCK_LABELS = {
+    gamedaysPlayed:   { name: 'Gespielte Spieltage', countFmt: (v) => `(${v}xSpieltage)` },
+    attendanceStreak: { name: 'Spieltage in Folge',  countFmt: (v) => `(${v}x in Folge)` },
+    max180:           { name: 'Maximum!',            countFmt: (v) => `(${v}x180)` },
+    highFinish:       { name: 'High-Finisher',       countFmt: (v) => `(${v}x100+)` },
+    grandChamp:       { name: 'Grand Champion',      countFmt: (v) => `(${v}xSieg)` },
+    marathon:         { name: 'Dartgarage-Marathon', countFmt: (v) => `(${v} km)` },
+    wasch26:          { name: 'Schleudergang',       countFmt: (v) => `(${v}x26)` },
+    leberhaken:       { name: 'Leberhaken',          countFmt: (v) => `(${v}xLeberhaken)` },
+    dartsThrown:      { name: 'Geworfene Pfeile',    countFmt: (v) => `(${v} Darts)` },
+    failedCheckouts:  { name: 'Failed Checkouts',    countFmt: (v) => `(${v}x vorbei)` },
+    bullHits:         { name: 'Bull-Treffer',        countFmt: (v) => `(${v}xBull)` }
+  };
+
+  const renderAwardUnlockSlide = () => {
+    const modal = document.getElementById('award-unlock-modal');
+    const card = document.getElementById('award-unlock-card');
+    const stage = document.getElementById('award-unlock-stage');
+    const caption = document.getElementById('award-unlock-caption');
+    const prevBtn = document.getElementById('btn-award-unlock-prev');
+    const nextBtn = document.getElementById('btn-award-unlock-next');
+    const counterEl = document.getElementById('award-unlock-counter');
+    if (!modal || !stage || !caption) return;
+
+    const queue = Array.isArray(appState.awardUnlockQueue) ? appState.awardUnlockQueue : [];
+    if (queue.length === 0) {
+      modal.style.display = 'none';
+      return;
+    }
+
+    const idx = ((Number(appState.awardUnlockIndex) || 0) % queue.length + queue.length) % queue.length;
+    appState.awardUnlockIndex = idx;
+    const award = queue[idx];
+    const tierKey = ['bronze', 'silver', 'gold'].includes(award?.tier) ? award.tier : 'gold';
+
+    if (card) {
+      card.classList.remove('tier-bronze', 'tier-silver', 'tier-gold');
+      card.classList.add(`tier-${tierKey}`);
+    }
+
+    stage.innerHTML = `<div class="award-unlock-icon-anim">${renderMedalIconSvg(award.icon || 'trophy', tierKey, 108)}</div>`;
+
+    const tierText = tierKey === 'gold' ? 'Goldstufe' : (tierKey === 'silver' ? 'Silberstufe' : 'Bronzestufe');
+    const meta = AWARD_UNLOCK_LABELS[award.key];
+    const rawVal = award.key === 'attendanceStreak'
+      ? Math.max(Number(award.value || 0), Number(award.maxStreak || 0))
+      : award.value;
+    const displayTitle = award.isSpecial
+      ? String(award.title || 'Sonder-Award')
+      : `${meta ? meta.name : (award.title || award.key)} ${tierText}`;
+    const countParen = award.isSpecial
+      ? (award.value != null && award.value !== '' ? `(${award.value})` : '')
+      : (meta ? meta.countFmt(rawVal) : `(${rawVal})`);
+
+    caption.innerHTML = `
+      <span class="award-unlock-title">${escapeHtml(displayTitle)}</span>${countParen ? `<span class="award-unlock-count">${escapeHtml(countParen)}</span>` : ''}
+    `;
+
+    const hasMultiple = queue.length > 1;
+    if (prevBtn) prevBtn.style.display = hasMultiple ? 'inline-flex' : 'none';
+    if (nextBtn) nextBtn.style.display = hasMultiple ? 'inline-flex' : 'none';
+    if (counterEl) {
+      counterEl.style.display = hasMultiple ? 'block' : 'none';
+      counterEl.textContent = hasMultiple ? `${idx + 1} / ${queue.length}` : '';
+    }
+  };
+
+  const closeAwardUnlockModal = () => {
+    const modal = document.getElementById('award-unlock-modal');
+    if (modal) modal.style.display = 'none';
+    const snap = appState.awardUnlockPendingSnapshot;
+    if (snap && snap.pid) {
+      try {
+        localStorage.setItem(`${SEEN_AWARDS_STORAGE_PREFIX}${snap.pid}`, JSON.stringify({
+          tiers: snap.tiers || {},
+          lastGamedayKey: snap.lastGamedayKey || ''
+        }));
+      } catch (_) {}
+    }
+    appState.awardUnlockQueue = [];
+    appState.awardUnlockIndex = 0;
+    appState.awardUnlockPendingSnapshot = null;
+  };
+
+  const checkNewlyUnlockedAwards = () => {
+    if (!appState.loggedPlayer || !Engine.computePlayerAchievements || !Engine.computeNewlyUnlockedAwardsOnLatestGameday) return;
+    const pid = Number(appState.loggedPlayer.id);
+    if (!Number.isFinite(pid) || pid <= 0) return;
+
+    const dataArgs = {
+      players: appState.players,
+      seasons: appState.seasons,
+      matchesBySeason: appState.matchesBySeason,
+      bracketsBySeason: appState.bracketsBySeason,
+      dypBySeason: appState.dypBySeason
+    };
+    const ach = Engine.computePlayerAchievements(pid, dataArgs);
+    const latestDiff = Engine.computeNewlyUnlockedAwardsOnLatestGameday(pid, dataArgs);
+
+    const currentTiers = {};
+    (ach.seasons || []).forEach((sr) => {
+      (sr.tieredItems || []).forEach((it) => {
+        if (it.tier && it.tier !== 'none') {
+          currentTiers[`${it.year}:${it.key}`] = it.tier;
+        }
+      });
+    });
+    (ach.historyByYear || []).forEach((grp) => {
+      (grp.items || []).forEach((it) => {
+        if (it.isSpecial) {
+          currentTiers[`${it.year}:special:${it.id || it.title}`] = it.tier || 'gold';
+        }
+      });
+    });
+
+    const storageKey = `${SEEN_AWARDS_STORAGE_PREFIX}${pid}`;
+    let seenSnap = null;
+    try {
+      seenSnap = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    } catch (_) {
+      seenSnap = null;
+    }
+
+    let newlyUnlocked = [];
+    if (!seenSnap || typeof seenSnap !== 'object' || !seenSnap.tiers) {
+      // Erstmaliges Öffnen auf diesem Gerät: nur Awards anzeigen, die am letzten Spieltag neu erspielt wurden.
+      // Hat der Spieler am letzten Spieltag keinen Award freigeschaltet -> kein Pop-up!
+      newlyUnlocked = Array.isArray(latestDiff?.unlocked) ? [...latestDiff.unlocked] : [];
+    } else {
+      const prevTiers = seenSnap.tiers || {};
+      const seenKeys = new Set();
+      const collectUpgrades = (itemsList) => {
+        (itemsList || []).forEach((it) => {
+          const entryKey = it.isSpecial
+            ? `${it.year}:special:${it.id || it.title}`
+            : `${it.year}:${it.key}`;
+          if (seenKeys.has(entryKey)) return;
+          const curRank = AWARD_TIER_ORDER[it.tier] || 0;
+          const prevRank = AWARD_TIER_ORDER[prevTiers[entryKey] || 'none'] || 0;
+          if (curRank > 0 && curRank > prevRank) {
+            seenKeys.add(entryKey);
+            newlyUnlocked.push(it);
+          }
+        });
+      };
+      (ach.seasons || []).forEach(sr => collectUpgrades(sr.tieredItems));
+      (ach.historyByYear || []).forEach(grp => collectUpgrades((grp.items || []).filter(i => i.isSpecial)));
+    }
+
+    if (newlyUnlocked.length === 0) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({
+          tiers: currentTiers,
+          lastGamedayKey: latestDiff?.latestGamedayKey || ''
+        }));
+      } catch (_) {}
+      return;
+    }
+
+    appState.awardUnlockQueue = newlyUnlocked;
+    appState.awardUnlockIndex = 0;
+    appState.awardUnlockPendingSnapshot = {
+      pid,
+      tiers: currentTiers,
+      lastGamedayKey: latestDiff?.latestGamedayKey || ''
+    };
+    renderAwardUnlockSlide();
+    const modal = document.getElementById('award-unlock-modal');
+    if (modal) modal.style.display = 'flex';
   };
 
   const getPlayerAchievements = (playerId, seasonId = null) => {
@@ -4184,6 +4370,25 @@
       });
     }
 
+    const btnCloseAwardUnlock = document.getElementById('btn-close-award-unlock');
+    if (btnCloseAwardUnlock) {
+      btnCloseAwardUnlock.addEventListener('click', closeAwardUnlockModal);
+    }
+    const btnAwardPrev = document.getElementById('btn-award-unlock-prev');
+    if (btnAwardPrev) {
+      btnAwardPrev.addEventListener('click', () => {
+        appState.awardUnlockIndex = (Number(appState.awardUnlockIndex) || 0) - 1;
+        renderAwardUnlockSlide();
+      });
+    }
+    const btnAwardNext = document.getElementById('btn-award-unlock-next');
+    if (btnAwardNext) {
+      btnAwardNext.addEventListener('click', () => {
+        appState.awardUnlockIndex = (Number(appState.awardUnlockIndex) || 0) + 1;
+        renderAwardUnlockSlide();
+      });
+    }
+
     const btnPlaySiren = document.getElementById('btn-play-champion-siren');
     if (btnPlaySiren) {
       btnPlaySiren.addEventListener('click', () => playSirenSound());
@@ -4477,6 +4682,7 @@
     if (appState.loggedPlayer) {
       renderHeaderAndBanner();
       renderCurrentPage();
+      checkNewlyUnlockedAwards();
     }
     connectFirebaseLive();
 

@@ -1329,16 +1329,17 @@
   // V3: MEHRSTUFIGE ORDEN PRO JAHR/SAISON & TROPHÄEN-HISTORIE
   // ==========================================================================
   const ACHIEVEMENT_DEFS = [
-    { key: 'gamedaysPlayed',  title: 'Gespielte Spieltage', icon: 'calendar',       tiers: [4, 7, 10],     unit: 'Spieltage', desc: 'Teilgenommene Spieltage im Jahr (1v1 + 2v2)' },
-    { key: 'max180',          title: 'Maximum!',            icon: 'bullseye',       tiers: [1, 3, 6],      unit: '× 180',     desc: '180er im Jahr (1v1 + 2v2)' },
-    { key: 'highFinish',      title: 'High-Finisher',       icon: 'crown',          tiers: [1, 3, 5],      unit: '× 100+',    desc: '100+ Checkouts im Jahr (1v1 + 2v2)' },
-    { key: 'grandChamp',      title: 'Grand Champion',      icon: 'trophy',         tiers: [1, 3, 5],      unit: '× Sieg',    desc: 'Turniersiege im Jahr' },
-    { key: 'marathon',        title: 'Dartgarage-Marathon', icon: 'footprints',     tiers: [1, 5, 10],     unit: 'km',        desc: 'Laufstrecke am Oche im Jahr (1v1 + 2v2)' },
-    { key: 'wasch26',         title: 'Schleudergang',       icon: 'washingMachine', tiers: [10, 25, 50],   unit: '× 26',      desc: 'Echte 26er im Jahr (S1+S5+S20)' },
-    { key: 'leberhaken',      title: 'Leberhaken-Veteran',  icon: 'shieldD1',       tiers: [5, 10, 15],    unit: '× D1',      desc: 'Matches auf Doppel 1 im Jahr' },
-    { key: 'dartsThrown',     title: 'Geworfene Pfeile',    icon: 'darts',          tiers: [800, 1600, 3000], unit: 'Darts',  desc: 'Geworfene Darts im Jahr (1v1 + 2v2)' },
-    { key: 'failedCheckouts', title: 'Failed Checkouts',    icon: 'doubleMiss',     tiers: [140, 300, 500], unit: '× vorbei', desc: 'Verfehlte Checkout-Versuche im Jahr (1v1 + 2v2)' },
-    { key: 'bullHits',        title: 'Bull-Treffer',        icon: 'bullEye',        tiers: [2, 5, 10],     unit: '× Bull',    desc: 'Treffer auf Single- & Double-Bull im Jahr (1v1 + 2v2)' }
+    { key: 'gamedaysPlayed',   title: 'Gespielte Spieltage', icon: 'calendar',       tiers: [4, 7, 10],       unit: 'Spieltage', desc: 'Teilgenommene Spieltage im Jahr (1v1 + 2v2)' },
+    { key: 'attendanceStreak', title: 'Spieltage in Folge',  icon: 'streakFlame',    tiers: [3, 5, 8],        unit: 'in Folge',  desc: 'Spieltage in Folge ohne Aussetzen (Reset bei Pause)' },
+    { key: 'max180',           title: 'Maximum!',            icon: 'bullseye',       tiers: [1, 3, 6],        unit: '× 180',     desc: '180er im Jahr (1v1 + 2v2)' },
+    { key: 'highFinish',       title: 'High-Finisher',       icon: 'crown',          tiers: [1, 3, 5],        unit: '× 100+',    desc: '100+ Checkouts im Jahr (1v1 + 2v2)' },
+    { key: 'grandChamp',       title: 'Grand Champion',      icon: 'trophy',         tiers: [1, 3, 5],        unit: '× Sieg',    desc: 'Turniersiege im Jahr' },
+    { key: 'marathon',         title: 'Dartgarage-Marathon', icon: 'footprints',     tiers: [1, 5, 10],       unit: 'km',        desc: 'Laufstrecke am Oche im Jahr (1v1 + 2v2)' },
+    { key: 'wasch26',          title: 'Schleudergang',       icon: 'washingMachine', tiers: [10, 25, 50],     unit: '× 26',      desc: 'Echte 26er im Jahr (S1+S5+S20)' },
+    { key: 'leberhaken',       title: 'Leberhaken-Veteran',  icon: 'shieldD1',       tiers: [5, 10, 15],      unit: '× D1',      desc: 'Matches auf Doppel 1 im Jahr' },
+    { key: 'dartsThrown',      title: 'Geworfene Pfeile',    icon: 'darts',          tiers: [800, 1600, 3000], unit: 'Darts',    desc: 'Geworfene Darts im Jahr (1v1 + 2v2)' },
+    { key: 'failedCheckouts',  title: 'Failed Checkouts',    icon: 'doubleMiss',     tiers: [140, 300, 500],  unit: '× vorbei',  desc: 'Verfehlte Checkout-Versuche im Jahr (1v1 + 2v2)' },
+    { key: 'bullHits',         title: 'Bull-Treffer',        icon: 'bullEye',        tiers: [2, 5, 10],       unit: '× Bull',    desc: 'Treffer auf Single- & Double-Bull im Jahr (1v1 + 2v2)' }
   ];
 
   const SPECIAL_AWARDS_BY_PLAYER_ID = {
@@ -1457,6 +1458,42 @@
       }
     });
 
+    // Spieltage in Folge ohne Aussetzen berechnen (nur tatsächlich ausgetragene Spieltage werten)
+    const heldGamedayIds = new Set();
+    seasonMatches.forEach((m) => {
+      if (m?.gamedayId && Number(m.gamedayId) > 0) heldGamedayIds.add(Number(m.gamedayId));
+    });
+    seasonDyp.forEach((dm) => {
+      if (dm?.gamedayId && Number(dm.gamedayId) > 0) heldGamedayIds.add(Number(dm.gamedayId));
+    });
+    Object.entries(seasonBrackets || {}).forEach(([gdIdKey, br]) => {
+      if (Array.isArray(br?.standings) && br.standings.length > 0 && Number(gdIdKey) > 0) {
+        heldGamedayIds.add(Number(gdIdKey));
+      }
+    });
+    seasonGamedays.forEach((gd) => {
+      if (gd && !gd.isEmptySlot && !gd.isExcelArchive && Number(gd.championPlayerId) > 0) {
+        heldGamedayIds.add(Number(gd.id));
+      }
+    });
+    const chronologicalHeldGamedays = seasonGamedays
+      .filter(gd => gd && !gd.isEmptySlot && !gd.isExcelArchive && heldGamedayIds.has(Number(gd.id)))
+      .map(gd => Number(gd.id));
+    if (chronologicalHeldGamedays.length === 0 && heldGamedayIds.size > 0) {
+      Array.from(heldGamedayIds).sort((a, b) => a - b).forEach(id => chronologicalHeldGamedays.push(id));
+    }
+
+    let currentAttendanceStreak = 0;
+    let maxAttendanceStreak = 0;
+    chronologicalHeldGamedays.forEach((gdId) => {
+      if (playedGamedayIds.has(gdId)) {
+        currentAttendanceStreak += 1;
+        if (currentAttendanceStreak > maxAttendanceStreak) maxAttendanceStreak = currentAttendanceStreak;
+      } else {
+        currentAttendanceStreak = 0;
+      }
+    });
+
     let total180 = Number(base.count180 || 0);
     let totalHighFinishes = 0;
     let total26 = Number(base.count26 || 0);
@@ -1567,6 +1604,7 @@
 
     const valuesByKey = {
       gamedaysPlayed: playedGamedayIds.size,
+      attendanceStreak: currentAttendanceStreak,
       max180: total180,
       highFinish: totalHighFinishes,
       grandChamp: Number(base.grandChampionTitles || 0),
@@ -1580,10 +1618,21 @@
 
     const tieredItems = ACHIEVEMENT_DEFS.map((def) => {
       const value = valuesByKey[def.key] ?? 0;
-      const tierRes = evaluateAchievementTier(value, def.tiers);
+      let tierRes = evaluateAchievementTier(value, def.tiers);
+      if (def.key === 'attendanceStreak') {
+        const earnedRes = evaluateAchievementTier(maxAttendanceStreak, def.tiers);
+        const curNext = evaluateAchievementTier(currentAttendanceStreak, def.tiers);
+        tierRes = {
+          tier: earnedRes.tier,
+          tierLabel: earnedRes.tierLabel,
+          nextTier: earnedRes.tier === 'gold' ? null : (curNext.nextTier || earnedRes.nextTier),
+          nextTarget: earnedRes.tier === 'gold' ? null : (curNext.nextTarget || earnedRes.nextTarget)
+        };
+      }
       return {
         ...def,
         value,
+        maxStreak: def.key === 'attendanceStreak' ? maxAttendanceStreak : undefined,
         ...tierRes,
         year: yearLabel,
         seasonId,
@@ -1723,6 +1772,103 @@
       seasons: sortedSeasonsDesc,
       historyByYear,
       earnedHistoryCount
+    };
+  };
+
+  const TIER_RANK = { none: 0, bronze: 1, silver: 2, gold: 3 };
+
+  /**
+   * Vergleicht die Awards der aktiven (bzw. neuesten) Saison vor dem letzten ausgetragenen
+   * Spieltag mit dem Stand nach dem letzten ausgetragenen Spieltag, sodass beim erstmaligen
+   * App-Öffnen nur echte Neu-Freischaltungen dieses Spieltags angezeigt werden.
+   */
+  const computeNewlyUnlockedAwardsOnLatestGameday = (targetPlayerId, {
+    players = [],
+    seasons = [],
+    matchesBySeason = {},
+    bracketsBySeason = {},
+    dypBySeason = {}
+  } = {}) => {
+    const pid = Number(targetPlayerId);
+    const seasonsList = Array.isArray(seasons) ? seasons : [];
+    const activeSeason = seasonsList.find(s => s?.isActive) || seasonsList[seasonsList.length - 1] || null;
+    if (!activeSeason) {
+      return { latestGamedayKey: '', activeSeasonId: null, unlocked: [], afterItems: [] };
+    }
+
+    const sKey = String(activeSeason.id != null ? activeSeason.id : '1');
+    const seasonMatches = Array.isArray(matchesBySeason?.[sKey]) ? matchesBySeason[sKey] : [];
+    const seasonBrackets = (bracketsBySeason?.[sKey] && typeof bracketsBySeason[sKey] === 'object') ? bracketsBySeason[sKey] : {};
+    const seasonDyp = Array.isArray(dypBySeason?.[sKey]) ? dypBySeason[sKey] : [];
+    const seasonGamedays = Array.isArray(activeSeason.gamedays) ? activeSeason.gamedays : [];
+
+    const heldGdIds = new Set();
+    seasonMatches.forEach(m => { if (m?.gamedayId) heldGdIds.add(Number(m.gamedayId)); });
+    seasonDyp.forEach(dm => { if (dm?.gamedayId) heldGdIds.add(Number(dm.gamedayId)); });
+    Object.entries(seasonBrackets).forEach(([gid, br]) => {
+      if (Array.isArray(br?.standings) && br.standings.length > 0) heldGdIds.add(Number(gid));
+    });
+    seasonGamedays.forEach(gd => {
+      if (gd && !gd.isEmptySlot && !gd.isExcelArchive && Number(gd.championPlayerId) > 0) heldGdIds.add(Number(gd.id));
+    });
+
+    const chronologicalHeld = seasonGamedays
+      .filter(gd => gd && !gd.isEmptySlot && !gd.isExcelArchive && heldGdIds.has(Number(gd.id)))
+      .map(gd => Number(gd.id));
+
+    const latestGdId = chronologicalHeld.length > 0
+      ? chronologicalHeld[chronologicalHeld.length - 1]
+      : (heldGdIds.size > 0 ? Math.max(...Array.from(heldGdIds)) : null);
+
+    const afterRes = computeSingleSeasonAchievements(pid, {
+      players,
+      season: activeSeason,
+      seasonMatches,
+      seasonBrackets,
+      seasonDyp
+    });
+
+    if (!latestGdId) {
+      return {
+        latestGamedayKey: '',
+        activeSeasonId: activeSeason.id,
+        unlocked: [],
+        afterItems: afterRes.tieredItems
+      };
+    }
+
+    const latestGamedayKey = `${sKey}:${latestGdId}`;
+
+    const beforeSeason = {
+      ...activeSeason,
+      gamedays: seasonGamedays.filter(gd => Number(gd?.id) !== latestGdId)
+    };
+    const beforeMatches = seasonMatches.filter(m => Number(m?.gamedayId) !== latestGdId);
+    const beforeDyp = seasonDyp.filter(dm => Number(dm?.gamedayId) !== latestGdId);
+    const beforeBrackets = {};
+    Object.entries(seasonBrackets).forEach(([gid, br]) => {
+      if (Number(gid) !== latestGdId) beforeBrackets[gid] = br;
+    });
+
+    const beforeRes = computeSingleSeasonAchievements(pid, {
+      players,
+      season: beforeSeason,
+      seasonMatches: beforeMatches,
+      seasonBrackets: beforeBrackets,
+      seasonDyp: beforeDyp
+    });
+
+    const beforeByKey = new Map(beforeRes.tieredItems.map(it => [it.key, it]));
+    const unlocked = afterRes.tieredItems.filter((afterItem) => {
+      const prevTier = beforeByKey.get(afterItem.key)?.tier || 'none';
+      return (TIER_RANK[afterItem.tier] || 0) > (TIER_RANK[prevTier] || 0);
+    });
+
+    return {
+      latestGamedayKey,
+      activeSeasonId: activeSeason.id,
+      unlocked,
+      afterItems: afterRes.tieredItems
     };
   };
 
@@ -2399,6 +2545,7 @@
     computePlayerBoardVisuals,
     evaluateAchievementTier,
     computePlayerAchievements,
+    computeNewlyUnlockedAwardsOnLatestGameday,
     computePlayerProDashboard
   };
 })();
