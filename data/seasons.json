@@ -41,8 +41,9 @@
         "id": 5,
         "seasonId": 1,
         "name": "Spieltag 5",
-        "date": "—",
-        "isEmptySlot": true
+        "date": "2026-05-17",
+        "championPlayerId": 7,
+        "championName": "Jensmann"
       },
       {
         "id": 6,
