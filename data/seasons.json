@@ -57,8 +57,9 @@
         "id": 7,
         "seasonId": 1,
         "name": "Spieltag 7",
-        "date": "—",
-        "isEmptySlot": true
+        "date": "2026-07-19",
+        "championPlayerId": 7,
+        "championName": "Jensmann"
       },
       {
         "id": 8,
