@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jdg-pwa-shell-v44';
+const CACHE_NAME = 'jdg-pwa-shell-v47';
 const SHELL_ASSETS = [
   './',
   './index.html',

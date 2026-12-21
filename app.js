@@ -76,6 +76,7 @@
     searchModalMode: 'members', // 'members' | 'compare'
     liveStatsSortBy: 'average', // 'average' | 'checkoutPercent'
     boardModeFilter: 'all', // 'all' | '1v1' | '2v2'
+    heatmapYearFilter: 'all', // 'all' | '2026' | '2027' ...
     heatmapScopeFilter: 'all', // 'all' | 'gameday'
     heatmapGamedayFilter: null, // null -> letzter gespielter Spieltag
     liveError: '',
@@ -727,6 +728,7 @@
       statsDypMatchesGamedayFilter: appState.statsDypMatchesGamedayFilter,
       liveStatsSortBy: appState.liveStatsSortBy,
       boardModeFilter: appState.boardModeFilter,
+      heatmapYearFilter: appState.heatmapYearFilter,
       heatmapScopeFilter: appState.heatmapScopeFilter,
       heatmapGamedayFilter: appState.heatmapGamedayFilter,
       windowScrollY: (typeof extra.windowScrollY === 'number')
@@ -841,6 +843,9 @@
       }
       if (saved.liveStatsSortBy === 'average' || saved.liveStatsSortBy === 'checkoutPercent') {
         appState.liveStatsSortBy = saved.liveStatsSortBy;
+      }
+      if (typeof saved.heatmapYearFilter === 'string' && saved.heatmapYearFilter) {
+        appState.heatmapYearFilter = saved.heatmapYearFilter;
       }
       if (saved.heatmapScopeFilter === 'all' || saved.heatmapScopeFilter === 'gameday') {
         appState.heatmapScopeFilter = saved.heatmapScopeFilter;
@@ -1795,31 +1800,91 @@
     `;
   };
 
+  const extractHeatmapItemYear = (obj, seasonYearFallback = null) => {
+    const m1 = /\b(20\d{2})\b/.exec(String(obj?.date || obj?.createdAt || obj?.name || ''));
+    if (m1) return m1[1];
+    return seasonYearFallback ? String(seasonYearFallback) : '';
+  };
+
   const renderScoringHeatmapCardHtml = (playerId, matchesScope = null, dypScope = null, gamedaysScope = null, { modeOverride = null } = {}) => {
     const mode = modeOverride || appState.boardModeFilter || 'all';
     const scope = appState.heatmapScopeFilter === 'gameday' ? 'gameday' : 'all';
     const effMatches = matchesScope || getAllMatches();
     const effDyp = dypScope || getAllDypMatches();
     const effGamedays = (gamedaysScope || getAllGamedays()).filter(g => g && !g.isEmptySlot && !g.isExcelArchive);
-    const latestGd = effGamedays.length > 0 ? effGamedays[effGamedays.length - 1] : null;
-    const resolvedGdId = (appState.heatmapGamedayFilter != null && effGamedays.some(g => Number(g.id) === Number(appState.heatmapGamedayFilter)))
+
+    // Kalenderjahre für alle gespielten Spieltage / Matches ermitteln
+    const seasonYearBySeasonId = new Map();
+    const gdYearById = new Map();
+    (appState.seasons || []).forEach((s) => {
+      const mS = /\b(20\d{2})\b/.exec(String(s?.name || s?.createdAt || ''));
+      const sYr = mS ? mS[1] : '';
+      if (s?.id != null) seasonYearBySeasonId.set(Number(s.id), sYr);
+      (s?.gamedays || []).forEach((gd) => {
+        if (!gd || gd.isEmptySlot || gd.isExcelArchive) return;
+        const gdYr = extractHeatmapItemYear(gd, sYr);
+        if (gdYr && gd.id != null) gdYearById.set(Number(gd.id), gdYr);
+      });
+    });
+    const yearSet = new Set();
+    effGamedays.forEach((gd) => {
+      const y = gdYearById.get(Number(gd.id)) || extractHeatmapItemYear(gd, seasonYearBySeasonId.get(Number(gd.seasonId)));
+      if (y) {
+        gdYearById.set(Number(gd.id), y);
+        yearSet.add(y);
+      }
+    });
+    effMatches.forEach((m) => {
+      const y = gdYearById.get(Number(m?.gamedayId)) || extractHeatmapItemYear(m, '');
+      if (y) yearSet.add(y);
+    });
+    effDyp.forEach((dm) => {
+      const y = gdYearById.get(Number(dm?.gamedayId)) || extractHeatmapItemYear(dm, '');
+      if (y) yearSet.add(y);
+    });
+
+    const availableYears = Array.from(yearSet).sort((a, b) => Number(b) - Number(a));
+    const selectedYear = (appState.heatmapYearFilter && appState.heatmapYearFilter !== 'all' && availableYears.includes(String(appState.heatmapYearFilter)))
+      ? String(appState.heatmapYearFilter)
+      : 'all';
+
+    const yearGamedays = selectedYear === 'all'
+      ? effGamedays
+      : effGamedays.filter(g => (gdYearById.get(Number(g.id)) || extractHeatmapItemYear(g, seasonYearBySeasonId.get(Number(g.seasonId)))) === selectedYear);
+
+    const yearMatches = selectedYear === 'all'
+      ? effMatches
+      : effMatches.filter((m) => (gdYearById.get(Number(m?.gamedayId)) || extractHeatmapItemYear(m, '')) === selectedYear);
+
+    const yearDyp = selectedYear === 'all'
+      ? effDyp
+      : effDyp.filter((dm) => (gdYearById.get(Number(dm?.gamedayId)) || extractHeatmapItemYear(dm, '')) === selectedYear);
+
+    const latestGd = yearGamedays.length > 0 ? yearGamedays[yearGamedays.length - 1] : null;
+    const resolvedGdId = (appState.heatmapGamedayFilter != null && yearGamedays.some(g => Number(g.id) === Number(appState.heatmapGamedayFilter)))
       ? Number(appState.heatmapGamedayFilter)
       : (latestGd ? Number(latestGd.id) : null);
 
     const heatmapGdFilter = scope === 'gameday' ? resolvedGdId : null;
-    const heatmapVisuals = Engine.computePlayerBoardVisuals(playerId, effMatches, effDyp, mode, heatmapGdFilter);
+    const heatmapVisuals = Engine.computePlayerBoardVisuals(playerId, yearMatches, yearDyp, mode, heatmapGdFilter);
     const points = heatmapVisuals.scoringPoints || [];
     const compactDots = scope === 'all' || points.length > 35;
 
     const scopeBarHtml = `
       <div class="heatmap-scope-bar">
+        ${availableYears.length > 0 ? `
+          <select id="heatmap-year-select" class="pwa-select" style="width:auto;min-width:128px;padding:5px 8px;font-size:0.78rem;" aria-label="Jahr für Heatmap wählen">
+            <option value="all" ${selectedYear === 'all' ? 'selected' : ''}>Alle Jahre</option>
+            ${availableYears.map(yr => `<option value="${escapeHtml(yr)}" ${selectedYear === yr ? 'selected' : ''}>Jahr ${escapeHtml(yr)}</option>`).join('')}
+          </select>
+        ` : ''}
         <div class="board-mode-tabs">
-          <button type="button" class="btn-pwa-outline ${scope === 'all' ? 'active' : ''}" data-heatmap-scope="all">All Time</button>
+          <button type="button" class="btn-pwa-outline ${scope === 'all' ? 'active' : ''}" data-heatmap-scope="all">Alle Spieltage</button>
           <button type="button" class="btn-pwa-outline ${scope === 'gameday' ? 'active' : ''}" data-heatmap-scope="gameday">Einzelner Spieltag</button>
         </div>
-        ${scope === 'gameday' && effGamedays.length > 0 ? `
+        ${scope === 'gameday' && yearGamedays.length > 0 ? `
           <select id="heatmap-gameday-select" class="pwa-select" style="width:auto;min-width:155px;padding:5px 8px;font-size:0.78rem;">
-            ${[...effGamedays].reverse().map(g => `<option value="${g.id}" ${Number(g.id) === Number(resolvedGdId) ? 'selected' : ''}>${escapeHtml(g.name || `Spieltag ${g.id}`)}${g.date ? ` (${escapeHtml(g.date)})` : ''}</option>`).join('')}
+            ${[...yearGamedays].reverse().map(g => `<option value="${g.id}" ${Number(g.id) === Number(resolvedGdId) ? 'selected' : ''}>${escapeHtml(g.name || `Spieltag ${g.id}`)}${g.date ? ` (${escapeHtml(g.date)})` : ''}</option>`).join('')}
           </select>
         ` : ''}
       </div>
@@ -1837,7 +1902,10 @@
       </div>
     `;
 
-    const selectedGdObj = heatmapGdFilter != null ? effGamedays.find(g => Number(g.id) === Number(heatmapGdFilter)) : null;
+    const selectedGdObj = heatmapGdFilter != null ? yearGamedays.find(g => Number(g.id) === Number(heatmapGdFilter)) : null;
+    const scopeLabelText = selectedGdObj
+      ? ` · ${escapeHtml(selectedGdObj.name)}`
+      : (selectedYear === 'all' ? ' (Alle Jahre · Alle Spieltage)' : ` (Jahr ${escapeHtml(selectedYear)} · Alle Spieltage)`);
 
     return `
       <div class="pro-card">
@@ -1848,10 +1916,10 @@
         ${scopeBarHtml}
         <div class="board-card-subtitle">
           ${points.length > 0
-            ? `${points.length} gemessene First-9-Einschlagpunkte aus ${heatmapVisuals.first9LegsCount} Legs${selectedGdObj ? ` · ${escapeHtml(selectedGdObj.name)}` : ' (Gesamt / Jahresansicht)'}${compactDots ? ' · feine Punkte aktiv' : ''}`
+            ? `${points.length} gemessene First-9-Einschlagpunkte aus ${heatmapVisuals.first9LegsCount} Legs${scopeLabelText}${compactDots ? ' · feine Punkte aktiv' : ''}`
             : (selectedGdObj
                 ? `Keine First-9-Einschlagpunkte für „${escapeHtml(selectedGdObj.name)}“ gespeichert.`
-                : 'Noch keine exakten x/y-Einschlagpunkte gespeichert — ab den nächsten Spielen werden alle First-9-Darts exakt hier eingezeichnet.')}
+                : `Noch keine exakten x/y-Einschlagpunkte für ${selectedYear === 'all' ? 'diesen Bereich' : `Jahr ${escapeHtml(selectedYear)}`} gespeichert.`)}
         </div>
         <div class="pwa-heatmap-zoom-shell" data-svg-w="300" data-svg-h="300" data-fit-mode="center" data-min-scale="0.7" data-max-scale="5">
           <div class="pwa-bracket-toolbar">
@@ -3369,8 +3437,9 @@
               ${gdMatches.map(m => {
                 const p1 = m.players?.[0];
                 const p2 = m.players?.[1];
+                const hasLegs = Array.isArray(m.legs) && m.legs.length > 0;
                 return `
-                  <div class="record-row">
+                  <div class="record-row" ${hasLegs ? `data-match-detail-id="${escapeHtml(m.matchId)}" style="cursor:pointer;"` : ''}>
                     <div class="record-label">${escapeHtml(p1?.playerName || '?')} vs. ${escapeHtml(p2?.playerName || '?')}</div>
                     <div class="record-val">${p1?.legsWon ?? 0} : ${p2?.legsWon ?? 0}</div>
                   </div>
@@ -3465,20 +3534,36 @@
           effectiveAggMap = new Map(sortedDyp.map(r => [Number(r.playerId), r]));
         }
 
-        return `
-          <div class="pro-card" style="border-left:3px solid var(--sec-gold);">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-              <button type="button" class="btn-pwa-outline" id="btn-back-to-gamedays">← Alle 12 Spieltage</button>
-              <span style="font-size:0.78rem;color:#94a3b8;font-weight:700;">${escapeHtml(gd.date || '')}</span>
+        const renderArchiveImageCard = (imgObj) => `
+          <div class="gd-archive-img-wrap">
+            <div class="gd-archive-img-label">
+              <span>${escapeHtml(imgObj.label)}</span>
+              <span class="gd-archive-zoom-hint">Tippen zum Vergrößern 🔍</span>
             </div>
-            <h2 style="margin:0 0 6px 0;font-size:1.15rem;">${escapeHtml(gd.name)}</h2>
-            <div style="font-size:0.84rem;color:#fde047;font-weight:800;margin-bottom:12px;">
-              Grand Champion: ${escapeHtml(gd.championName || effectiveStandings[0]?.name || '—')}
-            </div>
+            <img src="${escapeHtml(imgObj.src)}"
+                 alt="${escapeHtml(imgObj.label)}"
+                 class="gd-archive-img"
+                 data-lightbox-src="${escapeHtml(imgObj.src)}"
+                 data-lightbox-title="${escapeHtml(imgObj.label)}"
+                 loading="lazy" />
+          </div>
+        `;
 
-            <div class="pro-sec-head-row" style="margin-top:0;">
-              <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-blue);"></span>Spieltags-Tabelle &amp; Spieler-Statistiken</span>
-            </div>
+        const tableImgs = [];
+        const tblImg = gd.tableImage || gd.standingsImage;
+        if (tblImg) tableImgs.push({ label: 'Spieltags-Tabelle (Originalbild)', src: tblImg });
+        const bracketImgs = [];
+        if (gd.bracketImage) bracketImgs.push({ label: 'Gespielter Turnierbaum (Originalbild)', src: gd.bracketImage });
+        if (Array.isArray(gd.archiveImages)) {
+          gd.archiveImages.forEach((im) => {
+            if (!im?.src) return;
+            const entry = { label: im.label || 'Turnier-Bild', src: im.src };
+            if (im.kind === 'table') tableImgs.push(entry);
+            else bracketImgs.push(entry);
+          });
+        }
+
+        const tableHtml = effectiveStandings.length > 0 ? `
             <div class="table-scroll">
               <table class="pro-table pwa-table">
                 <thead>
@@ -3510,18 +3595,48 @@
                 </tbody>
               </table>
             </div>
+        ` : (tableImgs.length === 0 ? `<div style="font-size:0.84rem;color:#94a3b8;">Noch keine Tabellendaten vorhanden.</div>` : '');
+
+        const isArchiveOnly = Boolean(gd.imageArchiveOnly);
+        const tableSectionContent = isArchiveOnly
+          ? (tableImgs.length > 0
+              ? tableImgs.map(renderArchiveImageCard).join('')
+              : `<div style="font-size:0.84rem;color:#94a3b8;">Tabellen-Bild für diesen Spieltag noch nicht hinterlegt.</div>`)
+          : `${tableHtml}${tableImgs.map(renderArchiveImageCard).join('')}`;
+        const bracketSectionContent = isArchiveOnly
+          ? (bracketImgs.length > 0
+              ? bracketImgs.map(renderArchiveImageCard).join('')
+              : `<div style="font-size:0.84rem;color:#94a3b8;">Turnierbaum-Bild für diesen Spieltag noch nicht hinterlegt.</div>`)
+          : `${bracketImgs.map(renderArchiveImageCard).join('')}${detailBodyHtml}`;
+
+        return `
+          <div class="pro-card" style="border-left:3px solid var(--sec-gold);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+              <button type="button" class="btn-pwa-outline" id="btn-back-to-gamedays">← Alle 12 Spieltage</button>
+              <span style="font-size:0.78rem;color:#94a3b8;font-weight:700;">${escapeHtml(gd.date && gd.date !== '—' ? gd.date : '')}</span>
+            </div>
+            <h2 style="margin:0 0 6px 0;font-size:1.15rem;">${escapeHtml(gd.name)}</h2>
+            <div style="font-size:0.84rem;color:#fde047;font-weight:800;margin-bottom:12px;">
+              Grand Champion: ${escapeHtml(gd.championName || effectiveStandings[0]?.name || '—')}
+            </div>
+
+            <div class="pro-sec-head-row" style="margin-top:0;">
+              <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-blue);"></span>${isArchiveOnly ? 'Spieltags-Tabelle' : 'Spieltags-Tabelle &amp; Spieler-Statistiken'}</span>
+            </div>
+            ${tableSectionContent}
           </div>
 
           <div class="pro-card">
             <div class="pro-sec-head-row" style="margin-top:0;">
-              <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-teal);"></span>Gespielter Turnierbaum / Ergebnisse</span>
+              <span class="pro-sec-label"><span class="pro-sec-dot" style="background:var(--sec-teal);"></span>${isArchiveOnly ? 'Gespielter Turnierbaum' : 'Gespielter Turnierbaum / Ergebnisse'}</span>
             </div>
-            ${detailBodyHtml}
+            ${bracketSectionContent}
           </div>
         `;
       }
     }
 
+    const MONTH_SLOT_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
     const slots12 = Engine.buildGameday12Slots(season, sMatches, sBrackets, appState.playersById);
 
     return `
@@ -3539,7 +3654,7 @@
                     class="gameday-tile ${sl.played ? '' : 'is-empty'}"
                     style="border-left:2.5px solid ${sl.played ? 'var(--sec-gold)' : 'transparent'};"
                     ${sl.played ? `data-gameday-id="${sl.gameday.id}"` : 'disabled'}>
-              <div class="gameday-tile-num">Spieltag ${sl.slotNumber}</div>
+              <div class="gameday-tile-num">${escapeHtml(MONTH_SLOT_NAMES[sl.slotNumber - 1] || `Spieltag ${sl.slotNumber}`)}</div>
               <div class="gameday-tile-date">${escapeHtml(sl.dateLabel)}</div>
               <div class="gameday-tile-champ-label">Grand Champion</div>
               <div class="gameday-tile-champ-name">${escapeHtml(sl.championName)}</div>
@@ -4410,6 +4525,38 @@
       });
     }
 
+    const lightboxModal = document.getElementById('image-lightbox-modal');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    let lightboxScalePct = 100;
+    const applyLightboxScale = () => {
+      if (!lightboxImg) return;
+      lightboxImg.style.width = `${lightboxScalePct}%`;
+      const resetBtn = document.getElementById('btn-lightbox-zoom-reset');
+      if (resetBtn) resetBtn.textContent = `${lightboxScalePct}%`;
+    };
+    const closeLightboxModal = () => {
+      if (lightboxModal) lightboxModal.style.display = 'none';
+    };
+    if (lightboxModal) {
+      document.getElementById('btn-close-lightbox')?.addEventListener('click', closeLightboxModal);
+      document.getElementById('btn-lightbox-zoom-in')?.addEventListener('click', () => {
+        lightboxScalePct = Math.min(350, lightboxScalePct + 40);
+        applyLightboxScale();
+      });
+      document.getElementById('btn-lightbox-zoom-out')?.addEventListener('click', () => {
+        lightboxScalePct = Math.max(100, lightboxScalePct - 40);
+        applyLightboxScale();
+      });
+      document.getElementById('btn-lightbox-zoom-reset')?.addEventListener('click', () => {
+        lightboxScalePct = 100;
+        applyLightboxScale();
+      });
+      lightboxModal.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) closeLightboxModal();
+      });
+    }
+
     const btnMembersSearch = document.getElementById('btn-members-search');
     if (btnMembersSearch) {
       btnMembersSearch.addEventListener('click', () => openMembersSearchModal('members'));
@@ -4532,6 +4679,18 @@
         return;
       }
 
+      const lightboxTrigger = e.target.closest('[data-lightbox-src]');
+      if (lightboxTrigger && lightboxModal && lightboxImg) {
+        lightboxScalePct = 100;
+        lightboxImg.src = lightboxTrigger.getAttribute('data-lightbox-src') || '';
+        if (lightboxTitle) {
+          lightboxTitle.textContent = lightboxTrigger.getAttribute('data-lightbox-title') || 'Turnier-Bild';
+        }
+        applyLightboxScale();
+        lightboxModal.style.display = 'flex';
+        return;
+      }
+
       if (e.target.closest('#btn-compare-prev')) {
         appState.comparePlayerIndex -= 1;
         renderCurrentPage();
@@ -4649,6 +4808,10 @@
         renderCurrentPage();
       } else if (e.target.id === 'stats-dyp-matches-gameday-select') {
         appState.statsDypMatchesGamedayFilter = e.target.value;
+        renderCurrentPage();
+      } else if (e.target.id === 'heatmap-year-select') {
+        appState.heatmapYearFilter = e.target.value || 'all';
+        appState.heatmapGamedayFilter = null;
         renderCurrentPage();
       } else if (e.target.id === 'heatmap-gameday-select') {
         appState.heatmapGamedayFilter = Number(e.target.value) || null;

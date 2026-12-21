@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=8" />
   <link rel="icon" type="image/png" href="icons/app-icon-192.png?v=8" />
   <link rel="apple-touch-icon" href="icons/app-icon-180.png?v=8" />
-  <link rel="stylesheet" href="style.css?v=30" />
+  <link rel="stylesheet" href="style.css?v=31" />
 </head>
 <body>
   <!-- LADEBILDSCHIRM / SPLASH-SCREEN VOR SCHWARZEM HINTERGRUND (nur beim App-Start) -->
@@ -151,7 +151,25 @@
     </div>
   </div>
 
-  <script src="stats-engine.js?v=22"></script>
-  <script src="app.js?v=42"></script>
+  <!-- BILD-LIGHTBOX MODAL (Tabelle / Turnierbaum zoombar) -->
+  <div id="image-lightbox-modal" class="alarm-overlay lightbox-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-card">
+      <div class="lightbox-header">
+        <div id="lightbox-title" class="lightbox-title">Turnier-Bild</div>
+        <div class="lightbox-tools">
+          <button type="button" id="btn-lightbox-zoom-out" class="btn-pwa-outline" aria-label="Verkleinern">−</button>
+          <button type="button" id="btn-lightbox-zoom-reset" class="btn-pwa-outline" aria-label="Zurücksetzen">100%</button>
+          <button type="button" id="btn-lightbox-zoom-in" class="btn-pwa-outline" aria-label="Vergrößern">+</button>
+          <button type="button" id="btn-close-lightbox" class="btn-pwa-outline" aria-label="Schließen">✕</button>
+        </div>
+      </div>
+      <div id="lightbox-stage" class="lightbox-stage">
+        <img id="lightbox-img" class="lightbox-img" src="" alt="Spieltags-Bild" />
+      </div>
+    </div>
+  </div>
+
+  <script src="stats-engine.js?v=23"></script>
+  <script src="app.js?v=45"></script>
 </body>
 </html>

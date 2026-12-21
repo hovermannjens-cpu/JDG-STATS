@@ -2213,3 +2213,106 @@ html, body {
   0%, 100% { transform: scale(1) translateY(0); }
   50%      { transform: scale(1.06) translateY(-3px); }
 }
+
+/* ==========================================================================
+   SPIELTAG ARCHIV-BILDER & ZOOM LIGHTBOX
+   ========================================================================== */
+.gd-archive-img-wrap {
+  margin-top: 12px;
+  border-radius: 12px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-1);
+  padding: 10px;
+}
+
+.gd-archive-img-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #cbd5e1;
+  margin-bottom: 8px;
+}
+
+.gd-archive-zoom-hint {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.gd-archive-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #04070f;
+  cursor: zoom-in;
+}
+
+.lightbox-overlay {
+  z-index: 2600;
+  background: rgba(2, 6, 14, 0.92);
+  padding: 10px;
+}
+
+.lightbox-card {
+  width: 100%;
+  max-width: 720px;
+  height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--border-2);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-1);
+  background: var(--bg-inset);
+  flex-shrink: 0;
+}
+
+.lightbox-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lightbox-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.lightbox-stage {
+  flex: 1;
+  overflow: auto;
+  background: #04070f;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lightbox-img {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  border-radius: 8px;
+  transform-origin: top left;
+}

@@ -114,13 +114,33 @@
   });
 
   const deriveGamedayStandings = (gameday, gamedayMatches, bracketEntry, playersById) => {
-    // 1. Exakte Platzierungen aus gespeichertem K.O.-Turnierbaum falls vorhanden
-    if (bracketEntry?.standings && Array.isArray(bracketEntry.standings) && bracketEntry.standings.length > 0) {
-      return bracketEntry.standings.map(s => ({
+    const champId = (gameday && !gameday.isEmptySlot && Number(gameday.championPlayerId) > 0)
+      ? Number(gameday.championPlayerId)
+      : null;
+    const champName = champId
+      ? (gameday.championName || playersById?.get?.(champId)?.name || `Spieler ${champId}`)
+      : null;
+
+    const applyChampPromotion = (list) => {
+      if (!champId) return list;
+      const idx = list.findIndex(s => Number(s.playerId) === champId);
+      let reordered = [];
+      if (idx >= 0) {
+        reordered = [list[idx], ...list.filter((_, i) => i !== idx)];
+      } else {
+        reordered = [{ rank: 1, playerId: champId, name: champName }, ...list];
+      }
+      return reordered.map((row, i) => ({ ...row, rank: i + 1 }));
+    };
+
+    // 1. Exakte Platzierungen aus gespeichertem K.O.-Turnierbaum falls vollstaendig vorhanden (>= 2 Plaetze)
+    if (bracketEntry?.standings && Array.isArray(bracketEntry.standings) && bracketEntry.standings.length >= 2) {
+      const baseList = bracketEntry.standings.map(s => ({
         rank: Number(s.rank),
         playerId: Number(s.playerId || 0) || null,
         name: s.name || playersById.get(Number(s.playerId))?.name || '?'
       }));
+      return applyChampPromotion(baseList);
     }
 
     // 2. Fallback für Altdaten ohne gespeicherten Baum: Ranking anhand Siegen, Leg-Diff, Average
@@ -159,11 +179,16 @@
       return avgB - avgA;
     });
 
-    return sorted.map((r, idx) => ({
+    const baseStandings = sorted.map((r, idx) => ({
       rank: idx + 1,
       playerId: r.playerId,
       name: r.name
     }));
+    if (baseStandings.length === 0 && bracketEntry?.standings?.length === 1 && !champId) {
+      const s = bracketEntry.standings[0];
+      return [{ rank: 1, playerId: Number(s.playerId || 0) || null, name: s.name || '?' }];
+    }
+    return applyChampPromotion(baseStandings);
   };
 
   const aggregatePlayers = ({
