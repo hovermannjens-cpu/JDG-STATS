@@ -88580,5 +88580,9014 @@
         ]
       }
     ]
+  },
+  {
+    "matchId": "01a00ba8-6046-7d4c-8d72-55523f216c40",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 9,
+    "createdAt": "2026-08-16T17:39:43.800574Z",
+    "players": [
+      {
+        "playerId": 8,
+        "playerName": "Lea",
+        "autodartsName": "jdg",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 28.81,
+        "first9Average": 31.33,
+        "dartsThrown": 48,
+        "score": 461,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 5,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D20": {
+            "att": 5,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "playerId": 9,
+        "playerName": "Jan",
+        "autodartsName": "jan",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 31.98,
+        "first9Average": 33,
+        "dartsThrown": 47,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 14,
+        "checkoutPercent": 7.1,
+        "highestFinish": 18,
+        "bestLegDarts": 47,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D18": {
+            "att": 3,
+            "hit": 0
+          },
+          "D9": {
+            "att": 8,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 1,
+        "turns": [
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 460,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "S3"
+            ],
+            "f9xy": [
+              [
+                -0.27,
+                -0.791
+              ],
+              [
+                -0.174,
+                -0.466
+              ],
+              [
+                -0.095,
+                -0.713
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 28,
+            "rem": 473,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "T1"
+            ],
+            "f9xy": [
+              [
+                -0.122,
+                0.39
+              ],
+              [
+                0.049,
+                0.341
+              ],
+              [
+                0.185,
+                0.544
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 28,
+            "rem": 432,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T1",
+              "S11",
+              "S14"
+            ],
+            "f9xy": [
+              [
+                0.226,
+                0.547
+              ],
+              [
+                -0.321,
+                0.006
+              ],
+              [
+                -0.477,
+                0.18
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 30,
+            "rem": 443,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S12",
+              "M12"
+            ],
+            "f9xy": [
+              [
+                0.108,
+                0.198
+              ],
+              [
+                -0.411,
+                0.503
+              ],
+              [
+                -0.611,
+                0.958
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 25,
+            "rem": 407,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "S19",
+              "S3"
+            ],
+            "f9xy": [
+              [
+                0.04,
+                -0.628
+              ],
+              [
+                -0.2,
+                -0.7
+              ],
+              [
+                0.028,
+                -0.69
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 402,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S3",
+              "S19"
+            ],
+            "f9xy": [
+              [
+                -0.193,
+                -0.672
+              ],
+              [
+                -0.111,
+                -0.828
+              ],
+              [
+                -0.103,
+                -0.533
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 30,
+            "rem": 377,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "S1",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 32,
+            "rem": 370,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "S15",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 5,
+            "rem": 372,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "S3"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 57,
+            "rem": 313,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 43,
+            "rem": 329,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S18",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 21,
+            "rem": 292,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M17",
+              "S20",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 42,
+            "rem": 287,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D1",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 251,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 13,
+            "rem": 274,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "M20",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 32,
+            "rem": 219,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T1",
+              "S20",
+              "S9"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 14,
+            "rem": 260,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D3",
+              "S3",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 71,
+            "rem": 148,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T19",
+              "S7",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 28,
+            "rem": 232,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S5",
+              "S18"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 33,
+            "rem": 115,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S4",
+              "S20",
+              "S9"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 79,
+            "rem": 153,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "T19",
+              "S3"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 79,
+            "rem": 36,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "T1",
+              "T19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 57,
+            "rem": 96,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S17"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 36,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "D13",
+              "S13",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 25,
+            "rem": 71,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S3",
+              "S3"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 18,
+            "rem": 18,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M4",
+              "S18",
+              "M14"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 13,
+            "rem": 58,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "M8",
+              "S8"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 18,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M12",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 18,
+            "rem": 40,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "M20",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 18,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "D14",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 40,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M5",
+              "M1",
+              "M12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 18,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M14",
+              "D9"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bca-abc3-7996-aac3-8e5a6bf955aa",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 20,
+    "createdAt": "2026-08-16T18:17:28.940304Z",
+    "players": [
+      {
+        "playerId": 20,
+        "playerName": "Olaf",
+        "autodartsName": "olaf",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 51.83,
+        "first9Average": 71,
+        "dartsThrown": 29,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 4,
+        "checkoutPercent": 25,
+        "highestFinish": 12,
+        "bestLegDarts": 29,
+        "count180": 0,
+        "count140": 0,
+        "count100": 1,
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D12": {
+            "att": 2,
+            "hit": 0
+          },
+          "D6": {
+            "att": 2,
+            "hit": 1
+          }
+        }
+      },
+      {
+        "playerId": 12,
+        "playerName": "Boris",
+        "autodartsName": "boris",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 23.8,
+        "first9Average": 28.67,
+        "dartsThrown": 30,
+        "score": 238,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 0,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 1,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 36,
+            "rem": 465,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S9",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.123,
+                -0.204
+              ],
+              [
+                -0.36,
+                0.205
+              ],
+              [
+                -0.063,
+                0.521
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 85,
+            "rem": 416,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "T20"
+            ],
+            "f9xy": [
+              [
+                0.108,
+                0.799
+              ],
+              [
+                -0.115,
+                0.454
+              ],
+              [
+                0.073,
+                0.586
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 25,
+            "rem": 440,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "25",
+              "M5",
+              "M1"
+            ],
+            "f9xy": [
+              [
+                0.067,
+                -0.04
+              ],
+              [
+                -0.324,
+                1.04
+              ],
+              [
+                0.298,
+                1.015
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 83,
+            "rem": 333,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S20",
+              "T1"
+            ],
+            "f9xy": [
+              [
+                -0.061,
+                0.606
+              ],
+              [
+                0.067,
+                0.653
+              ],
+              [
+                0.108,
+                0.584
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 25,
+            "rem": 415,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "M5",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.117,
+                0.514
+              ],
+              [
+                -0.253,
+                1.009
+              ],
+              [
+                -0.091,
+                0.669
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 45,
+            "rem": 288,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                0.082,
+                0.672
+              ],
+              [
+                -0.064,
+                0.667
+              ],
+              [
+                -0.147,
+                0.53
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 36,
+            "rem": 379,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "S18",
+              "S9"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 11,
+            "rem": 277,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S5",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 3,
+            "rem": 376,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 30,
+            "rem": 247,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 37,
+            "rem": 339,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "S5",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 101,
+            "rem": 146,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D20",
+              "T20",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 9,
+            "rem": 330,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S4",
+              "M20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 39,
+            "rem": 107,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S1",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 18,
+            "rem": 312,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S5",
+              "S12"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 65,
+            "rem": 42,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "T20",
+              "M10"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 14,
+            "rem": 298,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S6",
+              "T1",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 30,
+            "rem": 12,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T6",
+              "M9",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 35,
+            "rem": 263,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "S14"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 12,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M13",
+              "D6"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bf4-7217-7b4e-a292-73e81e5e04fe",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 7,
+    "createdAt": "2026-08-16T19:03:01.462384Z",
+    "players": [
+      {
+        "playerId": 34,
+        "playerName": "Marvin",
+        "autodartsName": "marvin",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 51.25,
+        "first9Average": 46.33,
+        "dartsThrown": 24,
+        "score": 410,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 0,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 1,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
+      },
+      {
+        "playerId": 7,
+        "playerName": "Jensmann",
+        "autodartsName": "jensmann",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 57.81,
+        "first9Average": 43.33,
+        "dartsThrown": 26,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 2,
+        "checkoutPercent": 50,
+        "highestFinish": 19,
+        "bestLegDarts": 26,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D8": {
+            "att": 1,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 0,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 460,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.025,
+                0.651
+              ],
+              [
+                0.101,
+                0.419
+              ],
+              [
+                0.049,
+                0.386
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 11,
+            "rem": 490,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S5",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                0.158,
+                0.679
+              ],
+              [
+                -0.204,
+                0.614
+              ],
+              [
+                -0.131,
+                0.625
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 45,
+            "rem": 415,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.067,
+                0.722
+              ],
+              [
+                -0.105,
+                0.49
+              ],
+              [
+                0.017,
+                0.695
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 33,
+            "rem": 457,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S19",
+              "S7"
+            ],
+            "f9xy": [
+              [
+                -0.334,
+                -0.443
+              ],
+              [
+                -0.119,
+                -0.472
+              ],
+              [
+                -0.172,
+                -0.279
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 44,
+            "rem": 371,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "S19"
+            ],
+            "f9xy": [
+              [
+                -0.027,
+                0.641
+              ],
+              [
+                -0.225,
+                0.675
+              ],
+              [
+                -0.235,
+                -0.73
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 95,
+            "rem": 362,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "T19"
+            ],
+            "f9xy": [
+              [
+                -0.209,
+                -0.676
+              ],
+              [
+                -0.218,
+                -0.511
+              ],
+              [
+                -0.139,
+                -0.582
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 95,
+            "rem": 276,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T5",
+              "T20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 17,
+            "rem": 345,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S3",
+              "S7"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 58,
+            "rem": 218,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S19",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 57,
+            "rem": 288,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 45,
+            "rem": 173,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 133,
+            "rem": 155,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T19",
+              "T19",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 83,
+            "rem": 90,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S19",
+              "S4"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 19,
+            "rem": 136,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S17",
+              "S1",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 71,
+            "rem": 19,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "T14",
+              "S9"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 45,
+            "rem": 91,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 19,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "D8"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bd2-68d5-73f2-8651-d23f07fe059e",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 34,
+    "createdAt": "2026-08-16T18:25:46.127918Z",
+    "players": [
+      {
+        "playerId": 20,
+        "playerName": "Olaf",
+        "autodartsName": "olaf",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 41.58,
+        "first9Average": 63.33,
+        "dartsThrown": 36,
+        "score": 499,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 2,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 1,
+        "coByDouble": {
+          "D2": {
+            "att": 1,
+            "hit": 0
+          },
+          "D1": {
+            "att": 1,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "playerId": 34,
+        "playerName": "Marvin",
+        "autodartsName": "marvin",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 41.75,
+        "first9Average": 39,
+        "dartsThrown": 36,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 2,
+        "checkoutPercent": 50,
+        "highestFinish": 37,
+        "bestLegDarts": 36,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D8": {
+            "att": 1,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 1,
+        "turns": [
+          {
+            "p": 0,
+            "pts": 60,
+            "rem": 441,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                0.025,
+                0.536
+              ],
+              [
+                -0.076,
+                0.639
+              ],
+              [
+                0.01,
+                0.819
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 31,
+            "rem": 470,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T5",
+              "T5",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                -0.132,
+                0.563
+              ],
+              [
+                -0.165,
+                0.549
+              ],
+              [
+                0.084,
+                0.413
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 45,
+            "rem": 396,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.079,
+                0.644
+              ],
+              [
+                0.106,
+                0.756
+              ],
+              [
+                -0.095,
+                0.431
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 45,
+            "rem": 425,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S7",
+              "S19"
+            ],
+            "f9xy": [
+              [
+                -0.183,
+                -0.661
+              ],
+              [
+                -0.374,
+                -0.671
+              ],
+              [
+                -0.183,
+                -0.648
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 85,
+            "rem": 311,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "T20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.068,
+                0.405
+              ],
+              [
+                -0.076,
+                0.604
+              ],
+              [
+                0.076,
+                0.872
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 384,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "S3"
+            ],
+            "f9xy": [
+              [
+                -0.176,
+                -0.612
+              ],
+              [
+                -0.243,
+                -0.855
+              ],
+              [
+                -0.084,
+                -0.807
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 43,
+            "rem": 268,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S5",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 29,
+            "rem": 355,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S3",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 14,
+            "rem": 254,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 55,
+            "rem": 300,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S17",
+              "S19",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 25,
+            "rem": 229,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T5",
+              "S5",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 47,
+            "rem": 253,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 81,
+            "rem": 148,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "T20",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 54,
+            "rem": 199,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T12",
+              "T5",
+              "T1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 13,
+            "rem": 135,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S7",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 54,
+            "rem": 145,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S16",
+              "S19",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 59,
+            "rem": 76,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 59,
+            "rem": 86,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "T7",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 76,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M16",
+              "M16",
+              "M16"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 29,
+            "rem": 57,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S5",
+              "D3"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 53,
+            "rem": 23,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "T10",
+              "S16"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 20,
+            "rem": 37,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S3",
+              "S10"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 21,
+            "rem": 2,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S2",
+              "M1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 37,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "D8"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00c13-78a1-7267-8fb2-3cfa86d236c4",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 34,
+    "createdAt": "2026-08-16T19:37:24.989205Z",
+    "players": [
+      {
+        "playerId": 19,
+        "playerName": "Nils",
+        "autodartsName": "nils",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 38.55,
+        "first9Average": 35,
+        "dartsThrown": 33,
+        "score": 424,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 0,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0
+      },
+      {
+        "playerId": 34,
+        "playerName": "Marvin",
+        "autodartsName": "marvin",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 41.75,
+        "first9Average": 55.33,
+        "dartsThrown": 36,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 3,
+        "checkoutPercent": 33.3,
+        "highestFinish": 32,
+        "bestLegDarts": 36,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D16": {
+            "att": 1,
+            "hit": 0
+          },
+          "D8": {
+            "att": 2,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 0,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 85,
+            "rem": 416,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "T20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.216,
+                0.652
+              ],
+              [
+                0,
+                0.577
+              ],
+              [
+                -0.038,
+                0.666
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 20,
+            "rem": 481,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S1",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                0.278,
+                0.376
+              ],
+              [
+                0.088,
+                0.468
+              ],
+              [
+                0.157,
+                0.63
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 45,
+            "rem": 371,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.217,
+                0.452
+              ],
+              [
+                0.032,
+                0.401
+              ],
+              [
+                -0.069,
+                0.511
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 45,
+            "rem": 436,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.141,
+                0.759
+              ],
+              [
+                0.031,
+                0.682
+              ],
+              [
+                -0.008,
+                0.721
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 36,
+            "rem": 335,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T5",
+              "S20",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                -0.148,
+                0.578
+              ],
+              [
+                0.011,
+                0.429
+              ],
+              [
+                0.068,
+                0.369
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 40,
+            "rem": 396,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S19",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                0.028,
+                0.435
+              ],
+              [
+                -0.298,
+                -0.779
+              ],
+              [
+                0.161,
+                0.521
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 11,
+            "rem": 324,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S1",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 355,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 60,
+            "rem": 264,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 20,
+            "rem": 335,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M20",
+              "M20",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 40,
+            "rem": 224,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T5",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 58,
+            "rem": 277,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S19",
+              "D19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 57,
+            "rem": 167,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 20,
+            "rem": 257,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T1",
+              "S1",
+              "S16"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 59,
+            "rem": 108,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 56,
+            "rem": 201,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S20",
+              "S18"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 26,
+            "rem": 82,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T1",
+              "S3",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 44,
+            "rem": 157,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S4",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 24,
+            "rem": 58,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S20",
+              "S3"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 26,
+            "rem": 131,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "S7",
+              "S16"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 26,
+            "rem": 32,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S11",
+              "S10",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 54,
+            "rem": 77,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S20",
+              "T5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 32,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S16",
+              "M16",
+              "D8"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bcb-be89-7a67-bb5b-82832d262872",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 21,
+    "createdAt": "2026-08-16T18:18:46.937707Z",
+    "players": [
+      {
+        "playerId": 27,
+        "playerName": "Andi F.",
+        "autodartsName": "andi",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 35.64,
+        "first9Average": 37,
+        "dartsThrown": 42,
+        "score": 499,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 4,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 1,
+        "coByDouble": {
+          "D9": {
+            "att": 2,
+            "hit": 0
+          },
+          "D2": {
+            "att": 2,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "playerId": 21,
+        "playerName": "Nino",
+        "autodartsName": "nino",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 37.58,
+        "first9Average": 31.33,
+        "dartsThrown": 40,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 7,
+        "checkoutPercent": 14.3,
+        "highestFinish": 8,
+        "bestLegDarts": 40,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 4,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D16": {
+            "att": 3,
+            "hit": 0
+          },
+          "D8": {
+            "att": 1,
+            "hit": 0
+          },
+          "D4": {
+            "att": 3,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 1,
+        "turns": [
+          {
+            "p": 0,
+            "pts": 35,
+            "rem": 466,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S13",
+              "S4"
+            ],
+            "f9xy": [
+              [
+                0.499,
+                0.634
+              ],
+              [
+                0.447,
+                0.129
+              ],
+              [
+                0.401,
+                0.373
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 37,
+            "rem": 464,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "D12",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                -0.207,
+                0.379
+              ],
+              [
+                -0.503,
+                0.803
+              ],
+              [
+                0.074,
+                0.36
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 24,
+            "rem": 442,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S18",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                0.119,
+                0.63
+              ],
+              [
+                0.562,
+                0.581
+              ],
+              [
+                -0.181,
+                0.648
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 44,
+            "rem": 420,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T5",
+              "S20",
+              "S9"
+            ],
+            "f9xy": [
+              [
+                -0.153,
+                0.558
+              ],
+              [
+                0.036,
+                0.497
+              ],
+              [
+                -0.314,
+                0.204
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 52,
+            "rem": 390,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S12",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                0.105,
+                0.914
+              ],
+              [
+                -0.286,
+                0.35
+              ],
+              [
+                -0.061,
+                0.78
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 13,
+            "rem": 407,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S5",
+              "T1"
+            ],
+            "f9xy": [
+              [
+                -0.144,
+                0.806
+              ],
+              [
+                -0.11,
+                0.289
+              ],
+              [
+                0.124,
+                0.579
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 79,
+            "rem": 311,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S1",
+              "S18"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 23,
+            "rem": 384,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S19",
+              "S3"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 25,
+            "rem": 286,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "M5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 65,
+            "rem": 319,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "D20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 33,
+            "rem": 253,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S4",
+              "S9",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 76,
+            "rem": 243,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "T12"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 32,
+            "rem": 221,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "M1",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 24,
+            "rem": 219,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T1",
+              "S1",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 42,
+            "rem": 179,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S4",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 24,
+            "rem": 195,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S1",
+              "S18"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 11,
+            "rem": 168,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S5",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 60,
+            "rem": 135,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 50,
+            "rem": 118,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "25",
+              "S5",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 81,
+            "rem": 54,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "T20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 58,
+            "rem": 60,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D5",
+              "S12",
+              "T12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 22,
+            "rem": 32,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M14",
+              "S11",
+              "S11"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 25,
+            "rem": 35,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M1",
+              "S5",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 16,
+            "rem": 16,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M16",
+              "M16",
+              "S16"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 26,
+            "rem": 9,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S17",
+              "M14",
+              "S9"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 8,
+            "rem": 8,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S8",
+              "M4",
+              "M4"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 7,
+            "rem": 2,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "M17",
+              "S2"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 8,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D4"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bd3-8cd3-7582-9e13-0f8f5e27b296",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 7,
+    "createdAt": "2026-08-16T18:26:57.388209Z",
+    "players": [
+      {
+        "playerId": 7,
+        "playerName": "Jensmann",
+        "autodartsName": "jensmann",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 71.57,
+        "first9Average": 68,
+        "dartsThrown": 21,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 3,
+        "checkoutPercent": 33.3,
+        "highestFinish": 25,
+        "bestLegDarts": 21,
+        "count180": 0,
+        "count140": 0,
+        "count100": 2,
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "BULL": {
+            "att": 1,
+            "hit": 0
+          },
+          "D8": {
+            "att": 2,
+            "hit": 1
+          }
+        }
+      },
+      {
+        "playerId": 21,
+        "playerName": "Nino",
+        "autodartsName": "nino",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 49,
+        "first9Average": 60.33,
+        "dartsThrown": 18,
+        "score": 294,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 0,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 0,
+        "turns": [
+          {
+            "p": 0,
+            "pts": 45,
+            "rem": 456,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.119,
+                0.491
+              ],
+              [
+                0.017,
+                0.474
+              ],
+              [
+                -0.002,
+                0.537
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 40,
+            "rem": 461,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "T5"
+            ],
+            "f9xy": [
+              [
+                0.113,
+                0.916
+              ],
+              [
+                -0.169,
+                0.689
+              ],
+              [
+                -0.212,
+                0.559
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 100,
+            "rem": 356,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "T20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                0.021,
+                0.459
+              ],
+              [
+                0.042,
+                0.6
+              ],
+              [
+                -0.021,
+                0.686
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 44,
+            "rem": 417,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S12",
+              "S12"
+            ],
+            "f9xy": [
+              [
+                -0.085,
+                0.634
+              ],
+              [
+                -0.473,
+                0.481
+              ],
+              [
+                -0.259,
+                0.285
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 59,
+            "rem": 297,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S19"
+            ],
+            "f9xy": [
+              [
+                -0.065,
+                0.653
+              ],
+              [
+                0.079,
+                0.665
+              ],
+              [
+                -0.183,
+                -0.605
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 97,
+            "rem": 320,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "T12",
+              "T20"
+            ],
+            "f9xy": [
+              [
+                0.176,
+                0.437
+              ],
+              [
+                -0.285,
+                0.499
+              ],
+              [
+                0.011,
+                0.61
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 77,
+            "rem": 220,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "T20",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 40,
+            "rem": 280,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T5",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 90,
+            "rem": 130,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T5",
+              "T20",
+              "T5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 49,
+            "rem": 231,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S9",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 105,
+            "rem": 25,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "T20",
+              "25"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 24,
+            "rem": 207,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "T1",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 25,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "M8",
+              "D8"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00c0a-df6c-71e1-a613-e8a803233f8b",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 19,
+    "createdAt": "2026-08-16T19:27:33.90153Z",
+    "players": [
+      {
+        "playerId": 37,
+        "playerName": "Plöffi",
+        "autodartsName": "kalle",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 35.23,
+        "first9Average": 24,
+        "dartsThrown": 39,
+        "score": 458,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 0,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
+      },
+      {
+        "playerId": 19,
+        "playerName": "Nils",
+        "autodartsName": "nils",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 37.58,
+        "first9Average": 27.67,
+        "dartsThrown": 40,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 5,
+        "checkoutPercent": 20,
+        "highestFinish": 32,
+        "bestLegDarts": 40,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D16": {
+            "att": 5,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 0,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 31,
+            "rem": 470,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S7",
+              "S19"
+            ],
+            "f9xy": [
+              [
+                -0.1,
+                0.522
+              ],
+              [
+                -0.406,
+                -0.53
+              ],
+              [
+                -0.297,
+                -0.661
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 17,
+            "rem": 484,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S5",
+              "S7"
+            ],
+            "f9xy": [
+              [
+                -0.196,
+                0.48
+              ],
+              [
+                -0.133,
+                0.637
+              ],
+              [
+                -0.348,
+                -0.585
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 2,
+            "rem": 468,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "M19"
+            ],
+            "f9xy": [
+              [
+                0.114,
+                0.302
+              ],
+              [
+                0.067,
+                0.367
+              ],
+              [
+                -0.177,
+                -1.056
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 14,
+            "rem": 470,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S12",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                0.088,
+                0.39
+              ],
+              [
+                -0.085,
+                0.114
+              ],
+              [
+                0.126,
+                0.425
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 50,
+            "rem": 418,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "D5"
+            ],
+            "f9xy": [
+              [
+                -0.025,
+                0.737
+              ],
+              [
+                0.053,
+                0.655
+              ],
+              [
+                -0.209,
+                0.924
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 429,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "S3"
+            ],
+            "f9xy": [
+              [
+                -0.183,
+                -0.618
+              ],
+              [
+                -0.275,
+                -0.882
+              ],
+              [
+                -0.092,
+                -0.78
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 3,
+            "rem": 415,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 64,
+            "rem": 365,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "M7",
+              "T19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 374,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 324,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "S3"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 42,
+            "rem": 332,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S16",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 10,
+            "rem": 314,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "S7",
+              "M19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 98,
+            "rem": 234,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S19",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 43,
+            "rem": 271,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D3",
+              "T7",
+              "S16"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 193,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 230,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 83,
+            "rem": 110,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T19",
+              "S19",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 30,
+            "rem": 200,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S5",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 42,
+            "rem": 68,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S3",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 45,
+            "rem": 155,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 23,
+            "rem": 45,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M12",
+              "S12",
+              "S11"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 114,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 13,
+            "rem": 32,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S10",
+              "S3",
+              "M7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 47,
+            "rem": 67,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S7"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 32,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M16",
+              "M16",
+              "M16"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 24,
+            "rem": 43,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S2",
+              "S3",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 32,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D16"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00be3-f6de-70df-8760-1855337af05b",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 37,
+    "createdAt": "2026-08-16T18:45:09.285124Z",
+    "players": [
+      {
+        "playerId": 35,
+        "playerName": "Taro",
+        "autodartsName": "taro",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 33.85,
+        "first9Average": 22.67,
+        "dartsThrown": 39,
+        "score": 440,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 0,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0
+      },
+      {
+        "playerId": 37,
+        "playerName": "Plöffi",
+        "autodartsName": "kalle",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 37.58,
+        "first9Average": 34.67,
+        "dartsThrown": 40,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 9,
+        "checkoutPercent": 11.1,
+        "highestFinish": 2,
+        "bestLegDarts": 40,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 1,
+        "coByDouble": {
+          "D12": {
+            "att": 1,
+            "hit": 0
+          },
+          "D6": {
+            "att": 5,
+            "hit": 0
+          },
+          "D1": {
+            "att": 1,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 0,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 23,
+            "rem": 478,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D5",
+              "S12",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                -0.265,
+                0.922
+              ],
+              [
+                -0.25,
+                0.421
+              ],
+              [
+                0.218,
+                0.851
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 16,
+            "rem": 485,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S2",
+              "S2",
+              "S12"
+            ],
+            "f9xy": [
+              [
+                0.219,
+                -0.341
+              ],
+              [
+                0.199,
+                -0.216
+              ],
+              [
+                -0.27,
+                0.306
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 60,
+            "rem": 418,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.047,
+                0.408
+              ],
+              [
+                -0.084,
+                0.815
+              ],
+              [
+                -0.075,
+                0.549
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 3,
+            "rem": 482,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S2",
+              "S1",
+              "MISS"
+            ],
+            "f9xy": [
+              [
+                0.237,
+                -0.324
+              ],
+              [
+                0.117,
+                0.638
+              ],
+              null
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 21,
+            "rem": 397,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S13",
+              "S3"
+            ],
+            "f9xy": [
+              [
+                -0.124,
+                0.316
+              ],
+              [
+                0.185,
+                0.054
+              ],
+              [
+                0.007,
+                -0.72
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 49,
+            "rem": 433,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S16",
+              "S8",
+              "25"
+            ],
+            "f9xy": [
+              [
+                -0.222,
+                -0.209
+              ],
+              [
+                -0.11,
+                -0.052
+              ],
+              [
+                -0.076,
+                -0.032
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 54,
+            "rem": 343,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D19",
+              "T3",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 16,
+            "rem": 417,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M19",
+              "D8",
+              "M19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 43,
+            "rem": 300,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S17",
+              "S19",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 39,
+            "rem": 378,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S17",
+              "S9",
+              "S13"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 58,
+            "rem": 242,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 49,
+            "rem": 329,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T16",
+              "S1",
+              "M5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 23,
+            "rem": 219,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "M5",
+              "S18"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 288,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S9",
+              "S14"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 39,
+            "rem": 180,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S18",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 32,
+            "rem": 256,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "M9",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 23,
+            "rem": 157,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S4",
+              "S18",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 53,
+            "rem": 203,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T16",
+              "S5",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 76,
+            "rem": 81,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "D19",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 16,
+            "rem": 187,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "T5",
+              "M1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 69,
+            "rem": 12,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T19",
+              "S12",
+              "M6"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 40,
+            "rem": 147,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "S13",
+              "S15"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 12,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S13",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 27,
+            "rem": 120,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "S10",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 10,
+            "rem": 2,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M10",
+              "M10",
+              "S10"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 59,
+            "rem": 61,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S8",
+              "T13",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 2,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D1"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bdb-802e-7228-b427-09d70831e48b",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 20,
+    "createdAt": "2026-08-16T18:35:41.025647Z",
+    "players": [
+      {
+        "playerId": 27,
+        "playerName": "Andi F.",
+        "autodartsName": "andi",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 38.67,
+        "first9Average": 37.67,
+        "dartsThrown": 27,
+        "score": 348,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 0,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
+      },
+      {
+        "playerId": 20,
+        "playerName": "Olaf",
+        "autodartsName": "olaf",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 51.83,
+        "first9Average": 33.67,
+        "dartsThrown": 29,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 3,
+        "checkoutPercent": 33.3,
+        "highestFinish": 40,
+        "bestLegDarts": 29,
+        "count180": 0,
+        "count140": 0,
+        "count100": 1,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D20": {
+            "att": 2,
+            "hit": 0
+          },
+          "D10": {
+            "att": 1,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 0,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 460,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                0.131,
+                0.683
+              ],
+              [
+                -0.068,
+                0.529
+              ],
+              [
+                0.057,
+                0.839
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 80,
+            "rem": 421,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S20",
+              "M20"
+            ],
+            "f9xy": [
+              [
+                -0.014,
+                0.602
+              ],
+              [
+                -0.091,
+                0.865
+              ],
+              [
+                0.003,
+                1.147
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 45,
+            "rem": 415,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.062,
+                0.69
+              ],
+              [
+                -0.089,
+                0.697
+              ],
+              [
+                -0.173,
+                0.644
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 3,
+            "rem": 418,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D1",
+              "S1",
+              "M18"
+            ],
+            "f9xy": [
+              [
+                0.381,
+                0.89
+              ],
+              [
+                0.15,
+                0.733
+              ],
+              [
+                0.694,
+                0.771
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 15,
+            "rem": 400,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S5",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.219,
+                0.682
+              ],
+              [
+                -0.218,
+                0.606
+              ],
+              [
+                -0.37,
+                0.833
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 30,
+            "rem": 388,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.045,
+                0.681
+              ],
+              [
+                -0.141,
+                0.684
+              ],
+              [
+                -0.259,
+                0.871
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 70,
+            "rem": 330,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "T20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 347,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S4",
+              "D18"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 134,
+            "rem": 196,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T18",
+              "T20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 37,
+            "rem": 310,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 36,
+            "rem": 160,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "T5",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 44,
+            "rem": 266,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S12",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 40,
+            "rem": 120,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "T5",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 23,
+            "rem": 243,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S13",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 52,
+            "rem": 68,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S12",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 40,
+            "rem": 203,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M4",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 28,
+            "rem": 40,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "S16",
+              "M20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 50,
+            "rem": 153,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S12",
+              "S18"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 40,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "D10"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bcb-8be8-73fd-8120-1622e7f7b582",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 19,
+    "createdAt": "2026-08-16T18:18:23.200205Z",
+    "players": [
+      {
+        "playerId": 8,
+        "playerName": "Lea",
+        "autodartsName": "lea",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 31.38,
+        "first9Average": 29.67,
+        "dartsThrown": 39,
+        "score": 408,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 0,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
+      },
+      {
+        "playerId": 19,
+        "playerName": "Nils",
+        "autodartsName": "nils",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 36.66,
+        "first9Average": 47,
+        "dartsThrown": 41,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 1,
+        "checkoutPercent": 100,
+        "highestFinish": 52,
+        "bestLegDarts": 41,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D16": {
+            "att": 1,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 0,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 28,
+            "rem": 473,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S8",
+              "S19"
+            ],
+            "f9xy": [
+              [
+                0.145,
+                0.494
+              ],
+              [
+                -0.505,
+                -0.245
+              ],
+              [
+                -0.172,
+                -0.711
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 22,
+            "rem": 479,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S2",
+              "S12",
+              "S8"
+            ],
+            "f9xy": [
+              [
+                0.241,
+                -0.448
+              ],
+              [
+                -0.13,
+                0.148
+              ],
+              [
+                -0.535,
+                -0.154
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 81,
+            "rem": 392,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "T20"
+            ],
+            "f9xy": [
+              [
+                0.003,
+                0.319
+              ],
+              [
+                0.054,
+                0.208
+              ],
+              [
+                -0.084,
+                0.6
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 44,
+            "rem": 435,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S4",
+              "T12",
+              "S4"
+            ],
+            "f9xy": [
+              [
+                0.306,
+                0.188
+              ],
+              [
+                -0.283,
+                0.536
+              ],
+              [
+                0.518,
+                0.441
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 32,
+            "rem": 360,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S10",
+              "S18",
+              "S4"
+            ],
+            "f9xy": [
+              [
+                0.266,
+                -0.121
+              ],
+              [
+                0.27,
+                0.394
+              ],
+              [
+                0.444,
+                0.299
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 23,
+            "rem": 412,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S13",
+              "S5",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                0.254,
+                0.061
+              ],
+              [
+                -0.102,
+                0.529
+              ],
+              [
+                -0.15,
+                0.519
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 23,
+            "rem": 337,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S1",
+              "S17"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 43,
+            "rem": 369,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "S18"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 13,
+            "rem": 324,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S5",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 16,
+            "rem": 353,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "T1",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 36,
+            "rem": 288,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S5",
+              "S13"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 19,
+            "rem": 334,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S10",
+              "S9",
+              "M5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 45,
+            "rem": 243,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 29,
+            "rem": 305,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S4",
+              "S5",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 20,
+            "rem": 223,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S18",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 21,
+            "rem": 284,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "M20",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 26,
+            "rem": 197,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S4",
+              "S17"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 14,
+            "rem": 270,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 47,
+            "rem": 150,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "T7",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 81,
+            "rem": 189,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S20",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 23,
+            "rem": 127,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S3",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 44,
+            "rem": 145,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 47,
+            "rem": 80,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S7",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 29,
+            "rem": 116,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S2",
+              "S7"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 28,
+            "rem": 52,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 23,
+            "rem": 93,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S17",
+              "D3",
+              "M7"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 52,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "D16"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00be2-0b68-702f-a5f2-f339b2c79172",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 9,
+    "createdAt": "2026-08-16T18:42:50.977794Z",
+    "players": [
+      {
+        "playerId": 9,
+        "playerName": "Jan",
+        "autodartsName": "jan",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 22.43,
+        "first9Average": 24,
+        "dartsThrown": 67,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 26,
+        "checkoutPercent": 3.8,
+        "highestFinish": 2,
+        "bestLegDarts": 67,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 1,
+        "coByDouble": {
+          "D14": {
+            "att": 1,
+            "hit": 0
+          },
+          "D7": {
+            "att": 5,
+            "hit": 0
+          },
+          "D2": {
+            "att": 11,
+            "hit": 0
+          },
+          "D1": {
+            "att": 6,
+            "hit": 1
+          }
+        }
+      },
+      {
+        "playerId": 8,
+        "playerName": "Lea",
+        "autodartsName": "lea",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 21.61,
+        "first9Average": 44.33,
+        "dartsThrown": 69,
+        "score": 497,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 31,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 1,
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D14": {
+            "att": 1,
+            "hit": 0
+          },
+          "D4": {
+            "att": 8,
+            "hit": 0
+          },
+          "D2": {
+            "att": 17,
+            "hit": 0
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 1,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 30,
+            "rem": 471,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "S9",
+              "S12"
+            ],
+            "f9xy": [
+              [
+                -0.401,
+                0.355
+              ],
+              [
+                -0.379,
+                0.264
+              ],
+              [
+                -0.311,
+                0.36
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 26,
+            "rem": 475,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S11",
+              "S15",
+              "M20"
+            ],
+            "f9xy": [
+              [
+                -0.533,
+                -0.05
+              ],
+              [
+                0.6,
+                -0.371
+              ],
+              [
+                0.125,
+                1.034
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 46,
+            "rem": 425,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S12",
+              "S16"
+            ],
+            "f9xy": [
+              [
+                0.212,
+                0.289
+              ],
+              [
+                -0.296,
+                0.445
+              ],
+              [
+                -0.157,
+                -0.127
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 31,
+            "rem": 444,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S12",
+              "S14"
+            ],
+            "f9xy": [
+              [
+                -0.185,
+                0.739
+              ],
+              [
+                -0.294,
+                0.471
+              ],
+              [
+                -0.253,
+                0.082
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 57,
+            "rem": 368,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T12",
+              "S20",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                -0.293,
+                0.498
+              ],
+              [
+                0.058,
+                0.477
+              ],
+              [
+                0.054,
+                0.238
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 15,
+            "rem": 429,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S5",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.108,
+                0.338
+              ],
+              [
+                -0.05,
+                0.255
+              ],
+              [
+                -0.157,
+                0.828
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 43,
+            "rem": 325,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S5",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 34,
+            "rem": 395,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "S5",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 44,
+            "rem": 281,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "T14"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 37,
+            "rem": 358,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S12",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 20,
+            "rem": 261,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S14",
+              "S1",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 54,
+            "rem": 304,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M19",
+              "D19",
+              "S16"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 30,
+            "rem": 231,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 64,
+            "rem": 240,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S16",
+              "M3",
+              "T16"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 56,
+            "rem": 175,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S18",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 11,
+            "rem": 229,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "MISS",
+              "S8"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 13,
+            "rem": 162,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "T1",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 24,
+            "rem": 205,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S17",
+              "M3"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 125,
+            "rem": 37,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S20",
+              "T15"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 63,
+            "rem": 142,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D1",
+              "T20",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 37,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "T14",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 37,
+            "rem": 105,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 20,
+            "rem": 17,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "M14",
+              "S11"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 38,
+            "rem": 67,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S14",
+              "S14",
+              "S10"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 17,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "M14",
+              "S14",
+              "S18"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 53,
+            "rem": 14,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S19",
+              "S14"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 9,
+            "rem": 8,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "M13",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 14,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "MISS",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 8,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "M18",
+              "S18",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 7,
+            "rem": 7,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M7",
+              "S7",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 8,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M13",
+              "M4",
+              "M4"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 3,
+            "rem": 4,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M17",
+              "S3",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 4,
+            "rem": 4,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S4",
+              "M17",
+              "M17"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 4,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "MISS",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 4,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "MISS",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 4,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M3",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 4,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "D17",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 4,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "M3",
+              "S2",
+              "T6"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 4,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S17",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 2,
+            "rem": 2,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M15",
+              "S2",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 4,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "M17",
+              "S17",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 2,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "M20",
+              "S13",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 4,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M17",
+              "M2",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 2,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 4,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M17",
+              "M17",
+              "M2"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 2,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D1"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bd4-a9ff-72ae-9df2-a833dbf0d1c0",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 19,
+    "createdAt": "2026-08-16T18:28:17.101751Z",
+    "players": [
+      {
+        "playerId": 19,
+        "playerName": "Nils",
+        "autodartsName": "nils",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 48.48,
+        "first9Average": 36.67,
+        "dartsThrown": 31,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 2,
+        "checkoutPercent": 50,
+        "highestFinish": 10,
+        "bestLegDarts": 31,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 3,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D5": {
+            "att": 2,
+            "hit": 1
+          }
+        }
+      },
+      {
+        "playerId": 37,
+        "playerName": "Plöffi",
+        "autodartsName": "kalle",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 47.9,
+        "first9Average": 67.67,
+        "dartsThrown": 30,
+        "score": 479,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 2,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 4,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D11": {
+            "att": 2,
+            "hit": 0
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 0,
+        "turns": [
+          {
+            "p": 0,
+            "pts": 37,
+            "rem": 464,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S12",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.251,
+                0.861
+              ],
+              [
+                -0.304,
+                0.58
+              ],
+              [
+                0.046,
+                0.727
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 95,
+            "rem": 406,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "T19"
+            ],
+            "f9xy": [
+              [
+                -0.249,
+                -0.885
+              ],
+              null,
+              null
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 44,
+            "rem": 420,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S4",
+              "S20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                0.312,
+                0.191
+              ],
+              [
+                -0.105,
+                0.72
+              ],
+              [
+                0.08,
+                0.937
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 29,
+            "rem": 377,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S7",
+              "S3"
+            ],
+            "f9xy": [
+              [
+                -0.099,
+                -0.506
+              ],
+              [
+                -0.439,
+                -0.509
+              ],
+              [
+                -0.054,
+                -0.509
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 29,
+            "rem": 391,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "S19",
+              "S7"
+            ],
+            "f9xy": [
+              [
+                -0.089,
+                -0.914
+              ],
+              [
+                -0.328,
+                -0.659
+              ],
+              [
+                -0.381,
+                -0.535
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 79,
+            "rem": 298,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "S19",
+              "T19"
+            ],
+            "f9xy": [
+              [
+                -0.077,
+                -0.734
+              ],
+              [
+                -0.23,
+                -0.605
+              ],
+              [
+                -0.102,
+                -0.566
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 77,
+            "rem": 314,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "T19",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 36,
+            "rem": 262,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "M19",
+              "S17"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 58,
+            "rem": 256,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 30,
+            "rem": 232,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S7",
+              "S16"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 77,
+            "rem": 179,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S1",
+              "S16"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 83,
+            "rem": 149,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S20",
+              "T1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 138,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 43,
+            "rem": 106,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S3"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 42,
+            "rem": 96,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S3",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 22,
+            "rem": 84,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S8",
+              "S5",
+              "S9"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 26,
+            "rem": 70,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S2",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 62,
+            "rem": 22,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S19",
+              "D18"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 60,
+            "rem": 10,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S15",
+              "T15",
+              "M12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 22,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S11",
+              "S18",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 10,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D5"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00c01-26e7-749c-a7cd-22ad16a46e3c",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 37,
+    "createdAt": "2026-08-16T19:17:06.225701Z",
+    "players": [
+      {
+        "playerId": 37,
+        "playerName": "Plöffi",
+        "autodartsName": "kalle",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 34.95,
+        "first9Average": 28,
+        "dartsThrown": 43,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 4,
+        "checkoutPercent": 25,
+        "highestFinish": 20,
+        "bestLegDarts": 43,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D10": {
+            "att": 3,
+            "hit": 1
+          }
+        }
+      },
+      {
+        "playerId": 39,
+        "playerName": "Frank",
+        "autodartsName": "frank",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 32.73,
+        "first9Average": 16.67,
+        "dartsThrown": 45,
+        "score": 491,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 10,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 2,
+        "count60": 0,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D10": {
+            "att": 1,
+            "hit": 0
+          },
+          "D5": {
+            "att": 6,
+            "hit": 0
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 1,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 7,
+            "rem": 494,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S1",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                -0.11,
+                0.641
+              ],
+              [
+                0.121,
+                0.357
+              ],
+              [
+                0.138,
+                0.373
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 460,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.052,
+                0.529
+              ],
+              [
+                0.102,
+                0.5
+              ],
+              [
+                -0.078,
+                0.864
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 28,
+            "rem": 466,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S18",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.17,
+                0.437
+              ],
+              [
+                0.266,
+                0.492
+              ],
+              [
+                -0.163,
+                0.466
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 22,
+            "rem": 438,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                0.191,
+                0.404
+              ],
+              [
+                0.177,
+                0.838
+              ],
+              [
+                0.074,
+                0.897
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 15,
+            "rem": 451,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S5",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.291,
+                0.624
+              ],
+              [
+                -0.258,
+                0.79
+              ],
+              [
+                -0.322,
+                0.87
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 21,
+            "rem": 417,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "S19"
+            ],
+            "f9xy": [
+              [
+                0.103,
+                0.49
+              ],
+              [
+                0.213,
+                0.636
+              ],
+              [
+                -0.206,
+                -0.505
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 40,
+            "rem": 411,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S18",
+              "S17"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 45,
+            "rem": 372,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S19",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 25,
+            "rem": 386,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "S19",
+              "S3"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 54,
+            "rem": 318,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "S16"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 45,
+            "rem": 341,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 277,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "S3"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 100,
+            "rem": 241,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 45,
+            "rem": 232,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S19",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 45,
+            "rem": 196,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 29,
+            "rem": 203,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "S19",
+              "S7"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 6,
+            "rem": 190,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D1",
+              "S1",
+              "T1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 22,
+            "rem": 181,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 100,
+            "rem": 90,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "T20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 40,
+            "rem": 141,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 49,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 45,
+            "rem": 96,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S19",
+              "S7"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 29,
+            "rem": 20,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "S1",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 25,
+            "rem": 71,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M3",
+              "S3",
+              "D11"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 10,
+            "rem": 10,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S10",
+              "M5",
+              "M20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 46,
+            "rem": 25,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S19",
+              "S7"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 10,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "M5",
+              "S20",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 5,
+            "rem": 20,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "M15",
+              "M10"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 10,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 20,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D10"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bcd-54f8-74c8-85bb-61e4c5073b00",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 39,
+    "createdAt": "2026-08-16T18:20:39.980132Z",
+    "players": [
+      {
+        "playerId": 35,
+        "playerName": "Taro",
+        "autodartsName": "taro",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 30.63,
+        "first9Average": 48.67,
+        "dartsThrown": 48,
+        "score": 490,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 6,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D11": {
+            "att": 4,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "playerId": 39,
+        "playerName": "Frank",
+        "autodartsName": "frank",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 29.47,
+        "first9Average": 29.67,
+        "dartsThrown": 51,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 5,
+        "checkoutPercent": 20,
+        "highestFinish": 4,
+        "bestLegDarts": 51,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D2": {
+            "att": 4,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 0,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 30,
+            "rem": 471,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "S20",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                -0.241,
+                0.195
+              ],
+              [
+                -0.043,
+                0.502
+              ],
+              [
+                0.287,
+                0.714
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 29,
+            "rem": 472,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S11",
+              "S16",
+              "S2"
+            ],
+            "f9xy": [
+              [
+                -0.771,
+                0.031
+              ],
+              [
+                -0.619,
+                -0.443
+              ],
+              [
+                0.069,
+                -0.09
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 37,
+            "rem": 434,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S12",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                0.007,
+                0.425
+              ],
+              [
+                -0.115,
+                0.158
+              ],
+              [
+                -0.155,
+                0.651
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 74,
+            "rem": 398,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "T12",
+              "S18"
+            ],
+            "f9xy": [
+              [
+                0.013,
+                0.395
+              ],
+              [
+                -0.412,
+                0.463
+              ],
+              [
+                0.348,
+                0.62
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 22,
+            "rem": 412,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S20",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                0.112,
+                0.403
+              ],
+              [
+                -0.046,
+                0.678
+              ],
+              [
+                0.149,
+                0.642
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 43,
+            "rem": 355,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T11",
+              "S6",
+              "S4"
+            ],
+            "f9xy": [
+              [
+                -0.573,
+                -0.002
+              ],
+              [
+                0.795,
+                0.005
+              ],
+              [
+                0.154,
+                0.132
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 47,
+            "rem": 365,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 18,
+            "rem": 337,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M20",
+              "M5",
+              "S18"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 43,
+            "rem": 322,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 37,
+            "rem": 300,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S8",
+              "S13",
+              "S16"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 38,
+            "rem": 284,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S19",
+              "S3",
+              "S16"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 43,
+            "rem": 257,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S3"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 66,
+            "rem": 218,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S1",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 16,
+            "rem": 241,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S15",
+              "M10",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 15,
+            "rem": 203,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M1",
+              "T1",
+              "S12"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 9,
+            "rem": 232,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "D1",
+              "M11"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 3,
+            "rem": 200,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 14,
+            "rem": 218,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "S3",
+              "S8"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 64,
+            "rem": 136,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T1",
+              "T20",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 23,
+            "rem": 195,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "M5",
+              "S14"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 40,
+            "rem": 96,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "M20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 85,
+            "rem": 110,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S15",
+              "BULL",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 48,
+            "rem": 48,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "S20",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 37,
+            "rem": 73,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 43,
+            "rem": 5,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S16",
+              "S7",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 51,
+            "rem": 22,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S14",
+              "D18"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 5,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 22,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "M11",
+              "S8",
+              "S16"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 5,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 11,
+            "rem": 11,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M8",
+              "M8",
+              "S11"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 1,
+            "rem": 4,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M18",
+              "S1",
+              "M1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 11,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S10",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 4,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M2",
+              "M10",
+              "D2"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bd8-5910-7a3c-8af4-4295dd2d114c",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 39,
+    "createdAt": "2026-08-16T18:32:14.926745Z",
+    "players": [
+      {
+        "playerId": 9,
+        "playerName": "Jan",
+        "autodartsName": "jan",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 31.87,
+        "first9Average": 38.33,
+        "dartsThrown": 45,
+        "score": 478,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 0,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
+      },
+      {
+        "playerId": 39,
+        "playerName": "Frank",
+        "autodartsName": "frank",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 31.98,
+        "first9Average": 22.67,
+        "dartsThrown": 47,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 7,
+        "checkoutPercent": 14.3,
+        "highestFinish": 8,
+        "bestLegDarts": 47,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D13": {
+            "att": 2,
+            "hit": 0
+          },
+          "D4": {
+            "att": 4,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 0,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 14,
+            "rem": 487,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "M20",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.231,
+                0.201
+              ],
+              [
+                0.007,
+                1.102
+              ],
+              [
+                -0.125,
+                0.689
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 28,
+            "rem": 473,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "S11",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.372,
+                0.619
+              ],
+              [
+                -0.134,
+                -0.007
+              ],
+              [
+                -0.191,
+                0.909
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 11,
+            "rem": 476,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S3",
+              "S7"
+            ],
+            "f9xy": [
+              [
+                0.342,
+                0.829
+              ],
+              [
+                -0.073,
+                -0.922
+              ],
+              [
+                -0.452,
+                -0.632
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 65,
+            "rem": 408,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S4",
+              "T20",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                0.718,
+                0.485
+              ],
+              [
+                -0.006,
+                0.58
+              ],
+              [
+                0.097,
+                0.305
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 43,
+            "rem": 433,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S18",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.057,
+                0.662
+              ],
+              [
+                0.293,
+                0.476
+              ],
+              [
+                -0.166,
+                0.766
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 22,
+            "rem": 386,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S5",
+              "S16"
+            ],
+            "f9xy": [
+              [
+                0.086,
+                0.476
+              ],
+              [
+                -0.366,
+                0.801
+              ],
+              [
+                -0.312,
+                -0.233
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 78,
+            "rem": 355,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S18",
+              "D20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 29,
+            "rem": 357,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "T9",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 43,
+            "rem": 312,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S18",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 21,
+            "rem": 336,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S20",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 37,
+            "rem": 275,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S18",
+              "S18"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 44,
+            "rem": 292,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T10",
+              "S9",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 54,
+            "rem": 221,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S14"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 55,
+            "rem": 237,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T13",
+              "S1",
+              "T5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 23,
+            "rem": 198,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S1",
+              "S4"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 11,
+            "rem": 226,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S5",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 157,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "S19",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 25,
+            "rem": 201,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "S1",
+              "S12"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 25,
+            "rem": 132,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "M1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 46,
+            "rem": 155,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S16",
+              "D5",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 63,
+            "rem": 69,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T12",
+              "S20",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 3,
+            "rem": 152,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M1",
+              "S1",
+              "S2"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 43,
+            "rem": 26,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S15",
+              "S11",
+              "S17"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 27,
+            "rem": 125,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D1",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 15,
+            "rem": 11,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M2",
+              "M2",
+              "S15"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 29,
+            "rem": 96,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "S20",
+              "M5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 11,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 27,
+            "rem": 69,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S6",
+              "S20",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 3,
+            "rem": 8,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S3",
+              "M13",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 46,
+            "rem": 23,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S20",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 8,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M13",
+              "D4"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bef-a5c5-7685-a45b-51b67daa55be",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 20,
+    "createdAt": "2026-08-16T18:57:47.054082Z",
+    "players": [
+      {
+        "playerId": 9,
+        "playerName": "Jan",
+        "autodartsName": "jan",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 40.1,
+        "first9Average": 45.33,
+        "dartsThrown": 30,
+        "score": 401,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 0,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0
+      },
+      {
+        "playerId": 20,
+        "playerName": "Olaf",
+        "autodartsName": "olaf",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 45.55,
+        "first9Average": 33,
+        "dartsThrown": 33,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 1,
+        "checkoutPercent": 100,
+        "highestFinish": 68,
+        "bestLegDarts": 33,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 4,
+        "count26": 1,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D16": {
+            "att": 1,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 0,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 9,
+            "rem": 492,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T1",
+              "S5",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                0.137,
+                0.571
+              ],
+              [
+                -0.147,
+                0.817
+              ],
+              [
+                0.204,
+                0.474
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 30,
+            "rem": 471,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S9",
+              "S17",
+              "S4"
+            ],
+            "f9xy": [
+              [
+                -0.328,
+                0.231
+              ],
+              [
+                0.047,
+                -0.16
+              ],
+              [
+                0.227,
+                0.186
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 45,
+            "rem": 447,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.042,
+                0.786
+              ],
+              [
+                -0.116,
+                0.822
+              ],
+              [
+                -0.097,
+                0.445
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 66,
+            "rem": 405,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S6",
+              "D20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                0.33,
+                0.016
+              ],
+              [
+                -0.142,
+                0.959
+              ],
+              [
+                -0.025,
+                0.765
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 45,
+            "rem": 402,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                -0.021,
+                0.442
+              ],
+              [
+                -0.096,
+                0.745
+              ],
+              [
+                -0.178,
+                0.396
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 40,
+            "rem": 365,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S8",
+              "S12",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.459,
+                -0.12
+              ],
+              [
+                -0.333,
+                0.381
+              ],
+              [
+                -0.062,
+                0.716
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 30,
+            "rem": 372,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S5",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 31,
+            "rem": 334,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S11",
+              "M20",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 75,
+            "rem": 297,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T18",
+              "S1",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 40,
+            "rem": 294,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 60,
+            "rem": 237,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 23,
+            "rem": 271,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M20",
+              "S20",
+              "T1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 72,
+            "rem": 165,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "D20",
+              "S12"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 45,
+            "rem": 226,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 26,
+            "rem": 139,
+            "bust": 0,
+            "wm": 1,
+            "darts": [
+              "S1",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 58,
+            "rem": 168,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S18",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 32,
+            "rem": 107,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S12",
+              "M20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 36,
+            "rem": 132,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S4",
+              "S12",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 39,
+            "rem": 68,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T5",
+              "S5",
+              "S19"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 32,
+            "rem": 100,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S5",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 68,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S16",
+              "D16"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bdb-a45f-7247-806c-450f5601a750",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 7,
+    "createdAt": "2026-08-16T18:35:49.491512Z",
+    "players": [
+      {
+        "playerId": 7,
+        "playerName": "Jensmann",
+        "autodartsName": "jensmann",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 32.67,
+        "first9Average": 60.67,
+        "dartsThrown": 46,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 18,
+        "checkoutPercent": 5.6,
+        "highestFinish": 2,
+        "bestLegDarts": 46,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 4,
+        "count26": 0,
+        "leberhaken": 1,
+        "coByDouble": {
+          "D20": {
+            "att": 1,
+            "hit": 0
+          },
+          "D10": {
+            "att": 3,
+            "hit": 0
+          },
+          "D5": {
+            "att": 1,
+            "hit": 0
+          },
+          "D2": {
+            "att": 2,
+            "hit": 0
+          },
+          "D1": {
+            "att": 10,
+            "hit": 1
+          }
+        }
+      },
+      {
+        "playerId": 19,
+        "playerName": "Nils",
+        "autodartsName": "nils",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 30.81,
+        "first9Average": 49.33,
+        "dartsThrown": 48,
+        "score": 493,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 14,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 0,
+        "count100": 0,
+        "count60": 2,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D16": {
+            "att": 5,
+            "hit": 0
+          },
+          "D8": {
+            "att": 2,
+            "hit": 0
+          },
+          "D4": {
+            "att": 5,
+            "hit": 0
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 1,
+        "turns": [
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 460,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                0.088,
+                0.801
+              ],
+              [
+                0.001,
+                0.731
+              ],
+              [
+                0.138,
+                0.372
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 55,
+            "rem": 446,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T5",
+              "S20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.217,
+                0.576
+              ],
+              [
+                0.005,
+                0.486
+              ],
+              [
+                -0.017,
+                0.42
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 60,
+            "rem": 400,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                -0.071,
+                0.817
+              ],
+              [
+                -0.073,
+                0.756
+              ],
+              [
+                -0.05,
+                0.518
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 85,
+            "rem": 361,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "T20",
+              "S5"
+            ],
+            "f9xy": [
+              [
+                0.093,
+                0.663
+              ],
+              [
+                0.083,
+                0.597
+              ],
+              [
+                -0.103,
+                0.546
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 47,
+            "rem": 353,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S7"
+            ],
+            "f9xy": [
+              [
+                0.067,
+                0.524
+              ],
+              [
+                0.041,
+                0.51
+              ],
+              [
+                -0.549,
+                -0.597
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 42,
+            "rem": 319,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "T1",
+              "S19"
+            ],
+            "f9xy": [
+              [
+                -0.02,
+                0.64
+              ],
+              [
+                0.154,
+                0.562
+              ],
+              [
+                -0.186,
+                -0.681
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 312,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S20",
+              "T1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 63,
+            "rem": 256,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S1",
+              "T19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 60,
+            "rem": 252,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S19",
+              "T7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 40,
+            "rem": 216,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "T5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 30,
+            "rem": 222,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 79,
+            "rem": 137,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "S7",
+              "T20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 22,
+            "rem": 200,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S1",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 43,
+            "rem": 94,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S3"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 41,
+            "rem": 159,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 74,
+            "rem": 20,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T18",
+              "S20",
+              "M10"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 47,
+            "rem": 112,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 15,
+            "rem": 5,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M10",
+              "S10",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 44,
+            "rem": 68,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S19",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 5,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 20,
+            "rem": 48,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S12",
+              "M7",
+              "S8"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 5,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "D1",
+              "S1",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 16,
+            "rem": 32,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S16",
+              "M16",
+              "M8"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 3,
+            "rem": 2,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "M2",
+              "S2"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 16,
+            "rem": 16,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M7",
+              "M7",
+              "S16"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 2,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M1",
+              "M20",
+              "M1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 8,
+            "rem": 8,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M11",
+              "S8",
+              "M4"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 2,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 8,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "D18",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 2,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "M1",
+              "M1",
+              "S1"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 8,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "D13",
+              "MISS",
+              "MISS"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 2,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D1"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matchId": "01a00bf4-af37-76f4-bbdd-1c65991cd953",
+    "gamedayId": 8,
+    "variant": "X01",
+    "baseScore": 501,
+    "inMode": "Straight",
+    "outMode": "Double",
+    "winnerPlayerId": 19,
+    "createdAt": "2026-08-16T19:03:12.747511Z",
+    "players": [
+      {
+        "playerId": 20,
+        "playerName": "Olaf",
+        "autodartsName": "olaf",
+        "legsWon": 0,
+        "legsLost": 1,
+        "average": 38.23,
+        "first9Average": 26,
+        "dartsThrown": 39,
+        "score": 497,
+        "checkoutsHit": 0,
+        "checkoutsAttempts": 3,
+        "checkoutPercent": 0,
+        "highestFinish": 0,
+        "bestLegDarts": null,
+        "count180": 0,
+        "count140": 1,
+        "count100": 0,
+        "count60": 1,
+        "count26": 0,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D2": {
+            "att": 2,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "playerId": 19,
+        "playerName": "Nils",
+        "autodartsName": "nils",
+        "legsWon": 1,
+        "legsLost": 0,
+        "average": 40.62,
+        "first9Average": 57.33,
+        "dartsThrown": 37,
+        "score": 501,
+        "checkoutsHit": 1,
+        "checkoutsAttempts": 1,
+        "checkoutPercent": 100,
+        "highestFinish": 40,
+        "bestLegDarts": 37,
+        "count180": 0,
+        "count140": 0,
+        "count100": 1,
+        "count60": 2,
+        "count26": 1,
+        "leberhaken": 0,
+        "coByDouble": {
+          "D20": {
+            "att": 1,
+            "hit": 1
+          }
+        }
+      }
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "winnerIndex": 1,
+        "turns": [
+          {
+            "p": 0,
+            "pts": 6,
+            "rem": 495,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S5",
+              "M5"
+            ],
+            "f9xy": [
+              [
+                0.127,
+                0.643
+              ],
+              [
+                -0.186,
+                0.7
+              ],
+              [
+                -0.304,
+                0.968
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 35,
+            "rem": 466,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T5",
+              "S1",
+              "S19"
+            ],
+            "f9xy": [
+              [
+                -0.196,
+                0.564
+              ],
+              [
+                0.132,
+                0.439
+              ],
+              [
+                -0.249,
+                -0.596
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 65,
+            "rem": 430,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "D20"
+            ],
+            "f9xy": [
+              [
+                -0.012,
+                0.881
+              ],
+              [
+                -0.33,
+                0.69
+              ],
+              [
+                -0.078,
+                0.979
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 100,
+            "rem": 366,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "S20",
+              "S20"
+            ],
+            "f9xy": [
+              [
+                0.079,
+                0.58
+              ],
+              [
+                -0.06,
+                0.516
+              ],
+              [
+                -0.085,
+                0.666
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 7,
+            "rem": 423,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S1",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                -0.135,
+                0.815
+              ],
+              [
+                0.251,
+                0.6
+              ],
+              [
+                0.115,
+                0.648
+              ]
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 37,
+            "rem": 329,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S18",
+              "S1"
+            ],
+            "f9xy": [
+              [
+                0.259,
+                0.498
+              ],
+              [
+                0.431,
+                0.488
+              ],
+              [
+                0.158,
+                0.351
+              ]
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 30,
+            "rem": 393,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "S5"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 26,
+            "rem": 303,
+            "bust": 0,
+            "wm": 1,
+            "darts": [
+              "S20",
+              "S5",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 52,
+            "rem": 341,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S12",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 45,
+            "rem": 258,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S5",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 33,
+            "rem": 308,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S12",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 4,
+            "rem": 254,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S1",
+              "S3",
+              "M3"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 45,
+            "rem": 263,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 22,
+            "rem": 232,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S1",
+              "S1"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 140,
+            "rem": 123,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T20",
+              "T20",
+              "S20"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 60,
+            "rem": 172,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 29,
+            "rem": 94,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S7",
+              "S19",
+              "S3"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 32,
+            "rem": 140,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S5",
+              "S7"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 27,
+            "rem": 67,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S18",
+              "S7",
+              "S2"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 60,
+            "rem": 80,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S20",
+              "S20",
+              "S20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 22,
+            "rem": 45,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S14",
+              "S6",
+              "S2"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 0,
+            "rem": 80,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "M20",
+              "M5",
+              "M20"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 41,
+            "rem": 4,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "S6",
+              "S16",
+              "S19"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 40,
+            "rem": 40,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "T1",
+              "S19",
+              "S18"
+            ]
+          },
+          {
+            "p": 0,
+            "pts": 0,
+            "rem": 4,
+            "bust": 1,
+            "wm": 0,
+            "darts": [
+              "S2",
+              "M1",
+              "S18"
+            ]
+          },
+          {
+            "p": 1,
+            "pts": 40,
+            "rem": 0,
+            "bust": 0,
+            "wm": 0,
+            "darts": [
+              "D20"
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]
