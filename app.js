@@ -2547,34 +2547,55 @@
       return `<div style="color:#94a3b8;font-size:0.82rem;">Noch zu wenige Einzelmatches für die Formkurve.</div>`;
     }
     const maxV = Math.max(80, ...series.map(p => Math.max(p.avg || 0, p.first9 || 0) * 1.15));
-    const svgW = 360;
-    const svgH = 148;
     const padL = 28;
-    const padR = 14;
+    const padR = 16;
     const padT = 14;
-    const padB = 26;
+    const padB = 28;
+    const isScrollable = series.length > 18;
+    const svgW = isScrollable ? Math.max(360, padL + padR + (series.length - 1) * 16) : 360;
+    const svgH = 152;
     const plotW = svgW - padL - padR;
     const plotH = svgH - padT - padB;
     const xAt = (i) => series.length === 1 ? padL + plotW / 2 : padL + (i / (series.length - 1)) * plotW;
     const yAt = (v) => padT + plotH - (Math.min(maxV, Math.max(0, v)) / maxV) * plotH;
     const avgPts = series.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.avg).toFixed(1)}`).join(' ');
     const f9Pts = series.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.first9).toFixed(1)}`).join(' ');
+    let lastGdMarker = null;
+    let lastLabelX = -999;
+    const xMarkers = series.map((p, i) => {
+      const gdLbl = p.gamedayLabel || p.label || '';
+      const x = xAt(i);
+      const isNewGd = gdLbl && gdLbl !== lastGdMarker;
+      if (!isNewGd && i !== series.length - 1) return '';
+      if (isNewGd) lastGdMarker = gdLbl;
+      const showText = isNewGd && (x - lastLabelX >= 42);
+      if (showText) lastLabelX = x;
+      const anchor = i === 0 ? 'start' : (x >= svgW - padR - 24 ? 'end' : 'middle');
+      return `
+        ${isNewGd && i > 0 ? `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="2,2" />` : ''}
+        ${showText ? `<text x="${x.toFixed(1)}" y="${svgH - 6}" fill="#94a3b8" font-size="8" font-weight="700" text-anchor="${anchor}">${escapeHtml(gdLbl)}</text>` : ''}
+      `;
+    }).join('');
     return `
-      <div style="display:flex;gap:14px;font-size:0.72rem;color:#cbd5e1;margin-bottom:6px;">
-        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#2dd4bf;display:inline-block;"></span>AVG</span>
-        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#60a5fa;display:inline-block;"></span>First 9 (Scoring)</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.72rem;color:#cbd5e1;margin-bottom:6px;">
+        <div style="display:flex;gap:14px;">
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#2dd4bf;display:inline-block;"></span>AVG</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#60a5fa;display:inline-block;"></span>First 9 (Scoring)</span>
+        </div>
+        <span style="color:#7c8aa1;font-size:0.7rem;font-weight:700;">${series.length} Spiele</span>
       </div>
-      <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="display:block;">
-        ${[0, 40, 80].filter(v => v <= maxV).map(v => `
-          <line x1="${padL}" y1="${yAt(v).toFixed(1)}" x2="${svgW - padR}" y2="${yAt(v).toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-          <text x="${padL - 5}" y="${(yAt(v) + 3).toFixed(1)}" fill="#7c8aa1" font-size="8" text-anchor="end">${v}</text>
-        `).join('')}
-        ${series.length >= 2 ? `<polyline points="${f9Pts}" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="3,2" />` : ''}
-        ${series.length >= 2 ? `<polyline points="${avgPts}" fill="none" stroke="#2dd4bf" stroke-width="2.2" />` : ''}
-        ${series.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.avg).toFixed(1)}" r="2.6" fill="#2dd4bf" />`).join('')}
-        ${series.length > 0 ? `<text x="${padL}" y="${svgH - 6}" fill="#7c8aa1" font-size="8">${escapeHtml(series[0].label)}</text>` : ''}
-        ${series.length > 1 ? `<text x="${svgW - padR}" y="${svgH - 6}" fill="#7c8aa1" font-size="8" text-anchor="end">${escapeHtml(series[series.length - 1].label)}</text>` : ''}
-      </svg>
+      <div class="avg-chart-scroll">
+        <svg viewBox="0 0 ${svgW} ${svgH}" ${isScrollable ? `width="${svgW}" height="${svgH}" style="display:block;max-width:none;"` : `width="100%" style="display:block;"`} role="img" aria-label="Scoring-Verlauf">
+          ${[0, 40, 80].filter(v => v <= maxV).map(v => `
+            <line x1="${padL}" y1="${yAt(v).toFixed(1)}" x2="${svgW - padR}" y2="${yAt(v).toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <text x="${padL - 5}" y="${(yAt(v) + 3).toFixed(1)}" fill="#7c8aa1" font-size="8" text-anchor="end">${v}</text>
+          `).join('')}
+          ${xMarkers}
+          ${series.length >= 2 ? `<polyline points="${f9Pts}" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="3,2" />` : ''}
+          ${series.length >= 2 ? `<polyline points="${avgPts}" fill="none" stroke="#2dd4bf" stroke-width="2.2" />` : ''}
+          ${series.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.avg).toFixed(1)}" r="2.6" fill="#2dd4bf" class="scoring-trend-dot" />`).join('')}
+        </svg>
+      </div>
     `;
   };
 
@@ -2583,12 +2604,13 @@
     const ov = (overallCoPct != null && Number.isFinite(Number(overallCoPct))) ? Number(overallCoPct) : null;
     const maxV = Math.max(40, (ov || 0) * 1.15, ...series.map(p => Number(p.coPct || 0) * 1.15));
     const cappedMax = Math.min(100, maxV);
-    const svgW = 360;
-    const svgH = 132;
     const padL = 28;
-    const padR = 14;
+    const padR = 16;
     const padT = 12;
-    const padB = 24;
+    const padB = 26;
+    const isScrollable = series.length > 18;
+    const svgW = isScrollable ? Math.max(360, padL + padR + (series.length - 1) * 16) : 360;
+    const svgH = 134;
     const plotW = svgW - padL - padR;
     const plotH = svgH - padT - padB;
     const xAt = (i) => series.length === 1 ? padL + plotW / 2 : padL + (i / (series.length - 1)) * plotW;
@@ -2596,24 +2618,43 @@
     const pts = series.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.coPct).toFixed(1)}`).join(' ');
     const avgY = ov !== null ? yAt(ov) : null;
     const avgLabelY = avgY !== null ? Math.max(padT + 10, avgY - 4) : 0;
+    let lastGdMarker = null;
+    let lastLabelX = -999;
+    const xMarkers = series.map((p, i) => {
+      const gdLbl = p.gamedayLabel || p.label || '';
+      const x = xAt(i);
+      const isNewGd = gdLbl && gdLbl !== lastGdMarker;
+      if (!isNewGd) return '';
+      lastGdMarker = gdLbl;
+      const showText = (x - lastLabelX >= 42);
+      if (showText) lastLabelX = x;
+      const anchor = i === 0 ? 'start' : (x >= svgW - padR - 24 ? 'end' : 'middle');
+      return `
+        ${i > 0 ? `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="2,2" />` : ''}
+        ${showText ? `<text x="${x.toFixed(1)}" y="${svgH - 5}" fill="#94a3b8" font-size="8" font-weight="700" text-anchor="${anchor}">${escapeHtml(gdLbl)}</text>` : ''}
+      `;
+    }).join('');
     return `
       <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:0.72rem;color:#cbd5e1;margin-bottom:6px;">
-        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#f59e0b;display:inline-block;"></span>Checkout-% pro Spiel</span>
+        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:3px;background:#f59e0b;display:inline-block;"></span>Checkout-% pro Spiel (${series.length})</span>
         ${ov !== null ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:12px;height:0;border-top:2px dashed #38bdf8;display:inline-block;"></span>Gesamt-Ø (${ov.toFixed(1)}%)</span>` : ''}
       </div>
-      <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="display:block;" role="img" aria-label="Checkout-Quote Verlauf">
-        ${[0, 25, 50, 75].filter(v => v <= cappedMax).map(v => `
-          <line x1="${padL}" y1="${yAt(v).toFixed(1)}" x2="${svgW - padR}" y2="${yAt(v).toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-          <text x="${padL - 5}" y="${(yAt(v) + 3).toFixed(1)}" fill="#7c8aa1" font-size="8" text-anchor="end">${v}%</text>
-        `).join('')}
-        ${avgY !== null ? `
-          <line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${svgW - padR}" y2="${avgY.toFixed(1)}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3" class="checkout-avg-line" />
-          <rect x="${svgW - padR - 54}" y="${(avgLabelY - 8.5).toFixed(1)}" width="54" height="12" rx="3" fill="rgba(8,12,20,0.9)" stroke="#38bdf8" stroke-width="0.7" />
-          <text x="${svgW - padR - 27}" y="${avgLabelY.toFixed(1)}" fill="#bae6fd" font-size="7.5" font-weight="800" text-anchor="middle">Ø ${ov.toFixed(1)}%</text>
-        ` : ''}
-        ${series.length >= 2 ? `<polyline points="${pts}" fill="none" stroke="#f59e0b" stroke-width="2.2" />` : ''}
-        ${series.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.coPct).toFixed(1)}" r="2.6" fill="#fbbf24" />`).join('')}
-      </svg>
+      <div class="avg-chart-scroll">
+        <svg viewBox="0 0 ${svgW} ${svgH}" ${isScrollable ? `width="${svgW}" height="${svgH}" style="display:block;max-width:none;"` : `width="100%" style="display:block;"`} role="img" aria-label="Checkout-Quote Verlauf">
+          ${[0, 25, 50, 75].filter(v => v <= cappedMax).map(v => `
+            <line x1="${padL}" y1="${yAt(v).toFixed(1)}" x2="${svgW - padR}" y2="${yAt(v).toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <text x="${padL - 5}" y="${(yAt(v) + 3).toFixed(1)}" fill="#7c8aa1" font-size="8" text-anchor="end">${v}%</text>
+          `).join('')}
+          ${xMarkers}
+          ${avgY !== null ? `
+            <line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${svgW - padR}" y2="${avgY.toFixed(1)}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3" class="checkout-avg-line" />
+            <rect x="${svgW - padR - 54}" y="${(avgLabelY - 8.5).toFixed(1)}" width="54" height="12" rx="3" fill="rgba(8,12,20,0.9)" stroke="#38bdf8" stroke-width="0.7" />
+            <text x="${svgW - padR - 27}" y="${avgLabelY.toFixed(1)}" fill="#bae6fd" font-size="7.5" font-weight="800" text-anchor="middle">Ø ${ov.toFixed(1)}%</text>
+          ` : ''}
+          ${series.length >= 2 ? `<polyline points="${pts}" fill="none" stroke="#f59e0b" stroke-width="2.2" />` : ''}
+          ${series.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.coPct).toFixed(1)}" r="2.6" fill="#fbbf24" class="checkout-trend-dot" />`).join('')}
+        </svg>
+      </div>
     `;
   };
 
