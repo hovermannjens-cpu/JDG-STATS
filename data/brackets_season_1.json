@@ -1099,6 +1099,21 @@
     ],
     "koBracket": null
   },
+  "8": {
+    "gamedayId": 8,
+    "name": "Spieltag 8",
+    "date": "2026-08-16",
+    "championPlayerId": 7,
+    "championName": "Jensmann",
+    "standings": [
+      {
+        "rank": 1,
+        "playerId": 7,
+        "name": "Jensmann"
+      }
+    ],
+    "koBracket": null
+  },
   "12": {
     "gamedayId": 12,
     "name": "Spieltag 12 (11.12.2026)",
