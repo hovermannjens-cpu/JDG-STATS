@@ -1,9 +1,9 @@
-const CACHE_NAME = 'jdg-pwa-shell-v53';
+const CACHE_NAME = 'jdg-pwa-shell-v54';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './style.css?v=33',
-  './stats-engine.js?v=26',
+  './stats-engine.js?v=27',
   './app.js?v=50',
   './manifest.webmanifest?v=8',
   './icons/app-icon-192.png?v=8',

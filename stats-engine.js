@@ -332,7 +332,7 @@
 
       const appliedPids = new Set();
       (dm.playerStats || []).forEach((ps) => {
-        const pid = Number(ps?.playerId || 0);
+        const pid = Number(ps?.playerId || ps?.statsPlayerId || 0);
         if (!pid) return;
         appliedPids.add(pid);
         const darts = turnsDartsByPid.has(pid) ? turnsDartsByPid.get(pid) : Number(ps.dartsThrown || 0);
@@ -349,10 +349,14 @@
         agg.dypDarts += darts;
         agg.walkVisits += visits;
 
-        if (include2v2Stats && (dm.winner === 'teamA' || dm.winner === 'teamB')) {
+        if (include2v2Stats) {
           const inA = (dm.teamA || []).some(p => Number(p?.playerId || p?.statsPlayerId) === pid) || ps.team === 'A';
           const inB = (dm.teamB || []).some(p => Number(p?.playerId || p?.statsPlayerId) === pid) || ps.team === 'B';
-          if (inA || inB) {
+          const hasWinner = dm.winner === 'teamA' || dm.winner === 'teamB';
+          const statDarts = Number(ps.dartsThrown || 0) || darts;
+          const statScore = Number(ps.score || 0) || turnsScoreByPid.get(pid) || (statDarts > 0 && ps.average ? Math.round(Number(ps.average) * statDarts / 3) : 0);
+
+          if ((inA || inB) && hasWinner) {
             agg.matchesPlayed += 1;
             const won = (inA && dm.winner === 'teamA') || (inB && dm.winner === 'teamB');
             if (won) agg.wins += 1;
@@ -361,9 +365,11 @@
             const sB = typeof dm.scoreB === 'number' ? dm.scoreB : (dm.winner === 'teamB' ? 1 : 0);
             agg.legsWon += inA ? sA : sB;
             agg.legsLost += inA ? sB : sA;
+          } else if (statDarts > 0 || statScore > 0) {
+            agg.matchesPlayed += 1;
+          }
 
-            const statDarts = Number(ps.dartsThrown || 0) || darts;
-            const statScore = Number(ps.score || 0) || turnsScoreByPid.get(pid) || (statDarts > 0 && ps.average ? Math.round(Number(ps.average) * statDarts / 3) : 0);
+          if ((inA || inB) || statDarts > 0 || statScore > 0) {
             agg.totalDarts += statDarts;
             agg.totalScore += statScore;
             if (statScore > 0 && statDarts > 0) {
@@ -930,7 +936,7 @@
 
   const computeGamedayAverageSeries = (myPlayerId, players = [], matches = [], gamedays = [], filterGamedayId = null, { dypMatches = [], modeFilter = 'all' } = {}) => {
     const agg = aggregatePlayers({ players, matches, gamedays, bracketsByGameday: {}, filterGamedayId, dypMatches, modeFilter });
-    const active = agg.filter(p => p.matchesPlayed > 0 && p.average > 0);
+    const active = agg.filter(p => (p.matchesPlayed > 0 || p.avgDarts > 0) && p.average > 0);
     let totalScore = 0;
     let totalDarts = 0;
     active.forEach((p) => {
