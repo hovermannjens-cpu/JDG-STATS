@@ -9,8 +9,9 @@
         "id": 1,
         "seasonId": 1,
         "name": "Spieltag 1",
-        "date": "—",
-        "isEmptySlot": true
+        "date": "2026-01-25",
+        "championPlayerId": 7,
+        "championName": "Jensmann"
       },
       {
         "id": 2,
