@@ -2799,12 +2799,12 @@
 
     if (activeTab === 'form') {
       const chartGdId = appState.statsChartGamedayFilter === 'all' ? null : Number(appState.statsChartGamedayFilter);
-      const chartSeries = Engine.computeGamedayAverageSeries(myId, appState.players, allMatches, allGamedays, chartGdId);
+      const chartSeries = Engine.computeGamedayAverageSeries(myId, appState.players, allMatches, allGamedays, chartGdId, { dypMatches: allDyp, modeFilter });
       const trendSeasons = appState.statsYearFilter === 'all'
         ? appState.seasons
         : appState.seasons.filter(s => String(s.id) === String(appState.statsYearFilter));
       const multiYearTrend = Engine.computeMultiYearAverageTrendSeries
-        ? Engine.computeMultiYearAverageTrendSeries(myId, trendSeasons, appState.matchesBySeason, appState.players)
+        ? Engine.computeMultiYearAverageTrendSeries(myId, trendSeasons, appState.matchesBySeason, appState.players, { dypBySeason: appState.dypBySeason, modeFilter })
         : [];
       const modeCompare = Engine.computeMy2v2Vs1v1Comparison(myId, appState.players, allMatches, allDyp);
       const dypInsights = Engine.computeDypPartnerAndOpponentInsights(myId, allDyp);
@@ -2868,7 +2868,7 @@
             <span class="pro-sec-label">Teilnehmer-Averages &amp; Ø Spieltag-Average</span>
             <select id="stats-chart-gameday-select" class="pwa-select" style="width:auto;min-width:140px;padding:5px 8px;font-size:0.78rem;">
               <option value="all" ${appState.statsChartGamedayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>
-              ${allGamedays.filter(g => !g.isExcelArchive && !g.isEmptySlot).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsChartGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+              ${allGamedays.filter(g => !g.isExcelArchive && (!g.isEmptySlot || allMatches.some(m => Number(m?.gamedayId) === Number(g.id)) || allDyp.some(d => Number(d?.gamedayId) === Number(g.id)))).map(g => `<option value="${g.id}" ${String(g.id) === String(appState.statsChartGamedayFilter) ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
             </select>
           </div>
           ${renderAverageBarChartSvg(chartSeries)}

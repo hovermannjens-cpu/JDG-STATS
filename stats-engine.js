@@ -928,8 +928,8 @@
     return { top10Legs, worstMatchEver };
   };
 
-  const computeGamedayAverageSeries = (myPlayerId, players = [], matches = [], gamedays = [], filterGamedayId = null) => {
-    const agg = aggregatePlayers({ players, matches, gamedays, bracketsByGameday: {}, filterGamedayId });
+  const computeGamedayAverageSeries = (myPlayerId, players = [], matches = [], gamedays = [], filterGamedayId = null, { dypMatches = [], modeFilter = 'all' } = {}) => {
+    const agg = aggregatePlayers({ players, matches, gamedays, bracketsByGameday: {}, filterGamedayId, dypMatches, modeFilter });
     const active = agg.filter(p => p.matchesPlayed > 0 && p.average > 0);
     let totalScore = 0;
     let totalDarts = 0;
@@ -1308,24 +1308,30 @@
     };
   };
 
-  const computeMultiYearAverageTrendSeries = (myPlayerId, seasons = [], matchesBySeason = {}, players = []) => {
+  const computeMultiYearAverageTrendSeries = (myPlayerId, seasons = [], matchesBySeason = {}, players = [], { dypBySeason = {}, modeFilter = 'all' } = {}) => {
     const palette = ['#38b2ac', '#63b3ed', '#f6ad55', '#f472b6', '#a78bfa', '#4ade80'];
     const myId = Number(myPlayerId);
+    const include1v1 = modeFilter !== '2v2';
+    const include2v2 = modeFilter === 'all' || modeFilter === '2v2';
     const orderedSeasons = [...(seasons || [])].sort((a, b) => Number(a.id) - Number(b.id));
 
     return orderedSeasons.map((season, sIdx) => {
       const sMatches = Array.isArray(matchesBySeason[String(season.id)]) ? matchesBySeason[String(season.id)] : [];
+      const sDyp = Array.isArray(dypBySeason?.[String(season.id)]) ? dypBySeason[String(season.id)] : [];
       const gds = Array.isArray(season.gamedays) ? season.gamedays : [];
       const points = [];
 
       for (let slot = 1; slot <= 12; slot++) {
-        const gd = gds[slot - 1] || null;
-        if (!gd || gd.isEmptySlot) {
-          points.push({ slot, hasData: false, myAvg: null, fieldAvg: null, gamedayName: `Spieltag ${slot}`, date: '' });
+        const gd = gds[slot - 1] || gds.find(g => Number(g?.id) === slot) || null;
+        const targetGdId = Number(gd?.id || slot);
+        const gdMatches = include1v1 ? sMatches.filter(m => Number(m.gamedayId) === targetGdId) : [];
+        const gdDyp = include2v2 ? sDyp.filter(dm => Number(dm.gamedayId) === targetGdId) : [];
+
+        if (!gd || (gd.isEmptySlot && gdMatches.length === 0 && gdDyp.length === 0)) {
+          points.push({ slot, hasData: false, myAvg: null, fieldAvg: null, gamedayName: gd?.name || `Spieltag ${slot}`, date: '' });
           continue;
         }
-        const gdMatches = sMatches.filter(m => Number(m.gamedayId) === Number(gd.id));
-        if (gdMatches.length === 0) {
+        if (gdMatches.length === 0 && gdDyp.length === 0) {
           points.push({ slot, hasData: false, myAvg: null, fieldAvg: null, gamedayName: gd.name || `Spieltag ${slot}`, date: gd.date || '' });
           continue;
         }
@@ -1339,27 +1345,63 @@
         let allFallbackAvgSum = 0;
         let allFallbackAvgCnt = 0;
 
+        const addEntry = (pidVal, dartsRaw, scoreRaw, avgRaw) => {
+          const darts = Number(dartsRaw || 0);
+          const avg = Number(avgRaw || 0);
+          const sc = Number(scoreRaw || 0) || (darts > 0 && avg > 0 ? Math.round((avg * darts) / 3) : 0);
+          if (darts > 0 && sc > 0) {
+            allDarts += darts;
+            allScore += sc;
+          } else if (avg > 0) {
+            allFallbackAvgSum += avg;
+            allFallbackAvgCnt += 1;
+          }
+          if (Number(pidVal) === myId) {
+            if (darts > 0 && sc > 0) {
+              myDarts += darts;
+              myScore += sc;
+            } else if (avg > 0) {
+              myFallbackAvgSum += avg;
+              myFallbackAvgCnt += 1;
+            }
+          }
+        };
+
         gdMatches.forEach((m) => {
           (m.players || []).forEach((ps) => {
-            const darts = Number(ps.dartsThrown || 0);
-            const avg = Number(ps.average || 0);
-            const sc = Number(ps.score || 0) || (darts > 0 && avg > 0 ? Math.round((avg * darts) / 3) : 0);
-            if (darts > 0 && sc > 0) {
-              allDarts += darts;
-              allScore += sc;
-            } else if (avg > 0) {
-              allFallbackAvgSum += avg;
-              allFallbackAvgCnt += 1;
-            }
-            if (Number(ps.playerId) === myId) {
-              if (darts > 0 && sc > 0) {
-                myDarts += darts;
-                myScore += sc;
-              } else if (avg > 0) {
-                myFallbackAvgSum += avg;
-                myFallbackAvgCnt += 1;
-              }
-            }
+            addEntry(ps.playerId, ps.dartsThrown, ps.score, ps.average);
+          });
+        });
+
+        gdDyp.forEach((dm) => {
+          if (!dm) return;
+          const legStatsByPid = new Map();
+          if (Array.isArray(dm.legs) && dm.legs.length > 0) {
+            dm.legs.forEach((legObj) => {
+              (legObj?.turns || []).forEach((t) => {
+                const pid = Number(t?.pid || 0);
+                if (!pid) return;
+                const dLen = (Array.isArray(t.darts) && t.darts.length > 0) ? t.darts.length : 3;
+                const pts = t.bust ? 0 : Math.max(0, Number(t.pts || 0));
+                const cur = legStatsByPid.get(pid) || { darts: 0, score: 0 };
+                cur.darts += dLen;
+                cur.score += pts;
+                legStatsByPid.set(pid, cur);
+              });
+            });
+          }
+          const seenPids = new Set();
+          (dm.playerStats || []).forEach((ps) => {
+            const pid = Number(ps?.playerId || 0);
+            if (!pid) return;
+            seenPids.add(pid);
+            const legAlt = legStatsByPid.get(pid);
+            const darts = Number(ps.dartsThrown || 0) || Number(legAlt?.darts || 0);
+            const score = Number(ps.score || 0) || Number(legAlt?.score || 0);
+            addEntry(pid, darts, score, ps.average);
+          });
+          legStatsByPid.forEach((val, pid) => {
+            if (!seenPids.has(pid)) addEntry(pid, val.darts, val.score, 0);
           });
         });
 
@@ -1398,11 +1440,11 @@
     { key: 'max180',           title: 'Maximum!',            icon: 'bullseye',       tiers: [1, 3, 6],        unit: '× 180',     desc: '180er im Jahr (1v1 + 2v2)' },
     { key: 'highFinish',       title: 'High-Finisher',       icon: 'crown',          tiers: [1, 3, 5],        unit: '× 100+',    desc: '100+ Checkouts im Jahr (1v1 + 2v2)' },
     { key: 'grandChamp',       title: 'Grand Champion',      icon: 'trophy',         tiers: [1, 3, 5],        unit: '× Sieg',    desc: 'Turniersiege im Jahr' },
-    { key: 'marathon',         title: 'Dartgarage-Marathon', icon: 'footprints',     tiers: [1, 5, 10],       unit: 'km',        desc: 'Laufstrecke am Oche im Jahr (1v1 + 2v2)' },
-    { key: 'wasch26',          title: 'Schleudergang',       icon: 'washingMachine', tiers: [10, 25, 50],     unit: '× 26',      desc: 'Echte 26er im Jahr (S1+S5+S20)' },
-    { key: 'leberhaken',       title: 'Leberhaken-Veteran',  icon: 'shieldD1',       tiers: [5, 10, 15],      unit: '× D1',      desc: 'Matches auf Doppel 1 im Jahr' },
-    { key: 'dartsThrown',      title: 'Geworfene Pfeile',    icon: 'darts',          tiers: [800, 1600, 3000], unit: 'Darts',    desc: 'Geworfene Darts im Jahr (1v1 + 2v2)' },
-    { key: 'failedCheckouts',  title: 'Failed Checkouts',    icon: 'doubleMiss',     tiers: [140, 300, 500],  unit: '× vorbei',  desc: 'Verfehlte Checkout-Versuche im Jahr (1v1 + 2v2)' },
+    { key: 'marathon',         title: 'Dartgarage-Marathon', icon: 'footprints',     tiers: [1, 1.5, 2],       unit: 'km',        desc: 'Laufstrecke am Oche im Jahr (1v1 + 2v2)' },
+    { key: 'wasch26',          title: 'Schleudergang',       icon: 'washingMachine', tiers: [3, 6, 10],       unit: '× 26',      desc: 'Echte 26er im Jahr (S1+S5+S20)' },
+    { key: 'leberhaken',       title: 'Leberhaken-Veteran',  icon: 'shieldD1',       tiers: [1, 5, 10],       unit: '× D1',      desc: 'Matches auf Doppel 1 im Jahr' },
+    { key: 'dartsThrown',      title: 'Geworfene Pfeile',    icon: 'darts',          tiers: [300, 800, 1200], unit: 'Darts',     desc: 'Geworfene Darts im Jahr (1v1 + 2v2)' },
+    { key: 'failedCheckouts',  title: 'Failed Checkouts',    icon: 'doubleMiss',     tiers: [50, 100, 150],   unit: '× vorbei',  desc: 'Verfehlte Checkout-Versuche im Jahr (1v1 + 2v2)' },
     { key: 'bullHits',         title: 'Bull-Treffer',        icon: 'bullEye',        tiers: [2, 5, 10],       unit: '× Bull',    desc: 'Treffer auf Single- & Double-Bull im Jahr (1v1 + 2v2)' }
   ];
 
@@ -1682,17 +1724,7 @@
 
     const tieredItems = ACHIEVEMENT_DEFS.map((def) => {
       const value = valuesByKey[def.key] ?? 0;
-      let tierRes = evaluateAchievementTier(value, def.tiers);
-      if (def.key === 'attendanceStreak') {
-        const earnedRes = evaluateAchievementTier(maxAttendanceStreak, def.tiers);
-        const curNext = evaluateAchievementTier(currentAttendanceStreak, def.tiers);
-        tierRes = {
-          tier: earnedRes.tier,
-          tierLabel: earnedRes.tierLabel,
-          nextTier: earnedRes.tier === 'gold' ? null : (curNext.nextTier || earnedRes.nextTier),
-          nextTarget: earnedRes.tier === 'gold' ? null : (curNext.nextTarget || earnedRes.nextTarget)
-        };
-      }
+      const tierRes = evaluateAchievementTier(value, def.tiers);
       return {
         ...def,
         value,
