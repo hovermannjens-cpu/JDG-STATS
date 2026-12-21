@@ -1069,6 +1069,21 @@
     ],
     "koBracket": null
   },
+  "6": {
+    "gamedayId": 6,
+    "name": "SOMMERFEST 26",
+    "date": "2026-06-20",
+    "championPlayerId": 15,
+    "championName": "Müller",
+    "standings": [
+      {
+        "rank": 1,
+        "playerId": 15,
+        "name": "Müller"
+      }
+    ],
+    "koBracket": null
+  },
   "12": {
     "gamedayId": 12,
     "name": "Spieltag 12 (11.12.2026)",
