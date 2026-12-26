@@ -1018,6 +1018,37 @@
     } catch (_) {}
   };
 
+  const spawnChampionParticles = (accentColor = '#fbbf24') => {
+    const layer = document.getElementById('champion-particles-layer');
+    if (!layer) return;
+    layer.innerHTML = '';
+    const palette = ['#fbbf24', '#fde68a', '#f59e0b', '#e2e8f0', accentColor];
+    const count = 24;
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'champ-spark';
+      const w = (i % 3 === 0) ? 4 : (i % 2 === 0 ? 6 : 5);
+      const h = (i % 3 === 0) ? 11 : 5;
+      sp.style.left = `${((i * 4.17) + (i % 5) * 1.4) % 98}%`;
+      sp.style.width = `${w}px`;
+      sp.style.height = `${h}px`;
+      sp.style.background = palette[i % palette.length];
+      sp.style.setProperty('--spark-dur', `${(3.6 + (i % 6) * 0.45).toFixed(2)}s`);
+      sp.style.setProperty('--spark-delay', `${((i % 8) * 0.38).toFixed(2)}s`);
+      sp.style.setProperty('--spark-drift', `${(i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 10)}px`);
+      sp.style.setProperty('--spark-rot', `${(i % 2 === 0 ? 1 : -1) * (180 + (i % 5) * 55)}deg`);
+      sp.style.setProperty('--spark-op', (0.45 + (i % 4) * 0.1).toFixed(2));
+      layer.appendChild(sp);
+    }
+  };
+
+  const closeChampionAlarmModal = () => {
+    const overlay = document.getElementById('champion-alarm-modal');
+    if (overlay) overlay.style.display = 'none';
+    const layer = document.getElementById('champion-particles-layer');
+    if (layer) layer.innerHTML = '';
+  };
+
   const checkChampionVictoryAlarm = () => {
     const live = appState.liveState;
     if (!appState.loggedPlayer || !live?.tournamentActive || live.phase !== 'finished' || !live.champion?.name) return;
@@ -1028,25 +1059,41 @@
     try { localStorage.setItem(CHAMP_ALARM_KEY_STORAGE, callKey); } catch (_) {}
 
     const overlay = document.getElementById('champion-alarm-modal');
+    const card = document.getElementById('champion-victory-card');
     const nameEl = document.getElementById('champion-alarm-name');
+    const subEl = document.getElementById('champion-alarm-sub');
     const photoWrap = document.getElementById('champion-victory-photo-wrap');
     if (!overlay || !nameEl || !photoWrap) return;
 
     const champName = live.champion.name;
     const champId = live.champion.playerId || null;
+    const champColor = getPlayerColor(champId, champName) || '#fbbf24';
+    const runnerUpName = live.runnerUp?.name || '';
     const candidates = getPhotoCandidates(champId, champName);
 
-    nameEl.textContent = `🏆 ${champName}`;
+    if (card) {
+      card.style.setProperty('--champ-accent', champColor);
+    }
+
+    nameEl.textContent = champName;
+    if (subEl) {
+      subEl.innerHTML = runnerUpName
+        ? `<span class="champ-accent-dot" style="background:${escapeHtml(champColor)};color:${escapeHtml(champColor)};"></span><span>Finale gegen ${escapeHtml(runnerUpName)}</span>`
+        : `<span class="champ-accent-dot" style="background:${escapeHtml(champColor)};color:${escapeHtml(champColor)};"></span><span>Turniersieger in der Dartgarage</span>`;
+    }
+
+    const fallbackSvg = `<div class="champ-fallback-badge">${proIcon('trophy', '#fbbf24', 56)}<span style="font-size:0.82rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fde68a;">Champion</span></div>`;
     photoWrap.innerHTML = candidates.length > 0 ? `
       <img id="champion-victory-img" class="champion-victory-photo" src="${escapeHtml(candidates[0])}" data-candidates='${escapeHtml(JSON.stringify(candidates))}' data-cidx="0" alt="${escapeHtml(champName)}" />
-      <div id="champion-victory-fb" style="display:none;font-size:3.5rem;padding:24px;">👑</div>
-    ` : `<div style="font-size:3.5rem;padding:24px;">👑</div>`;
+      <div id="champion-victory-fb" style="display:none;">${fallbackSvg}</div>
+    ` : fallbackSvg;
 
     attachPhotoFallbackChain(
       document.getElementById('champion-victory-img'),
       document.getElementById('champion-victory-fb')
     );
 
+    spawnChampionParticles(champColor);
     overlay.style.display = 'flex';
     playSirenSound();
     try {
@@ -4395,6 +4442,8 @@
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
       });
+      const champLayer = document.getElementById('champion-particles-layer');
+      if (champLayer) champLayer.innerHTML = '';
       if (!appState.loggedPlayer) return;
 
       if (e.state && e.state.jdgState) {
@@ -4547,8 +4596,16 @@
 
     const btnCloseChamp = document.getElementById('btn-close-champion-alarm');
     if (btnCloseChamp) {
-      btnCloseChamp.addEventListener('click', () => {
-        document.getElementById('champion-alarm-modal').style.display = 'none';
+      btnCloseChamp.addEventListener('click', closeChampionAlarmModal);
+    }
+    const btnXChamp = document.getElementById('btn-x-champion-alarm');
+    if (btnXChamp) {
+      btnXChamp.addEventListener('click', closeChampionAlarmModal);
+    }
+    const champOverlay = document.getElementById('champion-alarm-modal');
+    if (champOverlay) {
+      champOverlay.addEventListener('click', (e) => {
+        if (e.target === champOverlay) closeChampionAlarmModal();
       });
     }
 

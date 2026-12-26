@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=8" />
   <link rel="icon" type="image/png" href="icons/app-icon-192.png?v=8" />
   <link rel="apple-touch-icon" href="icons/app-icon-180.png?v=8" />
-  <link rel="stylesheet" href="style.css?v=33" />
+  <link rel="stylesheet" href="style.css?v=34" />
 </head>
 <body>
   <!-- LADEBILDSCHIRM / SPLASH-SCREEN VOR SCHWARZEM HINTERGRUND (nur beim App-Start) -->
@@ -91,15 +91,32 @@
       </div>
     </div>
 
-    <!-- GRAND CHAMPION SIEGES-POPUP (Turnierende + animiertes Foto + Sirene) -->
-    <div id="champion-alarm-modal" class="alarm-overlay" style="display: none;">
-      <div class="alarm-card champion-victory-card">
-        <div class="alarm-badge" style="background:rgba(246,173,85,0.28);color:#feebc8;">👑 TURNIER BEENDET • GRAND CHAMPION</div>
-        <h2 id="champion-alarm-name" style="color:#f6ad55;">—</h2>
-        <div class="champion-victory-photo-wrap" id="champion-victory-photo-wrap"></div>
-        <div style="display:flex;gap:8px;margin-top:14px;">
-          <button type="button" id="btn-play-champion-siren" class="btn-pwa-outline" style="flex:1;">👏 Applaus</button>
-          <button type="button" id="btn-close-champion-alarm" class="btn-pwa-primary" style="flex:2;">🏆 Weiter</button>
+    <!-- GRAND CHAMPION SIEGES-POPUP (Turnierende + edle Sieger-Animation) -->
+    <div id="champion-alarm-modal" class="alarm-overlay champ-victory-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="champion-alarm-name">
+      <div class="champ-particles-layer" id="champion-particles-layer" aria-hidden="true"></div>
+      <div class="alarm-card champion-victory-card" id="champion-victory-card">
+        <button type="button" id="btn-x-champion-alarm" class="award-unlock-close" aria-label="Schließen">✕</button>
+        <div class="champ-top-eyebrow">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4a2 2 0 0 1-2-2V5h4"/><path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 4h12v6a6 6 0 0 1-12 0V4z"/><path d="M12 16v4"/><path d="M8 20h8"/></svg>
+          <span>Turnier beendet · Grand Champion</span>
+        </div>
+        <h2 id="champion-alarm-name" class="champ-winner-name">—</h2>
+        <div id="champion-alarm-sub" class="champ-winner-sub">Herzlichen Glückwunsch zum Turniersieg</div>
+        <div class="champion-victory-stage">
+          <div class="champ-ambient-halo" aria-hidden="true"></div>
+          <div class="champ-ring-frame">
+            <div class="champion-victory-photo-wrap" id="champion-victory-photo-wrap"></div>
+          </div>
+        </div>
+        <div class="champ-victory-actions">
+          <button type="button" id="btn-play-champion-siren" class="champ-btn-ghost">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>Applaus</span>
+          </button>
+          <button type="button" id="btn-close-champion-alarm" class="champ-btn-primary">
+            <span>Weiter</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
         </div>
       </div>
     </div>
@@ -170,6 +187,6 @@
   </div>
 
   <script src="stats-engine.js?v=28"></script>
-  <script src="app.js?v=51"></script>
+  <script src="app.js?v=52"></script>
 </body>
 </html>
