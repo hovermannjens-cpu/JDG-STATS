@@ -811,6 +811,19 @@
     } catch (_) {}
   };
 
+  const isQuizLiveActive = () => Boolean(
+    appState.quizState?.active && ['question', 'reveal', 'finished'].includes(appState.quizState.phase)
+  );
+  const getVisiblePages = () => (isQuizLiveActive() ? PAGES : PAGES.filter(p => p.id !== 'quiz'));
+  const clampCurrentPageToVisible = () => {
+    const visible = getVisiblePages();
+    const curPage = PAGES[appState.currentPageIndex];
+    if (!curPage || !visible.some(p => p.id === curPage.id)) {
+      const statsIdx = PAGES.findIndex(p => p.id === 'stats');
+      appState.currentPageIndex = statsIdx >= 0 ? statsIdx : 0;
+    }
+  };
+
   const restoreViewState = () => {
     if (!appState.loggedPlayer) return;
     let saved = null;
@@ -819,8 +832,9 @@
     } catch (_) {}
 
     const hashId = String(window.location.hash || '').replace(/^#/, '').trim();
-    const validHashIdx = hashId ? PAGES.findIndex(p => p.id === hashId) : -1;
-    const validSavedIdx = saved?.pageId ? PAGES.findIndex(p => p.id === saved.pageId) : -1;
+    const visibleIds = new Set(getVisiblePages().map(p => p.id));
+    const validHashIdx = (hashId && visibleIds.has(hashId)) ? PAGES.findIndex(p => p.id === hashId) : -1;
+    const validSavedIdx = (saved?.pageId && visibleIds.has(saved.pageId)) ? PAGES.findIndex(p => p.id === saved.pageId) : -1;
     const targetIdx = validHashIdx >= 0 ? validHashIdx : validSavedIdx;
 
     if (targetIdx >= 0) {
@@ -828,6 +842,7 @@
       // Verhindert, dass ein aktives Turnier beim Seiten-Refresh zurück auf Live-Turnier springt
       appState.hasAppliedInitialLiveRoute = true;
     }
+    clampCurrentPageToVisible();
 
     if (saved && typeof saved === 'object') {
       if (saved.selectedSeasonId != null && appState.seasons.some(s => Number(s.id) === Number(saved.selectedSeasonId))) {
@@ -1079,10 +1094,9 @@
     }
 
     if (appState.loggedPlayer) {
+      clampCurrentPageToVisible();
       renderHeaderAndBanner();
-      if (PAGES[appState.currentPageIndex]?.id === 'quiz') {
-        renderCurrentPage();
-      }
+      renderCurrentPage();
     }
   };
 
@@ -1372,7 +1386,9 @@
   // HEADER & STICKY LIVE BANNER
   // ==========================================================================
   const renderHeaderAndBanner = () => {
+    clampCurrentPageToVisible();
     const page = PAGES[appState.currentPageIndex] || PAGES[1];
+    const visiblePages = getVisiblePages();
     const header = document.getElementById('pwa-header');
     const content = document.getElementById('pwa-content');
     const isFullscreenMode = page.id === 'members' && !appState.selectedMemberId && !appState.showTrophyHistory;
@@ -1384,9 +1400,10 @@
     document.getElementById('header-page-title').textContent = page.title;
 
     const dotsWrap = document.getElementById('header-dots');
-    dotsWrap.innerHTML = PAGES.map((p, idx) =>
-      `<span class="header-dot ${idx === appState.currentPageIndex ? 'active' : ''}" data-pidx="${idx}" title="${escapeHtml(p.title)}"></span>`
-    ).join('');
+    dotsWrap.innerHTML = visiblePages.map((p) => {
+      const realIdx = PAGES.findIndex(x => x.id === p.id);
+      return `<span class="header-dot ${realIdx === appState.currentPageIndex ? 'active' : ''}" data-pidx="${realIdx}" title="${escapeHtml(p.title)}"></span>`;
+    }).join('');
 
     const isLiveActive = Boolean(appState.liveState?.tournamentActive);
     document.getElementById('header-live-badge').style.display = isLiveActive ? 'inline-block' : 'none';
@@ -4370,20 +4387,8 @@
       `;
     }
 
-    const myQm = Engine.computeQuizMasterAward
-      ? Engine.computeQuizMasterAward(pid, appState.quizHistory)
-      : { level: 0, tier: 'none', label: 'Lv. 0' };
-
     return `
       ${pillsHtml}
-      <div class="pro-card" style="padding:14px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
-        <div>
-          <div style="font-size:0.7rem;font-weight:800;color:#f472b6;text-transform:uppercase;letter-spacing:0.08em;">Dein Award · Quiz-Master-Level</div>
-          <div style="font-size:1.15rem;font-weight:900;margin-top:2px;">Lv. ${myQm.level} <span style="font-size:0.78rem;font-weight:700;color:#94a3b8;">(${myQm.level}× Quiz-Sieg)</span></div>
-        </div>
-        ${renderMedalIconSvg('quizBrain', myQm.tier, 42)}
-      </div>
-
       <div class="pro-card" style="padding:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
           <div>
@@ -4434,6 +4439,7 @@
   };
 
   const renderCurrentPage = (opts = {}) => {
+    clampCurrentPageToVisible();
     const content = document.getElementById('pwa-content');
     const page = PAGES[appState.currentPageIndex] || PAGES[1];
 
@@ -4803,6 +4809,7 @@
       if (!st || typeof st !== 'object') return false;
       const idx = PAGES.findIndex(p => p.id === st.pageId);
       if (idx >= 0) appState.currentPageIndex = idx;
+      clampCurrentPageToVisible();
       if (st.selectedSeasonId != null && appState.seasons.some(s => Number(s.id) === Number(st.selectedSeasonId))) {
         appState.selectedSeasonId = Number(st.selectedSeasonId);
       }
@@ -4867,7 +4874,7 @@
       }
 
       const hashId = String(window.location.hash || '').replace(/^#/, '').trim();
-      const idx = PAGES.findIndex(p => p.id === hashId);
+      const idx = (hashId && getVisiblePages().some(p => p.id === hashId)) ? PAGES.findIndex(p => p.id === hashId) : -1;
       if (idx >= 0) {
         appState.currentPageIndex = idx;
         appState.selectedGamedayId = null;
@@ -4883,7 +4890,7 @@
       if (!appState.loggedPlayer) return;
       if (typeof history !== 'undefined' && history.state && history.state.jdgState) return;
       const hashId = String(window.location.hash || '').replace(/^#/, '').trim();
-      const idx = PAGES.findIndex(p => p.id === hashId);
+      const idx = (hashId && getVisiblePages().some(p => p.id === hashId)) ? PAGES.findIndex(p => p.id === hashId) : -1;
       if (idx >= 0 && idx !== appState.currentPageIndex) {
         appState.currentPageIndex = idx;
         appState.selectedGamedayId = null;
@@ -4911,7 +4918,12 @@
         appState.showTrophyHistory = false;
         appState.trophyHistoryPlayerId = null;
         appState.membersFeedScrollTop = 0;
-        appState.currentPageIndex = (appState.currentPageIndex + delta + PAGES.length) % PAGES.length;
+        const visible = getVisiblePages();
+        const curPage = PAGES[appState.currentPageIndex] || visible[0];
+        const curVisIdx = Math.max(0, visible.findIndex(p => p.id === curPage.id));
+        const nextPage = visible[(curVisIdx + delta + visible.length) % visible.length] || visible[0];
+        const nextRealIdx = PAGES.findIndex(p => p.id === nextPage.id);
+        appState.currentPageIndex = nextRealIdx >= 0 ? nextRealIdx : 1;
       });
     };
 

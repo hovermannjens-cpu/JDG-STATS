@@ -1987,7 +1987,7 @@
 
     if (qmAward.level > 0) {
       const qmGrp = ensureYearGroup(qmAward.year);
-      qmGrp.specials.unshift({ ...qmAward, isSpecial: true });
+      qmGrp.tiered.push({ ...qmAward, isSpecial: true });
     }
     const finalHistoryByYear = Array.from(yearGroupsMap.values())
       .map(g => ({
@@ -2012,7 +2012,7 @@
       year: primarySeasonResult.year,
       seasonName: primarySeasonResult.seasonName,
       quizMasterAward: qmAward,
-      items: [qmAward, ...primarySpecials, ...primarySeasonResult.tieredItems],
+      items: [...primarySpecials, ...primarySeasonResult.tieredItems, qmAward],
       totals: primarySeasonResult.totals,
       seasons: sortedSeasonsDesc,
       historyByYear: finalHistoryByYear,
