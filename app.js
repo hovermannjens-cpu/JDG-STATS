@@ -55,6 +55,7 @@
     quizState: null,
     quizActiveTab: 'rank', // 'live' | 'rank'
     quizLocalError: '',
+    quizEstimateDraft: '',
     lastAutoRoutedQuizId: '',
 
     loggedPlayer: null,
@@ -1067,9 +1068,107 @@
     }
   };
 
+  const parseEstimateNumber = (raw) => {
+    if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+    if (raw === null || raw === undefined) return null;
+    let s = String(raw).trim().replace(/\s+/g, '');
+    if (!s) return null;
+    if (s.includes(',') && s.includes('.')) {
+      if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else {
+        s = s.replace(/,/g, '');
+      }
+    } else if (s.includes(',')) {
+      s = s.replace(',', '.');
+    }
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
+  };
+
+  const formatEstimateValue = (val, decimals = 0) => {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return '—';
+    try {
+      return new Intl.NumberFormat('de-DE', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: Math.max(0, Math.min(3, Number(decimals) || 0))
+      }).format(n);
+    } catch (_) {
+      return String(n).replace('.', ',');
+    }
+  };
+
+  const submitQuizEstimate = async (rawText) => {
+    const qs = appState.quizState;
+    const pid = Number(appState.loggedPlayer?.id || 0);
+    if (!qs || !qs.active || qs.phase !== 'question' || qs.question?.type !== 'estimate' || !pid) return;
+    const aliveIds = Array.isArray(qs.aliveIds) ? qs.aliveIds.map(Number) : [];
+    if (!aliveIds.includes(pid)) return;
+    if (getQuizSavedAnswer(qs, pid)) return;
+
+    const numVal = parseEstimateNumber(rawText);
+    if (numVal === null) {
+      appState.quizLocalError = 'Bitte eine gültige Zahl eingeben (z. B. 82 oder 123,4).';
+      renderCurrentPage();
+      return;
+    }
+
+    const startMs = getQuizLocalStartMs(qs);
+    const durMs = (Number(qs.durationSec) || 30) * 1000;
+    const rawElapsed = Math.max(0, Date.now() - startMs);
+    if (rawElapsed > durMs) {
+      saveQuizLocalAnswer(qs, pid, { answerIdx: -1, elapsedMs: durMs, timeout: true });
+      appState.quizEstimateDraft = '';
+      renderCurrentPage();
+      return;
+    }
+
+    // answerIdx: 0 sichert Kompatibilität mit den bestehenden Firebase-Regeln
+    const payload = {
+      playerId: pid,
+      answerIdx: 0,
+      guess: numVal,
+      elapsedMs: Math.round(rawElapsed),
+      submittedAt: Date.now()
+    };
+    saveQuizLocalAnswer(qs, pid, payload);
+    appState.quizEstimateDraft = '';
+    appState.quizLocalError = '';
+    renderCurrentPage();
+
+    const dbUrl = getFirebaseBaseUrl();
+    if (!dbUrl) return;
+    try {
+      const targetUrl = `${dbUrl}/jdg_quiz_answers/${encodeURIComponent(qs.quizId)}/${encodeURIComponent(qs.roundId)}/${pid}.json`;
+      const res = await fetch(targetUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        appState.quizLocalError = `Senden fehlgeschlagen (HTTP ${res.status})`;
+        renderCurrentPage();
+      }
+    } catch (_) {
+      appState.quizLocalError = 'Netzwerkfehler beim Senden der Schätzung';
+      renderCurrentPage();
+    }
+  };
+
   const handleIncomingQuizState = (nextState) => {
     const prev = appState.quizState;
+    const activeEl = (typeof document !== 'undefined') ? document.activeElement : null;
+    const wasTypingEst = activeEl && activeEl.id === 'qz-est-input';
+    const estCaret = wasTypingEst ? (activeEl.selectionStart ?? activeEl.value?.length ?? 0) : null;
+    const prevKey = `${prev?.quizId || ''}|${prev?.roundId || ''}|${prev?.phase || ''}`;
+
     appState.quizState = (nextState && typeof nextState === 'object') ? nextState : null;
+    const nextKey = `${appState.quizState?.quizId || ''}|${appState.quizState?.roundId || ''}|${appState.quizState?.phase || ''}`;
+    if (prevKey !== nextKey) {
+      appState.quizEstimateDraft = '';
+      appState.quizLocalError = '';
+    }
 
     if (appState.quizState?.active && ['intro', 'question'].includes(appState.quizState.phase)) {
       // Sofort lokalen Start-Timestamp setzen, sobald Frage auf diesem Handy erscheint
@@ -1097,6 +1196,13 @@
       clampCurrentPageToVisible();
       renderHeaderAndBanner();
       renderCurrentPage();
+      if (wasTypingEst && prevKey === nextKey) {
+        const nextInp = document.getElementById('qz-est-input');
+        if (nextInp && !nextInp.disabled) {
+          nextInp.focus();
+          try { if (estCaret !== null) nextInp.setSelectionRange(estCaret, estCaret); } catch (_) {}
+        }
+      }
     }
   };
 
@@ -4350,21 +4456,24 @@
             <img src="icons/jdg-logo.png?v=7" alt="JDG" style="height:56px;width:auto;margin-bottom:10px;" />
             <div style="font-size:2.4rem;font-weight:900;letter-spacing:0.16em;color:#fde047;line-height:1;">QUIZ</div>
             <div style="font-size:0.84rem;color:#bae6fd;font-weight:800;margin-top:6px;text-transform:uppercase;letter-spacing:0.08em;">Blick auf den Beamer!</div>
-            <div style="font-size:0.82rem;color:#cbd5e1;margin-top:12px;">${totalP} Teilnehmer · Sudden Death · 30s lokal je Handy</div>
+            <div style="font-size:0.82rem;color:#cbd5e1;margin-top:12px;">${totalP} Teilnehmer · Experten-Fragen · Ab Runde 5 Schätzfragen</div>
             <div id="qz-phone-intro-rem" style="margin-top:14px;font-size:1.05rem;font-weight:900;color:#fbbf24;">Frage 1 startet in ${remIntro}s…</div>
           </div>
         `;
       }
       const letters = ['A', 'B', 'C', 'D'];
       const q = qs.question || {};
+      const rv = qs.reveal || null;
+      const isEst = q.type === 'estimate' || rv?.type === 'estimate';
       const aliveIds = Array.isArray(qs.aliveIds) ? qs.aliveIds.map(Number) : [];
       const isAlive = aliveIds.includes(pid);
       const localAns = getQuizSavedAnswer(qs, pid);
       const durMs = (Number(qs.durationSec) || 30) * 1000;
       const startMs = qs.phase === 'question' ? getQuizLocalStartMs(qs) : 0;
       const remSec = qs.phase === 'question' ? Math.max(0, (durMs - (Date.now() - startMs)) / 1000) : 0;
-      const rv = qs.reveal || null;
-      const badgeTxt = qs.isStichfrage ? '⚡ Stichfrage' : `Runde ${qs.roundNumber || 1}${qs.isRetryQuestion1 ? ' (Neue Frage 1)' : ''}`;
+      const badgeTxt = isEst
+        ? `📊 Schätzfrage · R${qs.roundNumber || 5}`
+        : (qs.isStichfrage ? '⚡ Stichfrage' : `Runde ${qs.roundNumber || 1}${qs.isRetryQuestion1 ? ' (Neue Frage 1)' : ''}`);
 
       if (qs.phase === 'finished' && qs.winner) {
         const iWon = Number(qs.winner.playerId) === pid;
@@ -4375,12 +4484,27 @@
             <div style="font-size:1.7rem;font-weight:900;color:#f8fafc;">${escapeHtml(qs.winner.name)}</div>
             <div style="font-size:0.84rem;color:#94a3b8;margin-top:6px;">${escapeHtml(rv?.summaryText || '')}</div>
             ${iWon ? `<div style="margin-top:12px;"><span class="qz-pill-pink qz-pill">🧠 Quiz-Master-Level +1!</span></div>` : ''}
-            ${rv ? `
+            ${rv ? (isEst ? `
+              <div style="margin-top:14px;padding:11px 12px;border-radius:12px;background:#0b101b;border:1px solid rgba(34,197,94,0.35);font-size:0.8rem;color:#cbd5e1;text-align:left;">
+                <strong style="color:#86efac;">Exakte Zahl: ${escapeHtml(formatEstimateValue(rv.targetAnswer, rv.decimals))} ${escapeHtml(rv.unit || '')}</strong>
+                ${rv.note ? `<div style="margin-top:4px;">${escapeHtml(rv.note)}</div>` : ''}
+                ${Array.isArray(rv.guesses) && rv.guesses.length > 0 ? `
+                  <div class="qz-est-reveal-list">
+                    ${rv.guesses.map((g, idx) => `
+                      <div class="qz-est-reveal-row ${idx === 0 ? 'is-best' : ''} ${Number(g.playerId) === pid ? 'is-me' : ''}">
+                        <span><strong>${idx + 1}. ${escapeHtml(g.name)}</strong></span>
+                        <span><strong>${escapeHtml(formatEstimateValue(g.guess, rv.decimals))} ${escapeHtml(rv.unit || '')}</strong> · Δ ${escapeHtml(formatEstimateValue(g.diff, 2))}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : `
               <div style="margin-top:14px;padding:11px 12px;border-radius:12px;background:#0b101b;border:1px solid rgba(34,197,94,0.35);font-size:0.8rem;color:#cbd5e1;text-align:left;">
                 <strong style="color:#86efac;">Richtige Antwort: ${letters[rv.correctIdx]}) ${escapeHtml((q.options || [])[rv.correctIdx] || '')}</strong>
                 ${rv.note ? `<div style="margin-top:4px;">${escapeHtml(rv.note)}</div>` : ''}
               </div>
-            ` : ''}
+            `) : ''}
           </div>
         `;
       }
@@ -4405,9 +4529,13 @@
       } else if (localAns?.timeout) {
         statusMsg = '✕ Zeit abgelaufen — ausgeschieden (Zuschauermodus).';
       } else if (localAns) {
-        statusMsg = `🔒 Eingeloggt nach ${(Number(localAns.elapsedMs || 0) / 1000).toFixed(2)}s — warte auf die anderen (${Number(qs.answeredCount || 0)} / ${Number(qs.totalAlive || 0)})…`;
+        statusMsg = isEst
+          ? `🔒 Schätzung ${escapeHtml(formatEstimateValue(localAns.guess, q.decimals))} ${escapeHtml(q.unit || '')} eingeloggt (${(Number(localAns.elapsedMs || 0) / 1000).toFixed(2)}s) — warte auf die anderen (${Number(qs.answeredCount || 0)} / ${Number(qs.totalAlive || 0)})…`
+          : `🔒 Eingeloggt nach ${(Number(localAns.elapsedMs || 0) / 1000).toFixed(2)}s — warte auf die anderen (${Number(qs.answeredCount || 0)} / ${Number(qs.totalAlive || 0)})…`;
       } else {
-        statusMsg = `Tippe schnell: Zeit zählt lokal ab Erscheinen auf deinem Handy (${Number(qs.answeredCount || 0)} / ${Number(qs.totalAlive || 0)}).`;
+        statusMsg = isEst
+          ? `Schätze möglichst genau! Wer am nächsten dran ist, gewinnt (${Number(qs.answeredCount || 0)} / ${Number(qs.totalAlive || 0)}).`
+          : `Tippe schnell: Zeit zählt lokal ab Erscheinen auf deinem Handy (${Number(qs.answeredCount || 0)} / ${Number(qs.totalAlive || 0)}).`;
       }
 
       const answeredSet = new Set((Array.isArray(qs.answeredIds) ? qs.answeredIds : []).map(Number));
@@ -4432,25 +4560,57 @@
         </div>
       ` : '';
 
-      return `
-        ${pillsHtml}
-        <div class="pro-card" style="padding:16px;">
-          <div class="qz-chip-row">
-            <span class="${qs.isStichfrage ? 'qz-pill-gold qz-pill' : 'qz-pill'}">${escapeHtml(badgeTxt)} · ${escapeHtml(q.category || '')}</span>
-            ${qs.phase === 'question'
-              ? `<span id="qz-live-timer-txt" style="color:${remSec <= 8 ? '#ef4444' : '#38bdf8'};font-size:0.95rem;">${Math.ceil(remSec)}s</span>`
-              : `<span style="color:#4ade80;font-size:0.8rem;">Auflösung</span>`}
-          </div>
-          ${qs.phase === 'question' ? `<div class="qz-timer-track"><div id="qz-live-timer-fill" class="qz-timer-fill ${remSec <= 8 ? 'is-warn' : ''}" style="width:${(remSec / (Number(qs.durationSec) || 30)) * 100}%;"></div></div>` : '<div style="height:10px;"></div>'}
-          <div style="font-size:1.08rem;font-weight:900;line-height:1.35;color:#f8fafc;">${escapeHtml(q.text || '')}</div>
-          <div class="qz-a-list">
+      const questionBodyHtml = isEst
+        ? (qs.phase === 'question'
+          ? (!isLocked && isAlive
+            ? `<form id="qz-est-form" class="qz-est-form" autocomplete="off">
+                 <div class="qz-est-input-row">
+                   <input id="qz-est-input" type="text" inputmode="decimal" class="pwa-input qz-est-input" placeholder="Deine Zahl…" value="${escapeHtml(appState.quizEstimateDraft || '')}" />
+                   ${q.unit ? `<span class="qz-est-unit">${escapeHtml(q.unit)}</span>` : ''}
+                 </div>
+                 <button type="submit" id="qz-est-submit-btn" class="btn-pwa-primary" data-quiz-est-submit style="width:100%;padding:13px;">🔒 Schätzung abschicken</button>
+               </form>`
+            : (localAns && !localAns.timeout
+              ? `<div class="qz-est-locked">
+                   <div style="font-size:0.74rem;color:#7dd3fc;font-weight:800;text-transform:uppercase;">Deine Schätzung</div>
+                   <div style="font-size:1.7rem;font-weight:900;color:#fde047;margin-top:4px;">${escapeHtml(formatEstimateValue(localAns.guess, q.decimals))} ${escapeHtml(q.unit || '')}</div>
+                 </div>`
+              : ''))
+          : `<div class="qz-est-reveal-box">
+               <div style="font-size:0.74rem;color:#86efac;font-weight:800;text-transform:uppercase;">Exakte Zahl</div>
+               <div style="font-size:1.85rem;font-weight:900;color:#fde047;margin:4px 0 8px;">${escapeHtml(formatEstimateValue(rv?.targetAnswer, rv?.decimals))} ${escapeHtml(rv?.unit || '')}</div>
+               ${Array.isArray(rv?.guesses) && rv.guesses.length > 0 ? `
+                 <div class="qz-est-reveal-list">
+                   ${rv.guesses.map((g, idx) => `
+                     <div class="qz-est-reveal-row ${idx === 0 ? 'is-best' : ''} ${Number(g.playerId) === pid ? 'is-me' : ''}">
+                       <span><strong>${idx + 1}. ${escapeHtml(g.name)}</strong></span>
+                       <span><strong>${escapeHtml(formatEstimateValue(g.guess, rv.decimals))} ${escapeHtml(rv.unit || '')}</strong> · Δ ${escapeHtml(formatEstimateValue(g.diff, 2))}</span>
+                     </div>
+                   `).join('')}
+                 </div>
+               ` : ''}
+             </div>`)
+        : `<div class="qz-a-list">
             ${(q.options || []).map((opt, i) => `
               <button type="button" class="qz-opt-btn ${clsFor(i)}" data-quiz-ans="${i}" ${isDisabled ? 'disabled' : ''}>
                 <span class="qz-opt-letter">${letters[i]}</span>
                 <span>${escapeHtml(opt)}</span>
               </button>
             `).join('')}
+          </div>`;
+
+      return `
+        ${pillsHtml}
+        <div class="pro-card" style="padding:16px;">
+          <div class="qz-chip-row">
+            <span class="${isEst || qs.isStichfrage ? 'qz-pill-gold qz-pill' : 'qz-pill'}">${escapeHtml(badgeTxt)} · ${escapeHtml(q.category || '')}</span>
+            ${qs.phase === 'question'
+              ? `<span id="qz-live-timer-txt" style="color:${remSec <= 8 ? '#ef4444' : '#38bdf8'};font-size:0.95rem;">${Math.ceil(remSec)}s</span>`
+              : `<span style="color:#4ade80;font-size:0.8rem;">Auflösung</span>`}
           </div>
+          ${qs.phase === 'question' ? `<div class="qz-timer-track"><div id="qz-live-timer-fill" class="qz-timer-fill ${remSec <= 8 ? 'is-warn' : ''}" style="width:${(remSec / (Number(qs.durationSec) || 30)) * 100}%;"></div></div>` : '<div style="height:10px;"></div>'}
+          <div style="font-size:1.08rem;font-weight:900;line-height:1.35;color:#f8fafc;">${escapeHtml(q.text || '')}</div>
+          ${questionBodyHtml}
           <div style="margin-top:12px;font-size:0.78rem;color:#94a3b8;text-align:center;">${statusMsg}</div>
           ${pendingBoxHtml}
           ${appState.quizLocalError ? `<div style="margin-top:8px;font-size:0.76rem;color:#fca5a5;text-align:center;">${escapeHtml(appState.quizLocalError)}</div>` : ''}
@@ -5375,6 +5535,15 @@
         return;
       }
 
+      const quizEstSubmit = e.target.closest('[data-quiz-est-submit]');
+      if (quizEstSubmit) {
+        if (quizEstSubmit.disabled) return;
+        e.preventDefault();
+        const inp = document.getElementById('qz-est-input');
+        submitQuizEstimate(inp ? inp.value : appState.quizEstimateDraft);
+        return;
+      }
+
       const openTrophyHistoryBtn = e.target.closest('#btn-open-trophy-history');
       if (openTrophyHistoryBtn) {
         const pid = Number(openTrophyHistoryBtn.getAttribute('data-trophy-player-id') || appState.selectedMemberId || appState.loggedPlayer?.id);
@@ -5469,6 +5638,20 @@
       } else if (e.target.id === 'heatmap-gameday-select') {
         appState.heatmapGamedayFilter = Number(e.target.value) || null;
         renderCurrentPage();
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'qz-est-input') {
+        appState.quizEstimateDraft = e.target.value || '';
+      }
+    });
+
+    document.addEventListener('submit', (e) => {
+      if (e.target && e.target.id === 'qz-est-form') {
+        e.preventDefault();
+        const inp = document.getElementById('qz-est-input');
+        submitQuizEstimate(inp ? inp.value : appState.quizEstimateDraft);
       }
     });
   };
