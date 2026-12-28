@@ -1139,7 +1139,24 @@
     if (quizCountdownTimer) { clearInterval(quizCountdownTimer); quizCountdownTimer = null; }
     const page = PAGES[appState.currentPageIndex];
     const qs = appState.quizState;
-    if (!page || page.id !== 'quiz' || !qs?.active || qs.phase !== 'question') return;
+    if (!page || page.id !== 'quiz' || !qs?.active) return;
+
+    if (qs.phase === 'reveal' && qs.autoNextAt && !qs.autoPaused) {
+      const tickNext = () => {
+        const nextEl = document.getElementById('qz-live-autonext');
+        const r = Math.max(0, Math.ceil((Number(qs.autoNextAt) - Date.now()) / 1000));
+        if (nextEl) nextEl.textContent = r > 0 ? `Nächste Frage automatisch in ${r}s…` : 'Nächste Frage startet…';
+        if (r <= 0 && quizCountdownTimer) {
+          clearInterval(quizCountdownTimer);
+          quizCountdownTimer = null;
+        }
+      };
+      tickNext();
+      quizCountdownTimer = setInterval(tickNext, 250);
+      return;
+    }
+
+    if (qs.phase !== 'question') return;
     const durMs = (Number(qs.durationSec) || 30) * 1000;
     const startMs = getQuizLocalStartMs(qs);
 
@@ -1148,13 +1165,20 @@
       const remSec = remMs / 1000;
       const fill = document.getElementById('qz-live-timer-fill');
       const txt = document.getElementById('qz-live-timer-txt');
+      const pendingTxt = document.getElementById('qz-pending-timer-txt');
+      const secText = `${Math.ceil(remSec)}s`;
+      const secColor = remSec <= 8 ? '#ef4444' : '#38bdf8';
       if (fill) {
         fill.style.width = `${(remMs / durMs) * 100}%`;
         fill.classList.toggle('is-warn', remSec <= 8);
       }
       if (txt) {
-        txt.textContent = `${Math.ceil(remSec)}s`;
-        txt.style.color = remSec <= 8 ? '#ef4444' : '#38bdf8';
+        txt.textContent = secText;
+        txt.style.color = secColor;
+      }
+      if (pendingTxt) {
+        pendingTxt.textContent = secText;
+        pendingTxt.style.color = remSec <= 8 ? '#ef4444' : '#fbbf24';
       }
       if (remMs <= 0) {
         clearInterval(quizCountdownTimer);
@@ -4357,6 +4381,28 @@
         statusMsg = `Tippe schnell: Zeit zählt lokal ab Erscheinen auf deinem Handy (${Number(qs.answeredCount || 0)} / ${Number(qs.totalAlive || 0)}).`;
       }
 
+      const answeredSet = new Set((Array.isArray(qs.answeredIds) ? qs.answeredIds : []).map(Number));
+      if (localAns && !localAns.timeout && isAlive) answeredSet.add(pid);
+      const pendingPlayers = aliveIds
+        .filter(id => !answeredSet.has(id))
+        .map(id => qs.participantNames?.[String(id)] || `Spieler ${id}`);
+      const showPendingBox = qs.phase === 'question' && (isLocked || !isAlive);
+      const pendingBoxHtml = showPendingBox ? `
+        <div class="qz-pending-box" id="qz-pending-box">
+          <div class="qz-pending-head">
+            <span>⏳ Noch nicht abgestimmt (${pendingPlayers.length})</span>
+            <span id="qz-pending-timer-txt" class="qz-pending-timer" style="color:${remSec <= 8 ? '#ef4444' : '#fbbf24'};">${Math.ceil(remSec)}s</span>
+          </div>
+          ${pendingPlayers.length > 0 ? `
+            <div class="qz-pending-chips">
+              ${pendingPlayers.map(name => `<span class="qz-pending-chip">${escapeHtml(name)}</span>`).join('')}
+            </div>
+          ` : `
+            <div class="qz-pending-done">✓ Alle haben abgestimmt — Auflösung startet…</div>
+          `}
+        </div>
+      ` : '';
+
       return `
         ${pillsHtml}
         <div class="pro-card" style="padding:16px;">
@@ -4377,11 +4423,17 @@
             `).join('')}
           </div>
           <div style="margin-top:12px;font-size:0.78rem;color:#94a3b8;text-align:center;">${statusMsg}</div>
+          ${pendingBoxHtml}
           ${appState.quizLocalError ? `<div style="margin-top:8px;font-size:0.76rem;color:#fca5a5;text-align:center;">${escapeHtml(appState.quizLocalError)}</div>` : ''}
           ${rv ? `
             <div class="pro-card" style="margin-top:12px;padding:11px 12px;border-color:rgba(34,197,94,0.4);font-size:0.8rem;color:#cbd5e1;">
               <strong>Info:</strong> ${escapeHtml(rv.note || '')}
             </div>
+            ${qs.phase === 'reveal' ? `
+              <div id="qz-live-autonext" style="margin-top:10px;text-align:center;font-size:0.82rem;font-weight:800;color:#fbbf24;">
+                ${qs.autoPaused ? '⏸ Quiz pausiert — Host setzt gleich fort' : (qs.autoNextAt ? `Nächste Frage automatisch in ${Math.max(0, Math.ceil((Number(qs.autoNextAt) - Date.now()) / 1000))}s…` : '')}
+              </div>
+            ` : ''}
           ` : ''}
         </div>
       `;
