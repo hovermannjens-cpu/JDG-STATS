@@ -38,7 +38,8 @@
     { id: 'worst', title: 'Worst Stats' },
     { id: 'compare', title: 'Spielvergleich' },
     { id: 'gamedays', title: 'Spieltage' },
-    { id: 'members', title: 'Mitglieder' }
+    { id: 'members', title: 'Mitglieder' },
+    { id: 'quiz', title: 'Quiz' }
   ];
 
   const appState = {
@@ -50,6 +51,11 @@
     dypBySeason: {},
     liveConfig: { enabled: false, databaseUrl: '' },
     liveState: null,
+    quizHistory: { version: 1, usedQuestionIdsByYear: {}, quizzes: [] },
+    quizState: null,
+    quizActiveTab: 'rank', // 'live' | 'rank'
+    quizLocalError: '',
+    lastAutoRoutedQuizId: '',
 
     loggedPlayer: null,
     loginCandidate: null,
@@ -89,6 +95,9 @@
 
   let firebaseEventSource = null;
   let firebasePollTimer = null;
+  let firebaseQuizEventSource = null;
+  let firebaseQuizPollTimer = null;
+  let quizCountdownTimer = null;
 
   const escapeHtml = (s) => String(s || '')
     .replace(/&/g, '&amp;')
@@ -686,16 +695,20 @@
   };
 
   const initData = async () => {
-    const [players, seasons, liveConfig] = await Promise.all([
+    const [players, seasons, liveConfig, quizHistory] = await Promise.all([
       fetchJson('data/players.json', []),
       fetchJson('data/seasons.json', []),
-      fetchJson('data/live_config.json', { enabled: false, databaseUrl: '' })
+      fetchJson('data/live_config.json', { enabled: false, databaseUrl: '' }),
+      fetchJson('data/quiz_history.json', { version: 1, usedQuestionIdsByYear: {}, quizzes: [] })
     ]);
 
     appState.players = Array.isArray(players) ? players : [];
     appState.playersById = new Map(appState.players.map(p => [Number(p.id), p]));
     appState.seasons = Array.isArray(seasons) ? seasons : [];
     appState.liveConfig = liveConfig || { enabled: false, databaseUrl: '' };
+    appState.quizHistory = (quizHistory && typeof quizHistory === 'object')
+      ? quizHistory
+      : { version: 1, usedQuestionIdsByYear: {}, quizzes: [] };
 
     // Optionaler URL-Parameter ?fb=... zum direkten Testen einer Firebase URL
     try {
@@ -955,6 +968,195 @@
     firebasePollTimer = setInterval(pollOnce, 15000);
   };
 
+  // ==========================================================================
+  // LIVE-SPIELTAGS-QUIZ (Firebase /jdg_quiz_state + /jdg_quiz_answers)
+  // ==========================================================================
+  const getQuizTimerStorageKey = (quizId, roundId) => `jdg_quiz_timer_${quizId}_${roundId}`;
+  const getQuizAnswerStorageKey = (quizId, roundId, pid) => `jdg_quiz_ans_${quizId}_${roundId}_${pid}`;
+
+  const getQuizLocalStartMs = (quizState) => {
+    if (!quizState?.quizId || !quizState?.roundId) return Date.now();
+    const key = getQuizTimerStorageKey(quizState.quizId, quizState.roundId);
+    try {
+      const saved = Number(localStorage.getItem(key) || 0);
+      if (saved > 0) return saved;
+      const now = Date.now();
+      localStorage.setItem(key, String(now));
+      return now;
+    } catch (_) {
+      return Date.now();
+    }
+  };
+
+  const getQuizSavedAnswer = (quizState, pid) => {
+    if (!quizState?.quizId || !quizState?.roundId || !pid) return null;
+    try {
+      return JSON.parse(localStorage.getItem(getQuizAnswerStorageKey(quizState.quizId, quizState.roundId, pid)) || 'null');
+    } catch (_) {
+      return null;
+    }
+  };
+
+  const saveQuizLocalAnswer = (quizState, pid, entry) => {
+    if (!quizState?.quizId || !quizState?.roundId || !pid) return;
+    try {
+      localStorage.setItem(getQuizAnswerStorageKey(quizState.quizId, quizState.roundId, pid), JSON.stringify(entry));
+    } catch (_) {}
+  };
+
+  const getFirebaseBaseUrl = () => String(appState.liveConfig?.databaseUrl || '').trim().replace(/\/+$/, '').replace(/\.json$/i, '');
+
+  const submitQuizAnswer = async (answerIdx) => {
+    const qs = appState.quizState;
+    const pid = Number(appState.loggedPlayer?.id || 0);
+    if (!qs || !qs.active || qs.phase !== 'question' || !pid) return;
+    const aliveIds = Array.isArray(qs.aliveIds) ? qs.aliveIds.map(Number) : [];
+    if (!aliveIds.includes(pid)) return;
+    if (getQuizSavedAnswer(qs, pid)) return; // Erster Klick sofort fest eingeloggt
+
+    const startMs = getQuizLocalStartMs(qs);
+    const durMs = (Number(qs.durationSec) || 30) * 1000;
+    const rawElapsed = Math.max(0, Date.now() - startMs);
+    if (rawElapsed > durMs) {
+      saveQuizLocalAnswer(qs, pid, { answerIdx: -1, elapsedMs: durMs, timeout: true });
+      renderCurrentPage();
+      return;
+    }
+
+    const payload = {
+      playerId: pid,
+      answerIdx: Number(answerIdx),
+      elapsedMs: Math.round(rawElapsed),
+      submittedAt: Date.now()
+    };
+    saveQuizLocalAnswer(qs, pid, payload);
+    appState.quizLocalError = '';
+    renderCurrentPage();
+
+    const dbUrl = getFirebaseBaseUrl();
+    if (!dbUrl) return;
+    try {
+      const targetUrl = `${dbUrl}/jdg_quiz_answers/${encodeURIComponent(qs.quizId)}/${encodeURIComponent(qs.roundId)}/${pid}.json`;
+      const res = await fetch(targetUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        appState.quizLocalError = `Senden fehlgeschlagen (HTTP ${res.status})`;
+        renderCurrentPage();
+      }
+    } catch (_) {
+      appState.quizLocalError = 'Netzwerkfehler beim Senden der Antwort';
+      renderCurrentPage();
+    }
+  };
+
+  const handleIncomingQuizState = (nextState) => {
+    const prev = appState.quizState;
+    appState.quizState = (nextState && typeof nextState === 'object') ? nextState : null;
+
+    if (appState.quizState?.active && appState.quizState.phase === 'question') {
+      // Sofort lokalen Start-Timestamp setzen, sobald Frage auf diesem Handy erscheint
+      getQuizLocalStartMs(appState.quizState);
+      appState.quizActiveTab = 'live';
+      if (appState.quizState.quizId && appState.quizState.quizId !== appState.lastAutoRoutedQuizId && appState.loggedPlayer) {
+        appState.lastAutoRoutedQuizId = appState.quizState.quizId;
+        const quizIdx = PAGES.findIndex(p => p.id === 'quiz');
+        if (quizIdx >= 0) appState.currentPageIndex = quizIdx;
+      }
+    } else if (prev?.active && !appState.quizState?.active) {
+      // Nach Abschluss Quiz-Historie frisch vom Server laden
+      fetchJson('data/quiz_history.json', appState.quizHistory).then((qh) => {
+        if (qh && typeof qh === 'object') {
+          appState.quizHistory = qh;
+          if (appState.loggedPlayer) {
+            renderCurrentPage();
+            checkNewlyUnlockedAwards();
+          }
+        }
+      });
+    }
+
+    if (appState.loggedPlayer) {
+      renderHeaderAndBanner();
+      if (PAGES[appState.currentPageIndex]?.id === 'quiz') {
+        renderCurrentPage();
+      }
+    }
+  };
+
+  const connectFirebaseQuiz = () => {
+    const dbUrl = getFirebaseBaseUrl();
+    if (!dbUrl || appState.liveConfig?.enabled === false) return;
+    const quizUrl = `${dbUrl}/jdg_quiz_state.json`;
+
+    const pollOnce = async () => {
+      try {
+        const res = await fetch(quizUrl, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        handleIncomingQuizState(data);
+      } catch (_) {}
+    };
+
+    pollOnce();
+
+    if (typeof EventSource !== 'undefined') {
+      try {
+        if (firebaseQuizEventSource) firebaseQuizEventSource.close();
+        firebaseQuizEventSource = new EventSource(quizUrl);
+        firebaseQuizEventSource.addEventListener('put', (ev) => {
+          try {
+            const payload = JSON.parse(ev.data || '{}');
+            if (payload.path === '/' || !payload.path) handleIncomingQuizState(payload.data);
+            else pollOnce();
+          } catch (_) {}
+        });
+        firebaseQuizEventSource.addEventListener('patch', () => pollOnce());
+      } catch (_) {}
+    }
+
+    if (firebaseQuizPollTimer) clearInterval(firebaseQuizPollTimer);
+    firebaseQuizPollTimer = setInterval(pollOnce, 5000);
+  };
+
+  const syncQuizCountdownLoop = () => {
+    if (quizCountdownTimer) { clearInterval(quizCountdownTimer); quizCountdownTimer = null; }
+    const page = PAGES[appState.currentPageIndex];
+    const qs = appState.quizState;
+    if (!page || page.id !== 'quiz' || !qs?.active || qs.phase !== 'question') return;
+    const durMs = (Number(qs.durationSec) || 30) * 1000;
+    const startMs = getQuizLocalStartMs(qs);
+
+    const tick = () => {
+      const remMs = Math.max(0, durMs - (Date.now() - startMs));
+      const remSec = remMs / 1000;
+      const fill = document.getElementById('qz-live-timer-fill');
+      const txt = document.getElementById('qz-live-timer-txt');
+      if (fill) {
+        fill.style.width = `${(remMs / durMs) * 100}%`;
+        fill.classList.toggle('is-warn', remSec <= 8);
+      }
+      if (txt) {
+        txt.textContent = `${Math.ceil(remSec)}s`;
+        txt.style.color = remSec <= 8 ? '#ef4444' : '#38bdf8';
+      }
+      if (remMs <= 0) {
+        clearInterval(quizCountdownTimer);
+        quizCountdownTimer = null;
+        const pid = Number(appState.loggedPlayer?.id || 0);
+        const aliveIds = Array.isArray(qs.aliveIds) ? qs.aliveIds.map(Number) : [];
+        if (pid && aliveIds.includes(pid) && !getQuizSavedAnswer(qs, pid)) {
+          saveQuizLocalAnswer(qs, pid, { answerIdx: -1, elapsedMs: durMs, timeout: true });
+          renderCurrentPage();
+        }
+      }
+    };
+    tick();
+    quizCountdownTimer = setInterval(tick, 120);
+  };
+
   const checkPersonalLiveAlarm = () => {
     if (!appState.loggedPlayer || !appState.liveState?.tournamentActive) return;
     const myPs = appState.liveState?.playerStates?.[String(Number(appState.loggedPlayer.id))];
@@ -1195,10 +1397,17 @@
     }
 
     const banner = document.getElementById('sticky-live-banner');
-    if (isLiveActive && !isFullscreenMode && page.id !== 'live') {
+    const isQuizLive = Boolean(appState.quizState?.active && ['question', 'reveal', 'finished'].includes(appState.quizState.phase));
+    if (isQuizLive && !isFullscreenMode && page.id !== 'quiz') {
+      banner.style.display = 'flex';
+      banner.className = 'sticky-live-banner is-now';
+      banner.dataset.targetPage = 'quiz';
+      banner.innerHTML = `<span>🧠 Live-Quiz läuft${appState.quizState.phase === 'question' ? ` · Runde ${appState.quizState.roundNumber || 1}` : ''}</span><span>Zum Quiz →</span>`;
+    } else if (isLiveActive && !isFullscreenMode && page.id !== 'live') {
       const myPs = appState.liveState?.playerStates?.[String(Number(appState.loggedPlayer?.id))];
       banner.style.display = 'flex';
       banner.className = 'sticky-live-banner';
+      banner.dataset.targetPage = 'live';
       if (myPs?.status === 'playing_now') {
         banner.classList.add('is-now');
         banner.innerHTML = `<span>🎯 ${escapeHtml(myPs.label)}</span><span>Zur Live-Ansicht →</span>`;
@@ -1210,6 +1419,7 @@
       }
     } else {
       banner.style.display = 'none';
+      delete banner.dataset.targetPage;
     }
   };
 
@@ -2097,9 +2307,10 @@
   // ORDEN-SVGs (inkl. Waschmaschine Bronze/Silber/Gold) & TROPHÄENSCHRANK
   // ==========================================================================
   const tierPalette = (tier) => {
-    if (tier === 'gold')   return { main: '#fde047', dark: '#92400e', trim: '#fef08a' };
-    if (tier === 'silver') return { main: '#e2e8f0', dark: '#475569', trim: '#ffffff' };
-    if (tier === 'bronze') return { main: '#e09f67', dark: '#6c3a12', trim: '#fed7aa' };
+    if (tier === 'platinum') return { main: '#f472b6', dark: '#831843', trim: '#fbcfe8' };
+    if (tier === 'gold')     return { main: '#fde047', dark: '#92400e', trim: '#fef08a' };
+    if (tier === 'silver')   return { main: '#e2e8f0', dark: '#475569', trim: '#ffffff' };
+    if (tier === 'bronze')   return { main: '#e09f67', dark: '#6c3a12', trim: '#fed7aa' };
     return { main: '#64748b', dark: '#1e293b', trim: '#94a3b8' };
   };
 
@@ -2221,6 +2432,18 @@
         </svg>
       `;
     }
+    if (iconType === 'quizBrain') {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="14" fill="${pal.dark}" stroke="${pal.main}" stroke-width="2.2" />
+          <path d="M13 21.5c-2.2-.3-3.8-2.1-3.8-4.3 0-1.6.9-3 2.2-3.7-.2-.5-.2-1.1-.1-1.7.5-2.1 2.4-3.6 4.6-3.6.8 0 1.5.2 2.1.6.6-.4 1.3-.6 2.1-.6 2.2 0 4.1 1.5 4.6 3.6.1.6.1 1.2-.1 1.7 1.3.7 2.2 2.1 2.2 3.7 0 2.2-1.6 4-3.8 4.3-.4 2-2.1 3.5-4.2 3.5h-1.6c-2.1 0-3.8-1.5-4.2-3.5z" fill="${pal.main}" stroke="${pal.dark}" stroke-width="1.3" />
+          <line x1="18" y1="9" x2="18" y2="25" stroke="${pal.dark}" stroke-width="1.5" />
+          <circle cx="14.5" cy="15.5" r="1.4" fill="${pal.trim}" />
+          <circle cx="21.5" cy="15.5" r="1.4" fill="${pal.trim}" />
+          <text x="18" y="34" font-size="5.6" font-weight="900" fill="${pal.trim}" text-anchor="middle">QUIZ</text>
+        </svg>
+      `;
+    }
     return `
       <svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
         <path d="M18 4 L29 8.5 V17.5 C29 24.5 24 29.5 18 32 C12 29.5 7 24.5 7 17.5 V8.5 Z" fill="${pal.dark}" stroke="${pal.main}" stroke-width="2.2" />
@@ -2229,7 +2452,7 @@
     `;
   };
 
-  const AWARD_TIER_ORDER = { none: 0, bronze: 1, silver: 2, gold: 3 };
+  const AWARD_TIER_ORDER = { none: 0, bronze: 1, silver: 2, gold: 3, platinum: 4 };
   const AWARD_UNLOCK_LABELS = {
     gamedaysPlayed:   { name: 'Gespielte Spieltage', countFmt: (v) => `(${v}xSpieltage)` },
     attendanceStreak: { name: 'Spieltage in Folge',  countFmt: (v) => `(${v}x in Folge)` },
@@ -2263,26 +2486,30 @@
     const idx = ((Number(appState.awardUnlockIndex) || 0) % queue.length + queue.length) % queue.length;
     appState.awardUnlockIndex = idx;
     const award = queue[idx];
-    const tierKey = ['bronze', 'silver', 'gold'].includes(award?.tier) ? award.tier : 'gold';
+    const tierKey = ['bronze', 'silver', 'gold', 'platinum'].includes(award?.tier) ? award.tier : 'gold';
 
     if (card) {
-      card.classList.remove('tier-bronze', 'tier-silver', 'tier-gold');
+      card.classList.remove('tier-bronze', 'tier-silver', 'tier-gold', 'tier-platinum');
       card.classList.add(`tier-${tierKey}`);
     }
 
     stage.innerHTML = `<div class="award-unlock-icon-anim">${renderMedalIconSvg(award.icon || 'trophy', tierKey, 108)}</div>`;
 
-    const tierText = tierKey === 'gold' ? 'Goldstufe' : (tierKey === 'silver' ? 'Silberstufe' : 'Bronzestufe');
+    const tierText = tierKey === 'platinum' ? 'Platinstufe' : (tierKey === 'gold' ? 'Goldstufe' : (tierKey === 'silver' ? 'Silberstufe' : 'Bronzestufe'));
     const meta = AWARD_UNLOCK_LABELS[award.key];
     const rawVal = award.key === 'attendanceStreak'
       ? Math.max(Number(award.value || 0), Number(award.maxStreak || 0))
       : award.value;
-    const displayTitle = award.isSpecial
-      ? String(award.title || 'Sonder-Award')
-      : `${meta ? meta.name : (award.title || award.key)} ${tierText}`;
-    const countParen = award.isSpecial
-      ? (award.value != null && award.value !== '' ? `(${award.value})` : '')
-      : (meta ? meta.countFmt(rawVal) : `(${rawVal})`);
+    const displayTitle = award.isQuizMaster
+      ? `Quiz-Master-Level Lv. ${award.level}`
+      : (award.isSpecial
+        ? String(award.title || 'Sonder-Award')
+        : `${meta ? meta.name : (award.title || award.key)} ${tierText}`);
+    const countParen = award.isQuizMaster
+      ? `(${award.level}× Quiz-Sieg)`
+      : (award.isSpecial
+        ? (award.value != null && award.value !== '' ? `(${award.value})` : '')
+        : (meta ? meta.countFmt(rawVal) : `(${rawVal})`));
 
     caption.innerHTML = `
       <span class="award-unlock-title">${escapeHtml(displayTitle)}</span>${countParen ? `<span class="award-unlock-count">${escapeHtml(countParen)}</span>` : ''}
@@ -2324,12 +2551,16 @@
       seasons: appState.seasons,
       matchesBySeason: appState.matchesBySeason,
       bracketsBySeason: appState.bracketsBySeason,
-      dypBySeason: appState.dypBySeason
+      dypBySeason: appState.dypBySeason,
+      quizHistory: appState.quizHistory
     };
     const ach = Engine.computePlayerAchievements(pid, dataArgs);
     const latestDiff = Engine.computeNewlyUnlockedAwardsOnLatestGameday(pid, dataArgs);
 
     const currentTiers = {};
+    if (ach.quizMasterAward && ach.quizMasterAward.level > 0) {
+      currentTiers['global:quizMasterLevel'] = `lv:${ach.quizMasterAward.level}`;
+    }
     (ach.seasons || []).forEach((sr) => {
       (sr.tieredItems || []).forEach((it) => {
         if (it.tier && it.tier !== 'none') {
@@ -2376,7 +2607,14 @@
         });
       };
       (ach.seasons || []).forEach(sr => collectUpgrades(sr.tieredItems));
-      (ach.historyByYear || []).forEach(grp => collectUpgrades((grp.items || []).filter(i => i.isSpecial)));
+      (ach.historyByYear || []).forEach(grp => collectUpgrades((grp.items || []).filter(i => i.isSpecial && !i.isQuizMaster)));
+      if (ach.quizMasterAward && ach.quizMasterAward.level > 0) {
+        const prevQmRaw = String(prevTiers['global:quizMasterLevel'] || 'lv:0');
+        const prevQmLv = prevQmRaw.startsWith('lv:') ? Number(prevQmRaw.slice(3)) : 0;
+        if (ach.quizMasterAward.level > prevQmLv) {
+          newlyUnlocked.push(ach.quizMasterAward);
+        }
+      }
     }
 
     if (newlyUnlocked.length === 0) {
@@ -2409,6 +2647,7 @@
         matchesBySeason: appState.matchesBySeason,
         bracketsBySeason: appState.bracketsBySeason,
         dypBySeason: appState.dypBySeason,
+        quizHistory: appState.quizHistory,
         seasonId
       });
     }
@@ -2428,13 +2667,17 @@
 
   const renderAchievementCardHtml = (a, { isHistoryView = false } = {}) => {
     const pct = a.nextTarget ? Math.min(100, Math.round((Number(a.value) / Number(a.nextTarget)) * 100)) : 100;
-    const fillCls = a.tier === 'gold'
-      ? 'trophy-prog-gold'
-      : (a.tier === 'silver' ? 'trophy-prog-silver' : (a.tier === 'bronze' ? 'trophy-prog-bronze' : 'trophy-prog-none'));
+    const fillCls = a.tier === 'platinum'
+      ? 'trophy-prog-platinum'
+      : (a.tier === 'gold'
+        ? 'trophy-prog-gold'
+        : (a.tier === 'silver' ? 'trophy-prog-silver' : (a.tier === 'bronze' ? 'trophy-prog-bronze' : 'trophy-prog-none')));
     const displayVal = a.key === 'marathon' ? Number(a.value).toFixed(2) : a.value;
-    const subHtml = a.isSpecial
-      ? `<strong>${escapeHtml(a.unit)}</strong> · Sonder-Award${a.year ? ` (${escapeHtml(a.year)})` : ''}`
-      : `<strong>${displayVal}</strong> ${escapeHtml(a.unit)} ${isHistoryView ? `· ${escapeHtml(a.year || '')}` : (a.nextTarget ? `· Ziel ${a.nextTarget}` : '· Max')}`;
+    const subHtml = a.isQuizMaster
+      ? `<strong>Lv. ${a.level}</strong> · ${a.value} ${escapeHtml(a.unit)}${a.nextTarget ? ` · Ziel ${a.nextTarget}` : ' · Max-Stufe'}`
+      : (a.isSpecial
+        ? `<strong>${escapeHtml(a.unit)}</strong> · Sonder-Award${a.year ? ` (${escapeHtml(a.year)})` : ''}`
+        : `<strong>${displayVal}</strong> ${escapeHtml(a.unit)} ${isHistoryView ? `· ${escapeHtml(a.year || '')}` : (a.nextTarget ? `· Ziel ${a.nextTarget}` : '· Max')}`);
     return `
       <div class="trophy-card medal-tier-${a.tier}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -3923,7 +4166,7 @@
                   ${historyGroups.map(yg => `
                     <div class="member-rail-year-hdr">${escapeHtml(yg.year)}</div>
                     ${yg.items.map((a) => {
-                      const valTxt = a.isSpecial
+                      const valTxt = (a.isSpecial || a.isQuizMaster)
                         ? (a.shortTag || 'WM 26')
                         : (a.key === 'marathon' ? `${Number(a.value).toFixed(1)}` : `${a.value}`);
                       return `
@@ -4021,6 +4264,175 @@
     setTimeout(() => { try { inp.focus(); } catch (_) {} }, 30);
   };
 
+  const renderQuizPage = () => {
+    const qs = appState.quizState;
+    const hasActiveQuiz = Boolean(qs && qs.active && ['question', 'reveal', 'finished'].includes(qs.phase));
+    const tab = (appState.quizActiveTab === 'live' && hasActiveQuiz) ? 'live' : 'rank';
+    const pid = Number(appState.loggedPlayer?.id || 0);
+    const lb = Engine.computeQuizLeaderboard
+      ? Engine.computeQuizLeaderboard(appState.players, appState.quizHistory)
+      : { totalQuizzes: 0, rows: [], recentQuizzes: [] };
+
+    const pillsHtml = `
+      <div class="qz-mode-pills">
+        <button type="button" class="qz-mode-pill ${tab === 'live' ? 'active' : ''}" data-quiz-tab="live" ${!hasActiveQuiz ? 'disabled style="opacity:0.45;"' : ''}>
+          🎯 Live-Quiz${hasActiveQuiz ? ' ●' : ''}
+        </button>
+        <button type="button" class="qz-mode-pill ${tab === 'rank' ? 'active' : ''}" data-quiz-tab="rank">
+          🏆 Rangliste (${lb.totalQuizzes})
+        </button>
+      </div>
+    `;
+
+    if (tab === 'live' && hasActiveQuiz) {
+      const letters = ['A', 'B', 'C', 'D'];
+      const q = qs.question || {};
+      const aliveIds = Array.isArray(qs.aliveIds) ? qs.aliveIds.map(Number) : [];
+      const isAlive = aliveIds.includes(pid);
+      const localAns = getQuizSavedAnswer(qs, pid);
+      const durMs = (Number(qs.durationSec) || 30) * 1000;
+      const startMs = qs.phase === 'question' ? getQuizLocalStartMs(qs) : 0;
+      const remSec = qs.phase === 'question' ? Math.max(0, (durMs - (Date.now() - startMs)) / 1000) : 0;
+      const rv = qs.reveal || null;
+      const badgeTxt = qs.isStichfrage ? '⚡ Stichfrage' : `Runde ${qs.roundNumber || 1}${qs.isRetryQuestion1 ? ' (Neue Frage 1)' : ''}`;
+
+      if (qs.phase === 'finished' && qs.winner) {
+        const iWon = Number(qs.winner.playerId) === pid;
+        return `
+          ${pillsHtml}
+          <div class="pro-card" style="padding:20px 16px;text-align:center;border-color:rgba(251,191,36,0.5);">
+            <div style="font-size:0.74rem;font-weight:800;color:#fde047;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">🏆 Quiz beendet · Champion</div>
+            <div style="font-size:1.7rem;font-weight:900;color:#f8fafc;">${escapeHtml(qs.winner.name)}</div>
+            <div style="font-size:0.84rem;color:#94a3b8;margin-top:6px;">${escapeHtml(rv?.summaryText || '')}</div>
+            ${iWon ? `<div style="margin-top:12px;"><span class="qz-pill-pink qz-pill">🧠 Quiz-Master-Level +1!</span></div>` : ''}
+            ${rv ? `
+              <div style="margin-top:14px;padding:11px 12px;border-radius:12px;background:#0b101b;border:1px solid rgba(34,197,94,0.35);font-size:0.8rem;color:#cbd5e1;text-align:left;">
+                <strong style="color:#86efac;">Richtige Antwort: ${letters[rv.correctIdx]}) ${escapeHtml((q.options || [])[rv.correctIdx] || '')}</strong>
+                ${rv.note ? `<div style="margin-top:4px;">${escapeHtml(rv.note)}</div>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      const clsFor = (i) => {
+        if (rv) {
+          if (i === rv.correctIdx) return 'is-correct';
+          if (localAns && Number(localAns.answerIdx) === i) return 'is-wrong';
+          return '';
+        }
+        return (localAns && Number(localAns.answerIdx) === i) ? 'is-selected' : '';
+      };
+
+      const isLocked = Boolean(localAns);
+      const isDisabled = !isAlive || isLocked || qs.phase !== 'question';
+
+      let statusMsg = '';
+      if (qs.phase === 'reveal' && rv) {
+        statusMsg = escapeHtml(rv.summaryText || 'Auflösung');
+      } else if (!isAlive) {
+        statusMsg = '👀 Du bist ausgeschieden oder später dazugekommen — Zuschauermodus.';
+      } else if (localAns?.timeout) {
+        statusMsg = '✕ Zeit abgelaufen — ausgeschieden (Zuschauermodus).';
+      } else if (localAns) {
+        statusMsg = `🔒 Eingeloggt nach ${(Number(localAns.elapsedMs || 0) / 1000).toFixed(2)}s — warte auf die anderen (${Number(qs.answeredCount || 0)} / ${Number(qs.totalAlive || 0)})…`;
+      } else {
+        statusMsg = `Tippe schnell: Zeit zählt lokal ab Erscheinen auf deinem Handy (${Number(qs.answeredCount || 0)} / ${Number(qs.totalAlive || 0)}).`;
+      }
+
+      return `
+        ${pillsHtml}
+        <div class="pro-card" style="padding:16px;">
+          <div class="qz-chip-row">
+            <span class="${qs.isStichfrage ? 'qz-pill-gold qz-pill' : 'qz-pill'}">${escapeHtml(badgeTxt)} · ${escapeHtml(q.category || '')}</span>
+            ${qs.phase === 'question'
+              ? `<span id="qz-live-timer-txt" style="color:${remSec <= 8 ? '#ef4444' : '#38bdf8'};font-size:0.95rem;">${Math.ceil(remSec)}s</span>`
+              : `<span style="color:#4ade80;font-size:0.8rem;">Auflösung</span>`}
+          </div>
+          ${qs.phase === 'question' ? `<div class="qz-timer-track"><div id="qz-live-timer-fill" class="qz-timer-fill ${remSec <= 8 ? 'is-warn' : ''}" style="width:${(remSec / (Number(qs.durationSec) || 30)) * 100}%;"></div></div>` : '<div style="height:10px;"></div>'}
+          <div style="font-size:1.08rem;font-weight:900;line-height:1.35;color:#f8fafc;">${escapeHtml(q.text || '')}</div>
+          <div class="qz-a-list">
+            ${(q.options || []).map((opt, i) => `
+              <button type="button" class="qz-opt-btn ${clsFor(i)}" data-quiz-ans="${i}" ${isDisabled ? 'disabled' : ''}>
+                <span class="qz-opt-letter">${letters[i]}</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div style="margin-top:12px;font-size:0.78rem;color:#94a3b8;text-align:center;">${statusMsg}</div>
+          ${appState.quizLocalError ? `<div style="margin-top:8px;font-size:0.76rem;color:#fca5a5;text-align:center;">${escapeHtml(appState.quizLocalError)}</div>` : ''}
+          ${rv ? `
+            <div class="pro-card" style="margin-top:12px;padding:11px 12px;border-color:rgba(34,197,94,0.4);font-size:0.8rem;color:#cbd5e1;">
+              <strong>Info:</strong> ${escapeHtml(rv.note || '')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    const myQm = Engine.computeQuizMasterAward
+      ? Engine.computeQuizMasterAward(pid, appState.quizHistory)
+      : { level: 0, tier: 'none', label: 'Lv. 0' };
+
+    return `
+      ${pillsHtml}
+      <div class="pro-card" style="padding:14px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <div style="font-size:0.7rem;font-weight:800;color:#f472b6;text-transform:uppercase;letter-spacing:0.08em;">Dein Award · Quiz-Master-Level</div>
+          <div style="font-size:1.15rem;font-weight:900;margin-top:2px;">Lv. ${myQm.level} <span style="font-size:0.78rem;font-weight:700;color:#94a3b8;">(${myQm.level}× Quiz-Sieg)</span></div>
+        </div>
+        ${renderMedalIconSvg('quizBrain', myQm.tier, 42)}
+      </div>
+
+      <div class="pro-card" style="padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div>
+            <div style="font-size:0.72rem;font-weight:800;color:#fbbf24;letter-spacing:0.08em;text-transform:uppercase;">Quiz-Wertung</div>
+            <h2 style="margin:2px 0 0;font-size:1.1rem;">Rangliste der schlausten Mitglieder</h2>
+          </div>
+          <span class="qz-pill">${lb.totalQuizzes} Quizze</span>
+        </div>
+        ${lb.rows.length === 0 ? `
+          <div style="text-align:center;color:#94a3b8;font-size:0.84rem;padding:20px 8px;">
+            Noch kein Live-Spieltags-Quiz abgeschlossen. Sobald das erste Quiz auf dem Turnier-PC gespeichert wurde, erscheint hier die Rangliste!
+          </div>
+        ` : `
+          <div style="display:grid;grid-template-columns:30px 1fr auto auto auto;gap:10px;padding:0 12px 6px;font-size:0.68rem;font-weight:800;color:#64748b;text-transform:uppercase;">
+            <span>#</span><span>Spieler</span><span>Siege</span><span>Quote</span><span>Ø Zeit</span>
+          </div>
+          ${lb.rows.map((r, idx) => `
+            <div class="qz-rank-row ${idx === 0 ? 'is-top' : ''} ${r.playerId === pid ? 'is-me' : ''}">
+              <span style="font-weight:900;color:${idx === 0 ? '#fbbf24' : '#94a3b8'};">${idx + 1}.</span>
+              <div>
+                <strong>${escapeHtml(r.name)}</strong>
+                <div style="font-size:0.68rem;color:#94a3b8;">Quiz-Master Lv. ${r.quizMasterLevel} · ${r.correct}/${r.totalRoundsPlayed} richtig</div>
+              </div>
+              <span style="font-weight:900;color:#fbbf24;">${r.wins}×</span>
+              <span style="font-weight:800;color:#2dd4bf;">${r.pct.toFixed(r.pct % 1 === 0 ? 0 : 1)}%</span>
+              <span style="font-size:0.78rem;color:#cbd5e1;">${r.avgMs != null ? `${(r.avgMs / 1000).toFixed(1).replace('.', ',')}s` : '—'}</span>
+            </div>
+          `).join('')}
+          <div style="font-size:0.72rem;color:#64748b;margin-top:8px;">Sortierung: 1. Quiz-Spieltags-Siege · 2. Quote richtiger Antworten (inkl. Timeout) · 3. Ø Antwortzeit</div>
+        `}
+      </div>
+
+      ${lb.recentQuizzes.length > 0 ? `
+        <div class="pro-card" style="padding:16px;margin-top:12px;">
+          <div style="font-size:0.72rem;font-weight:800;color:#7dd3fc;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Letzte Quiz-Spieltage</div>
+          ${lb.recentQuizzes.slice(0, 12).map(q => `
+            <div class="qz-hist-item">
+              <div>
+                <strong>${escapeHtml(q.gamedayName || q.date || 'Spieltag')}</strong>
+                <div style="font-size:0.72rem;color:#94a3b8;">${escapeHtml(q.date || '')} · ${Number(q.totalParticipants || 0)} Teilnehmer · ${Number(q.totalRounds || 0)} Runden</div>
+              </div>
+              <span class="qz-pill-gold qz-pill">🏆 ${escapeHtml(q.winnerName || '—')}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    `;
+  };
+
   const renderCurrentPage = (opts = {}) => {
     const content = document.getElementById('pwa-content');
     const page = PAGES[appState.currentPageIndex] || PAGES[1];
@@ -4032,6 +4444,9 @@
     else if (page.id === 'compare') content.innerHTML = renderComparePage();
     else if (page.id === 'gamedays') content.innerHTML = renderGamedaysPage();
     else if (page.id === 'members') content.innerHTML = renderMembersPage();
+    else if (page.id === 'quiz') content.innerHTML = renderQuizPage();
+
+    syncQuizCountdownLoop();
 
     // Foto-Fallback-Kette für alle Spielerkarten & Thumbnails
     content.querySelectorAll('img[data-candidates]').forEach((imgEl) => {
@@ -4579,14 +4994,17 @@
       });
     });
 
-    document.getElementById('sticky-live-banner').addEventListener('click', () => {
+    document.getElementById('sticky-live-banner').addEventListener('click', (e) => {
+      const targetPage = e.currentTarget?.dataset?.targetPage || 'live';
+      const targetIdx = PAGES.findIndex(p => p.id === targetPage);
       navigateToWithHistory(() => {
         appState.selectedGamedayId = null;
         appState.selectedMemberId = null;
         appState.showTrophyHistory = false;
         appState.trophyHistoryPlayerId = null;
         appState.membersFeedScrollTop = 0;
-        appState.currentPageIndex = 0;
+        appState.currentPageIndex = targetIdx >= 0 ? targetIdx : 0;
+        if (targetPage === 'quiz') appState.quizActiveTab = 'live';
       });
     });
 
@@ -4846,6 +5264,24 @@
         return;
       }
 
+      const quizTabBtn = e.target.closest('[data-quiz-tab]');
+      if (quizTabBtn) {
+        if (quizTabBtn.disabled) return;
+        appState.quizActiveTab = quizTabBtn.getAttribute('data-quiz-tab') === 'live' ? 'live' : 'rank';
+        renderCurrentPage();
+        return;
+      }
+
+      const quizAnsBtn = e.target.closest('[data-quiz-ans]');
+      if (quizAnsBtn) {
+        if (quizAnsBtn.disabled) return;
+        const ansIdx = Number(quizAnsBtn.getAttribute('data-quiz-ans'));
+        if (Number.isFinite(ansIdx) && ansIdx >= 0) {
+          submitQuizAnswer(ansIdx);
+        }
+        return;
+      }
+
       const openTrophyHistoryBtn = e.target.closest('#btn-open-trophy-history');
       if (openTrophyHistoryBtn) {
         const pid = Number(openTrophyHistoryBtn.getAttribute('data-trophy-player-id') || appState.selectedMemberId || appState.loggedPlayer?.id);
@@ -4972,6 +5408,7 @@
       checkNewlyUnlockedAwards();
     }
     connectFirebaseLive();
+    connectFirebaseQuiz();
 
     const elapsed = Date.now() - splashStart;
     const minSplashMs = 550;

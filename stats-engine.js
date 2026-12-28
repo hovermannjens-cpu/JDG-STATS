@@ -1752,12 +1752,135 @@
     };
   };
 
+  const evaluateQuizMasterTier = (wins) => {
+    const lv = Math.max(0, Number(wins || 0));
+    if (lv >= 10) return { tier: 'platinum', label: `Platin · Lv. ${lv}`, nextTarget: null };
+    if (lv >= 5)  return { tier: 'gold',     label: `Gold · Lv. ${lv}`,   nextTarget: 10 };
+    if (lv >= 3)  return { tier: 'silver',   label: `Silber · Lv. ${lv}`, nextTarget: 5 };
+    if (lv >= 1)  return { tier: 'bronze',   label: `Bronze · Lv. ${lv}`, nextTarget: 3 };
+    return { tier: 'none', label: 'Lv. 0', nextTarget: 1 };
+  };
+
+  const computeQuizLeaderboard = (players = [], quizHistory = null) => {
+    const quizzes = Array.isArray(quizHistory?.quizzes) ? quizHistory.quizzes : [];
+    const byPid = new Map();
+
+    const ensureRow = (pid, fallbackName = '') => {
+      const id = Number(pid);
+      if (!Number.isFinite(id) || id <= 0) return null;
+      if (!byPid.has(id)) {
+        const pObj = (players || []).find(p => Number(p?.id) === id);
+        byPid.set(id, {
+          playerId: id,
+          name: pObj?.name || fallbackName || `Spieler ${id}`,
+          wins: 0,
+          correct: 0,
+          answered: 0,
+          totalRoundsPlayed: 0,
+          totalElapsedMs: 0,
+          quizzesPlayed: 0
+        });
+      }
+      return byPid.get(id);
+    };
+
+    quizzes.forEach((q) => {
+      const results = Array.isArray(q?.playerResults) ? q.playerResults : [];
+      const seenWinPid = new Set();
+      results.forEach((pr) => {
+        const row = ensureRow(pr?.playerId, pr?.name);
+        if (!row) return;
+        row.quizzesPlayed += 1;
+        row.correct += Number(pr?.correct || 0);
+        row.answered += Number(pr?.answered || 0);
+        row.totalRoundsPlayed += Number(pr?.totalRoundsPlayed || 0);
+        row.totalElapsedMs += Number(pr?.totalElapsedMs || 0);
+        if (pr?.won || Number(q?.winnerPlayerId) === row.playerId) {
+          if (!seenWinPid.has(row.playerId)) {
+            row.wins += 1;
+            seenWinPid.add(row.playerId);
+          }
+        }
+      });
+      if (q?.winnerPlayerId && !seenWinPid.has(Number(q.winnerPlayerId))) {
+        const wRow = ensureRow(q.winnerPlayerId, q.winnerName);
+        if (wRow) wRow.wins += 1;
+      }
+    });
+
+    const rows = Array.from(byPid.values()).map((r) => {
+      const pct = r.totalRoundsPlayed > 0
+        ? Math.round((r.correct / r.totalRoundsPlayed) * 1000) / 10
+        : 0;
+      const avgMs = r.answered > 0
+        ? Math.round(r.totalElapsedMs / r.answered)
+        : null;
+      const qm = evaluateQuizMasterTier(r.wins);
+      return {
+        ...r,
+        pct,
+        avgMs,
+        quizMasterLevel: r.wins,
+        quizMasterTier: qm.tier,
+        quizMasterLabel: qm.label
+      };
+    });
+
+    rows.sort((a, b) => {
+      if (b.wins !== a.wins) return b.wins - a.wins;
+      if (b.pct !== a.pct) return b.pct - a.pct;
+      const aMs = a.avgMs === null ? Number.POSITIVE_INFINITY : a.avgMs;
+      const bMs = b.avgMs === null ? Number.POSITIVE_INFINITY : b.avgMs;
+      if (aMs !== bMs) return aMs - bMs;
+      return String(a.name || '').localeCompare(String(b.name || ''), 'de', { sensitivity: 'base' });
+    });
+
+    const recentQuizzes = [...quizzes].sort((a, b) => String(b?.date || '').localeCompare(String(a?.date || '')));
+    return {
+      totalQuizzes: quizzes.length,
+      rows,
+      recentQuizzes
+    };
+  };
+
+  const computeQuizMasterAward = (targetPlayerId, quizHistory = null) => {
+    const pid = Number(targetPlayerId);
+    const quizzes = Array.isArray(quizHistory?.quizzes) ? quizHistory.quizzes : [];
+    let wins = 0;
+    let lastWinYear = null;
+    quizzes.forEach((q) => {
+      const wonByList = Array.isArray(q?.playerResults) && q.playerResults.some(pr => Number(pr?.playerId) === pid && pr?.won);
+      if (Number(q?.winnerPlayerId) === pid || wonByList) {
+        wins += 1;
+        const yr = String(q?.year || String(q?.date || '').slice(0, 4) || '');
+        if (yr && (!lastWinYear || yr >= lastWinYear)) lastWinYear = yr;
+      }
+    });
+    const tierRes = evaluateQuizMasterTier(wins);
+    return {
+      key: 'quizMasterLevel',
+      title: 'Quiz-Master-Level',
+      icon: 'quizBrain',
+      tier: tierRes.tier,
+      label: wins > 0 ? `Lv. ${wins}` : 'Lv. 0',
+      level: wins,
+      value: wins,
+      unit: wins === 1 ? 'Quiz-Sieg' : 'Quiz-Siege',
+      shortTag: `Lv. ${wins}`,
+      nextTarget: tierRes.nextTarget,
+      year: lastWinYear || String(new Date().getFullYear()),
+      isQuizMaster: true,
+      desc: 'Level steigt pro Quiz-Spieltags-Sieg um +1 (Bronze 1–2, Silber 3–4, Gold 5–9, Platin 10+)'
+    };
+  };
+
   const computePlayerAchievements = (targetPlayerId, {
     players = [],
     seasons = [],
     matchesBySeason = {},
     bracketsBySeason = {},
     dypBySeason = {},
+    quizHistory = null,
     seasonId = null
   } = {}) => {
     const pid = Number(targetPlayerId);
@@ -1858,8 +1981,27 @@
         return String(b.year).localeCompare(String(a.year), 'de', { numeric: true });
       });
 
-    const earnedHistoryCount = historyByYear.reduce((sum, g) => sum + g.items.length, 0);
+    const qmAward = computeQuizMasterAward(pid, quizHistory);
+    const earnedHistoryCount = historyByYear.reduce((sum, g) => sum + g.items.length, 0) + (qmAward.level > 0 ? 1 : 0);
     const primarySpecials = allSpecials.filter(sa => String(sa.year) === String(primarySeasonResult.year));
+
+    if (qmAward.level > 0) {
+      const qmGrp = ensureYearGroup(qmAward.year);
+      qmGrp.specials.unshift({ ...qmAward, isSpecial: true });
+    }
+    const finalHistoryByYear = Array.from(yearGroupsMap.values())
+      .map(g => ({
+        year: g.year,
+        seasonNames: g.seasonNames,
+        items: [...g.specials, ...g.tiered]
+      }))
+      .filter(g => g.items.length > 0)
+      .sort((a, b) => {
+        const na = Number(a.year);
+        const nb = Number(b.year);
+        if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return nb - na;
+        return String(b.year).localeCompare(String(a.year), 'de', { numeric: true });
+      });
 
     const sortedSeasonsDesc = [...seasonResults].sort((a, b) => Number(b.seasonId || 0) - Number(a.seasonId || 0));
 
@@ -1869,15 +2011,16 @@
       activeSeasonName: activeSeasonResult.seasonName,
       year: primarySeasonResult.year,
       seasonName: primarySeasonResult.seasonName,
-      items: [...primarySpecials, ...primarySeasonResult.tieredItems],
+      quizMasterAward: qmAward,
+      items: [qmAward, ...primarySpecials, ...primarySeasonResult.tieredItems],
       totals: primarySeasonResult.totals,
       seasons: sortedSeasonsDesc,
-      historyByYear,
+      historyByYear: finalHistoryByYear,
       earnedHistoryCount
     };
   };
 
-  const TIER_RANK = { none: 0, bronze: 1, silver: 2, gold: 3 };
+  const TIER_RANK = { none: 0, bronze: 1, silver: 2, gold: 3, platinum: 4 };
 
   /**
    * Vergleicht die Awards der aktiven (bzw. neuesten) Saison vor dem letzten ausgetragenen
@@ -2672,6 +2815,9 @@
     computeMultiYearAverageTrendSeries,
     computePlayerBoardVisuals,
     evaluateAchievementTier,
+    evaluateQuizMasterTier,
+    computeQuizLeaderboard,
+    computeQuizMasterAward,
     computePlayerAchievements,
     computeNewlyUnlockedAwardsOnLatestGameday,
     computePlayerProDashboard
