@@ -812,7 +812,7 @@
   };
 
   const isQuizLiveActive = () => Boolean(
-    appState.quizState?.active && ['question', 'reveal', 'finished'].includes(appState.quizState.phase)
+    appState.quizState?.active && ['intro', 'question', 'reveal', 'finished'].includes(appState.quizState.phase)
   );
   const getVisiblePages = () => (isQuizLiveActive() ? PAGES : PAGES.filter(p => p.id !== 'quiz'));
   const clampCurrentPageToVisible = () => {
@@ -1071,9 +1071,9 @@
     const prev = appState.quizState;
     appState.quizState = (nextState && typeof nextState === 'object') ? nextState : null;
 
-    if (appState.quizState?.active && appState.quizState.phase === 'question') {
+    if (appState.quizState?.active && ['intro', 'question'].includes(appState.quizState.phase)) {
       // Sofort lokalen Start-Timestamp setzen, sobald Frage auf diesem Handy erscheint
-      getQuizLocalStartMs(appState.quizState);
+      if (appState.quizState.phase === 'question') getQuizLocalStartMs(appState.quizState);
       appState.quizActiveTab = 'live';
       if (appState.quizState.quizId && appState.quizState.quizId !== appState.lastAutoRoutedQuizId && appState.loggedPlayer) {
         appState.lastAutoRoutedQuizId = appState.quizState.quizId;
@@ -1140,6 +1140,21 @@
     const page = PAGES[appState.currentPageIndex];
     const qs = appState.quizState;
     if (!page || page.id !== 'quiz' || !qs?.active) return;
+
+    if (qs.phase === 'intro' && qs.introEndsAt) {
+      const tickIntro = () => {
+        const el = document.getElementById('qz-phone-intro-rem');
+        const r = Math.max(0, Math.ceil((Number(qs.introEndsAt) - Date.now()) / 1000));
+        if (el) el.textContent = r > 0 ? `Frage 1 startet in ${r}s…` : 'Gleich geht’s los!';
+        if (r <= 0 && quizCountdownTimer) {
+          clearInterval(quizCountdownTimer);
+          quizCountdownTimer = null;
+        }
+      };
+      tickIntro();
+      quizCountdownTimer = setInterval(tickIntro, 200);
+      return;
+    }
 
     if (qs.phase === 'reveal' && qs.autoNextAt && !qs.autoPaused) {
       const tickNext = () => {
@@ -1438,7 +1453,7 @@
     }
 
     const banner = document.getElementById('sticky-live-banner');
-    const isQuizLive = Boolean(appState.quizState?.active && ['question', 'reveal', 'finished'].includes(appState.quizState.phase));
+    const isQuizLive = Boolean(appState.quizState?.active && ['intro', 'question', 'reveal', 'finished'].includes(appState.quizState.phase));
     if (isQuizLive && !isFullscreenMode && page.id !== 'quiz') {
       banner.style.display = 'flex';
       banner.className = 'sticky-live-banner is-now';
@@ -4307,7 +4322,7 @@
 
   const renderQuizPage = () => {
     const qs = appState.quizState;
-    const hasActiveQuiz = Boolean(qs && qs.active && ['question', 'reveal', 'finished'].includes(qs.phase));
+    const hasActiveQuiz = Boolean(qs && qs.active && ['intro', 'question', 'reveal', 'finished'].includes(qs.phase));
     const tab = (appState.quizActiveTab === 'live' && hasActiveQuiz) ? 'live' : 'rank';
     const pid = Number(appState.loggedPlayer?.id || 0);
     const lb = Engine.computeQuizLeaderboard
@@ -4326,6 +4341,20 @@
     `;
 
     if (tab === 'live' && hasActiveQuiz) {
+      if (qs.phase === 'intro') {
+        const totalP = Array.isArray(qs.participantIds) ? qs.participantIds.length : Number(qs.totalAlive || 0);
+        const remIntro = Math.max(0, Math.ceil((Number(qs.introEndsAt || Date.now()) - Date.now()) / 1000));
+        return `
+          ${pillsHtml}
+          <div class="pro-card" style="padding:26px 18px;text-align:center;border-color:rgba(251,191,36,0.48);background:radial-gradient(circle at top,rgba(56,189,248,0.16),#0f1623 68%);">
+            <img src="icons/jdg-logo.png?v=7" alt="JDG" style="height:56px;width:auto;margin-bottom:10px;" />
+            <div style="font-size:2.4rem;font-weight:900;letter-spacing:0.16em;color:#fde047;line-height:1;">QUIZ</div>
+            <div style="font-size:0.84rem;color:#bae6fd;font-weight:800;margin-top:6px;text-transform:uppercase;letter-spacing:0.08em;">Blick auf den Beamer!</div>
+            <div style="font-size:0.82rem;color:#cbd5e1;margin-top:12px;">${totalP} Teilnehmer · Sudden Death · 30s lokal je Handy</div>
+            <div id="qz-phone-intro-rem" style="margin-top:14px;font-size:1.05rem;font-weight:900;color:#fbbf24;">Frage 1 startet in ${remIntro}s…</div>
+          </div>
+        `;
+      }
       const letters = ['A', 'B', 'C', 'D'];
       const q = qs.question || {};
       const aliveIds = Array.isArray(qs.aliveIds) ? qs.aliveIds.map(Number) : [];
